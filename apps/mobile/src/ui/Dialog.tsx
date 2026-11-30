@@ -7,7 +7,8 @@ import { radius, space, usePalette } from './theme';
 /**
  * Staged focus: the backdrop dims everything behind the dialog so attention
  * lands on the one decision being asked. Actions are full-width buttons at the
- * bottom of the card (Fitts's law) — no tiny corner ×.
+ * bottom of the card (Fitts's law) — no tiny corner ×. In dark mode the card
+ * is a lighter surface than the page, since shadows barely register there.
  */
 export function Dialog({
   visible,
@@ -32,7 +33,7 @@ export function Dialog({
       <View style={styles.center} pointerEvents="box-none">
         <Animated.View
           entering={reduce ? undefined : ZoomIn.springify().damping(18).stiffness(220)}
-          style={[styles.card, { backgroundColor: p.surface }]}
+          style={[styles.card, { backgroundColor: p.raised, borderColor: p.line, boxShadow: p.raisedShadow }]}
           accessibilityViewIsModal
         >
           <Text variant="heading" accessibilityRole="header">
@@ -48,6 +49,7 @@ export function Dialog({
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', padding: space.lg },
-  card: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  // radius.dialog = button radius + padding, so the corners are concentric.
+  card: { borderRadius: radius.dialog, padding: space.md, gap: space.md, borderWidth: 1 },
   actions: { gap: space.sm, marginTop: space.sm },
 });

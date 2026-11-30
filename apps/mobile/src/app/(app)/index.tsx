@@ -55,5 +55,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   settings: { padding: space.sm, minHeight: 48, textAlignVertical: 'center' },
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.xs },
+  card: { borderRadius: radius.lg, borderWidth: 1, padding: space.md, gap: space.xs },
 });

@@ -31,5 +31,5 @@ export function TextField({ label, error, style, ref, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
-  input: { minHeight: hit.primaryHeight, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.md },
+  input: { minHeight: hit.primaryHeight, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.md },
 });

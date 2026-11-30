@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Text } from './Text';
-import { radius, usePalette } from './theme';
+import { innerRadius, radius, usePalette } from './theme';
 
 const ROW = 44;
 const VISIBLE = 5;
+const BAND_INSET = 6;
 
 /** Snap-scrolling picker — no typed numbers. Values are strings for display, ids for state. */
 export function WheelPicker<T extends string | number>({
@@ -57,7 +58,7 @@ export function WheelPicker<T extends string | number>({
         }
       }}
     >
-      <View pointerEvents="none" style={[styles.selection, { borderColor: p.line }]} />
+      <View pointerEvents="none" style={[styles.selection, { backgroundColor: p.line }]} />
       <ScrollView
         ref={ref}
         showsVerticalScrollIndicator={false}
@@ -80,7 +81,15 @@ export function WheelPicker<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: ROW * VISIBLE, flex: 1, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  selection: { position: 'absolute', left: 8, right: 8, top: ROW * Math.floor(VISIBLE / 2), height: ROW, borderTopWidth: 1, borderBottomWidth: 1 },
+  wrap: { height: ROW * VISIBLE, flex: 1, borderRadius: radius.md, borderWidth: 1, overflow: 'hidden' },
+  selection: {
+    position: 'absolute',
+    left: BAND_INSET,
+    right: BAND_INSET,
+    top: ROW * Math.floor(VISIBLE / 2),
+    height: ROW,
+    // Nested corners: inner radius = outer radius − inset.
+    borderRadius: innerRadius(radius.md, BAND_INSET),
+  },
   row: { height: ROW, alignItems: 'center', justifyContent: 'center' },
 });

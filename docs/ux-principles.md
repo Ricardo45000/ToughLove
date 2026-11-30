@@ -19,3 +19,21 @@ ten motion and interaction heuristics, but only where they make things
 
 Additional rules: no red badges, no streaks, no alarm colours, and Reduce
 Motion is respected everywhere (`useReducedMotion`).
+
+## Visual rules
+
+These apply to everything we build: the app now, and the website in M8. Where
+React Native can't express the CSS directly, the native equivalent is listed.
+
+| Rule | Web (M8 site) | App (React Native) |
+|---|---|---|
+| **Nested rounded corners:** inner radius = outer radius − padding | `border-radius: calc(var(--outer) - var(--pad))` | `innerRadius()` / `outerRadius()` in `theme.ts`. `radius.dialog` = button radius + padding. The WheelPicker band uses `innerRadius(radius.md, inset)` |
+| **Alpha borders**, not solid hex | `border-color: rgb(0 0 0 / 0.12)` (dark: `rgb(255 255 255 / 0.14)`) | `palette.line` is translucent. All borders use it, at 1pt (a hairline at 12% is invisible) |
+| **Palettes in OKLCH**, not HSL | Define tokens with `oklch()` | RN can't parse `oklch()`, so `theme.ts` authors every colour with `oklch(l, c, h, a)` from `src/ui/color.ts`, converted to sRGB once with gamut mapping |
+| **Gradients `in oklch`** | `linear-gradient(90deg in oklch, …)` | `oklchGradient()` pre-computes stops in OKLCH for `experimental_backgroundImage`, so blue→orange doesn't go grey in the middle |
+| **Icon stroke = adjacent text weight** | Set `stroke-width` per text weight | `iconStroke(textStyle, iconSize, viewBox)`. The Button check mark matches its Semibold 17 label |
+| **Carousels fade at the edges** | `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)` | `<EdgeFade>`: MaskedView with that gradient as an alpha mask (M6 cards) |
+| **Icon swaps blur the outgoing icon** | `filter: blur(4px)` on the leaving icon, plus fade | `<IconSwap>`: crossfade + scale. The outgoing icon goes to `blur(4)`, the incoming one from it (RN 0.88 `filter` works on iOS and Android) |
+| **Dark mode depth = lighter surfaces** | Raise `L` per elevation level, no reliance on shadows | `bg < surface < raised` get lighter in dark mode. `raisedShadow` applies only in light mode (Dialog uses `raised`) |
+| **Full-height sections use `100dvh`** | `min-height: 100dvh` (never `100vh`, which breaks in Safari) | N/A: RN layouts use `flex: 1` with safe-area insets |
+| **Product shots on white: `mix-blend-mode: multiply`** | `mix-blend-mode: multiply` on `<img>` | `mixBlendMode: 'multiply'` on the image's View (RN 0.77+) |

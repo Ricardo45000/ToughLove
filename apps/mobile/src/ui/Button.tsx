@@ -13,10 +13,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from './Text';
-import { hit, motion, radius, space, usePalette } from './theme';
+import { hit, iconStroke, motion, radius, space, usePalette } from './theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const CHECK_LENGTH = 24;
+const LABEL = { fontSize: 17, fontWeight: '600' as const };
+const CHECK_SIZE = 20;
+/** Check mark stroke matches the label's weight (Semibold 17). */
+const CHECK_STROKE = iconStroke(LABEL, CHECK_SIZE);
 
 type Props = {
   label: string;
@@ -116,11 +120,11 @@ export function Button({ label, onPress, variant = 'primary', disabled, confirmL
           <ActivityIndicator color={fg} />
         ) : state === 'confirmed' && confirmLabel ? (
           <View style={styles.row}>
-            <Svg width={20} height={20} viewBox="0 0 20 20">
+            <Svg width={CHECK_SIZE} height={CHECK_SIZE} viewBox={`0 0 ${CHECK_SIZE} ${CHECK_SIZE}`}>
               <AnimatedPath
                 d="M4 10.5 L8.5 15 L16 6"
                 stroke={fg}
-                strokeWidth={2.4}
+                strokeWidth={CHECK_STROKE}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 fill="none"
@@ -142,12 +146,12 @@ const styles = StyleSheet.create({
   base: {
     minHeight: hit.primaryHeight,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.lg,
   },
   quiet: { minHeight: hit.minTarget },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  label: { fontSize: 17, fontWeight: '600' },
+  label: LABEL,
 });
