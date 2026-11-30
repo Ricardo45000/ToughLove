@@ -25,6 +25,7 @@ supabase/
   migrations/         schema + RLS
   functions/          Edge Functions (delete-account; RevenueCat webhook in M7)
   tests/              RLS assertions, run against plain Postgres in CI
+apps/web/             Astro static site: landing page, privacy, terms, support
 docs/                 decisions, Apple entitlement request, Android permissions, UX
 .github/workflows/    CI: typecheck, lint, unit tests, Metro bundle, DB tests
 ```
@@ -133,6 +134,31 @@ DATABASE_URL="$YOUR_ADMIN_POSTGRES_URL" npm run test:db
 That runs the migrations and RLS assertions against any Postgres. Use the DB
 URL printed by `npx supabase status` for the local stack. Keep credentials in
 your shell environment, not in files.
+
+## Website
+
+`apps/web` is a static Astro site: the landing page (with interactive,
+HTML-rendered app screens), plus the privacy, terms and support pages the
+stores require. It loads no cookies, third-party scripts or web fonts. Plans,
+prices, legal links and fit-check copy are imported from the app's config
+(`apps/mobile/src/config/defaults.ts`), so the site and app can't disagree.
+
+```bash
+cd apps/web && npm install && npm run dev
+```
+
+```bash
+cd apps/web && npm run build
+```
+
+`npm run build` writes the site to `apps/web/dist`.
+
+**Deploy on Cloudflare Pages (free):**
+- Connect the GitHub repo and set the root directory to `apps/web`.
+- Build command: `cd ../mobile && npm ci && cd ../web && npm ci && npm run build`. The mobile install is needed because the site imports the app's config, and compiling that file uses the mobile app's `tsconfig.json`, which extends Expo's.
+- Output directory: `dist`.
+- Set `SITE_URL` to the real domain.
+- `public/_headers` sets a strict Content-Security-Policy and other security headers.
 
 ## Configuration without a rebuild
 

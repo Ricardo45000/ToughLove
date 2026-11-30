@@ -1,0 +1,30 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { legal, reset } from '../lib/site';
+---
+
+<Prose title="Support" description="Help with ToughLove: permissions, limits, purchases and your account.">
+  <p>Write to <a href={`mailto:${legal.supportEmail}`}>{legal.supportEmail}</a>. A person reads every message.</p>
+
+  <h2>Setting up permissions</h2>
+  <ul>
+    <li><strong>iPhone:</strong> ToughLove asks for Screen Time access during setup. If you declined, go to Settings → Screen Time → Apps with Screen Time Access and switch ToughLove on.</li>
+    <li><strong>Android:</strong> enable Usage access (Settings → Apps → Special app access → Usage access) and the ToughLove accessibility service (Settings → Accessibility).</li>
+  </ul>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>Limits reset at midnight, local time.</li>
+    <li>You get {reset.maxResets} free reset per {reset.period}, which unlocks for the rest of the day.</li>
+    <li>Extra time can be bought from the block screen. On iPhone, tap “Get more time”, then the notification that appears.</li>
+  </ul>
+
+  <h2>Purchases</h2>
+  <ul>
+    <li>Moved to a new phone? Use “Restore purchases” on the plans screen.</li>
+    <li>To cancel, go to your App Store or Google Play subscriptions. Deleting the app or your account doesn’t cancel billing.</li>
+  </ul>
+
+  <h2>Delete your account</h2>
+  <p>In the app: Settings → Delete account. This permanently removes your data.</p>
+</Prose>

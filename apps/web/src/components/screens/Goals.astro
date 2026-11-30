@@ -1,0 +1,35 @@
+---
+import Icon from '../Icon.astro';
+import { goals } from '../../lib/site';
+const icons = { sleep: 'moon', fitness: 'leaf', family: 'people', hobbies: 'eye', reading: 'book' } as const;
+const selected = new Set(['sleep', 'family', 'reading']);
+---
+
+<div class="s">
+  <div class="s-title">What will you do with it?</div>
+  <p class="s-small">Pick up to three.</p>
+  <div class="chips">
+    {
+      goals.map((g) => (
+        <span class:list={['s-chip', { 's-chip--on': selected.has(g.id) }]}>
+          <Icon name={selected.has(g.id) ? 'check' : icons[g.id]} />
+          {g.label}
+        </span>
+      ))
+    }
+  </div>
+  <div class="s-card">
+    <div class="s-small">At your new limit, that’s about</div>
+    <div class="s-big">5 h a week</div>
+    <div class="s-small">back for sleep, family and reading.</div>
+  </div>
+  <div class="s-foot"><div class="s-btn">Continue</div></div>
+</div>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

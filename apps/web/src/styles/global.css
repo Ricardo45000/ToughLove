@@ -1,0 +1,295 @@
+/*
+ * ToughLove web styles. Tokens mirror apps/mobile/src/ui/theme.ts.
+ * Rules (CLAUDE.md): OKLCH colours, alpha borders, gradients `in oklch`,
+ * concentric radii, dark mode depth via lighter surfaces, 100dvh, edge-faded
+ * carousels, blurred icon swaps, icon stroke matched to text weight.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: oklch(0.96 0.007 80);
+  --surface: oklch(0.985 0.004 90);
+  --raised: oklch(0.995 0.003 90);
+  --ink: oklch(0.23 0.006 70);
+  --muted: oklch(0.5 0.013 75);
+  --line: rgb(0 0 0 / 0.12);
+  --accent: oklch(0.38 0.045 155);
+  --accent-ink: oklch(0.96 0.007 80);
+  --accent-soft: oklch(0.9 0.035 155);
+  --warm: oklch(0.72 0.11 70);
+  --scrim: oklch(0.23 0.006 70 / 0.45);
+  --shadow: 0 8px 24px oklch(0 0 0 / 0.1);
+  --frame: oklch(0.23 0.006 70);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 64px;
+
+  /* Concentric radii: outer = inner + padding. */
+  --r-control: 14px;
+  --r-card: 22px;
+  --r-sheet: calc(var(--r-control) + var(--space-md)); /* 30px, wraps controls with 16px padding */
+
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Depth in dark mode comes from lighter surfaces, not shadows. */
+    --bg: oklch(0.17 0.004 70);
+    --surface: oklch(0.215 0.005 70);
+    --raised: oklch(0.26 0.006 70);
+    --ink: oklch(0.93 0.008 80);
+    --muted: oklch(0.68 0.012 75);
+    --line: rgb(255 255 255 / 0.14);
+    --accent: oklch(0.79 0.045 155);
+    --accent-ink: oklch(0.17 0.004 70);
+    --accent-soft: oklch(0.32 0.03 155);
+    --warm: oklch(0.8 0.1 75);
+    --scrim: oklch(0 0 0 / 0.6);
+    --shadow: none;
+    --frame: oklch(0.33 0.006 70);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(40px, 7vw, 68px);
+  font-weight: 650;
+}
+h2 {
+  font-size: clamp(30px, 4.4vw, 44px);
+  font-weight: 650;
+}
+h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--muted);
+}
+.wrap {
+  width: min(1120px, 100% - 2 * var(--space-md));
+  margin-inline: auto;
+}
+.section {
+  padding-block: clamp(64px, 10vw, 120px);
+}
+.eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lede {
+  font-size: clamp(18px, 2vw, 21px);
+  color: var(--muted);
+  max-width: 34em;
+}
+.stack {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* Icons: stroke follows the text weight next to them (set --stroke per context). */
+.icon {
+  width: var(--icon, 20px);
+  height: var(--icon, 20px);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke, 1.6); /* 1.6 ≈ 17px regular text at 20px */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons: big targets (Fitts), instant press feedback (frequent action). */
+.btn {
+  --icon: 20px;
+  --stroke: 2.2; /* matches the 600-weight label */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 56px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--r-control);
+  border: 1px solid transparent;
+  font: 600 17px/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+  opacity: 0.85;
+}
+.btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn--quiet {
+  background: transparent;
+  color: var(--ink);
+  min-height: 48px;
+}
+.btn[disabled] {
+  cursor: default;
+}
+
+/* Pulse to confirm: draw the check, then pulse once. */
+.btn .check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+.btn.is-confirmed {
+  animation: pulse 420ms var(--ease-out) 240ms;
+}
+.btn.is-confirmed .check path {
+  animation: draw 240ms var(--ease-out) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pulse {
+  40% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Icon swap: crossfade, outgoing icon shrinks and blurs. */
+.swap {
+  position: relative;
+  display: inline-grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    filter 240ms var(--ease-out);
+}
+.swap > [data-state='out'] {
+  opacity: 0;
+  transform: scale(0.75);
+  filter: blur(4px);
+}
+
+/* Carousel: native scroll-snap, edges faded with a mask. */
+.carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  gap: var(--space-xl);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 15%;
+  padding: var(--space-lg) 15%;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+  mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+}
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+.carousel > * {
+  scroll-snap-align: center;
+}
+
+/* Staged focus: dim everything behind a dialog. */
+dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+  padding: var(--space-md);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  width: min(380px, 100% - 2 * var(--space-md));
+}
+dialog::backdrop {
+  background: var(--scrim);
+}
+dialog[open] {
+  animation: dialog-in 220ms var(--ease-out);
+}
+dialog[open]::backdrop {
+  animation: fade-in 160ms ease-out;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

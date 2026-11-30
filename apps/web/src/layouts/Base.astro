@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import { legal } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="oklch(0.96 0.007 80)" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="oklch(0.17 0.004 70)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a href="/" class="brand" aria-label="ToughLove home">
+        <span class="brand__mark" aria-hidden="true"></span>ToughLove
+      </a>
+      <nav aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/#privacy">Privacy</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap foot__inner">
+        <p class="muted">ToughLove is for adults ({legal.minimumAge}+). No ads, no ad tracking.</p>
+        <nav aria-label="Legal">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/support">Support</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+  }
+  .skip:focus {
+    left: var(--space-md);
+    top: var(--space-md);
+    z-index: 10;
+    background: var(--raised);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--r-control);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 72px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 19px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .brand__mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg in oklch, var(--accent), var(--warm));
+  }
+  .top nav {
+    display: flex;
+    gap: var(--space-lg);
+    font-size: 15px;
+  }
+  .top nav a {
+    text-decoration: none;
+    color: var(--muted);
+    padding-block: 12px;
+  }
+  .top nav a:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .top nav a:not(:nth-child(2)) {
+      display: none;
+    }
+  }
+  .foot {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-xl);
+    font-size: 15px;
+  }
+  .foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  .foot nav {
+    display: flex;
+    gap: var(--space-lg);
+  }
+</style>

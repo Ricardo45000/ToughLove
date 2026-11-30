@@ -1,0 +1,482 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Phone from '../components/Phone.astro';
+import Today from '../components/screens/Today.astro';
+import Limit from '../components/screens/Limit.astro';
+import Shield from '../components/screens/Shield.astro';
+import FitCheck from '../components/screens/FitCheck.astro';
+import Goals from '../components/screens/Goals.astro';
+import Paywall from '../components/screens/Paywall.astro';
+import '../styles/screens.css';
+import { config, extraTime, freeAlternatives, legal, optionalApps, plans, reset, trackedApps } from '../lib/site';
+
+const apps = trackedApps.join(' and ');
+const resetText = `${reset.maxResets} free reset per ${reset.period}`;
+const faqs = [
+  {
+    q: 'Can’t I just turn it off?',
+    a: 'On iPhone you’d have to revoke Screen Time access in Settings; on Android, switch off the accessibility service. That’s deliberate friction, not a cage. ToughLove works because getting around it takes more effort than putting the phone down.',
+  },
+  {
+    q: 'Why pay for extra time?',
+    a: `Because a free “ignore limit” button is what made the built-in tools fail. A small fee (from ${extraTime[0]!.price}) is enough to make you ask whether those minutes are worth it.`,
+  },
+  {
+    q: 'Which apps does it work with?',
+    a: `${apps} at launch${optionalApps.length ? `, with ${optionalApps.join(' and ')} coming as an option` : ''}. You choose which ones to limit.`,
+  },
+  {
+    q: 'What do you see of my phone?',
+    a: 'Only daily minute totals for the apps you chose. Never what you watch, post or read, and no location or contacts. No ads and no ad tracking.',
+  },
+  {
+    q: 'Who is it for?',
+    a: `Adults (${legal.minimumAge}+) who have tried softer tools and want something firmer. If that’s not you yet, the fit check will point you to free options instead.`,
+  },
+];
+---
+
+<Base title="ToughLove · Firm limits for Instagram and TikTok" description={`ToughLove locks ${apps} when your daily limit is up. More time costs a little, on purpose.`}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Screen time, without the loopholes</p>
+        <h1>Less scrolling.<br />Firmer limits.</h1>
+        <p class="lede">
+          ToughLove locks {apps} when your daily limit is up. Want more time? It costs a little. That pause is the point.
+        </p>
+        <div class="hero__cta">
+          <a class="btn" href={`mailto:${legal.supportEmail}?subject=Tell%20me%20when%20ToughLove%20launches`}>
+            <Icon name="mail" /> Tell me at launch
+          </a>
+          <a class="btn btn--quiet" href="#app">See the app <Icon name="arrow" /></a>
+        </div>
+        <p class="hero__note muted">Coming to iPhone and Android · {config.pricing.trialDays}-day free trial · {legal.minimumAge}+</p>
+      </div>
+      <div class="hero__phone">
+        <Phone tilt caption="Try it: tap the button on the block screen.">
+          <Shield interactive />
+        </Phone>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-title">
+    <div class="wrap stack center">
+      <p class="eyebrow">The app</p>
+      <h2 id="app-title">Quiet by design</h2>
+      <p class="lede">No streaks, no badges, no red alerts. Set it once, then get on with your day.</p>
+    </div>
+    <div class="carousel" tabindex="0" aria-label="App screens, scroll sideways">
+      <Phone caption="A shared daily limit, set in 5-minute steps."><Limit /></Phone>
+      <Phone caption="Today at a glance, and the time you’ve won back."><Today /></Phone>
+      <Phone caption="At the limit, the app is locked. Not dismissible."><Shield /></Phone>
+      <Phone caption="A short fit check, because it isn’t for everyone."><FitCheck /></Phone>
+      <Phone caption="Up to three goals for the time you reclaim."><Goals /></Phone>
+      <Phone caption="Simple plans. Store prices apply."><Paywall /></Phone>
+    </div>
+  </section>
+
+  <section class="section alt" id="how" aria-labelledby="how-title">
+    <div class="wrap stack">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Three steps. Then it’s on autopilot.</h2>
+      <ol class="steps">
+        <li>
+          <span class="steps__n">1</span>
+          <h3>Pick your apps</h3>
+          <p class="muted">Choose {apps}. ToughLove measures only those, using your phone’s own Screen Time tools.</p>
+        </li>
+        <li>
+          <span class="steps__n">2</span>
+          <h3>Set one limit</h3>
+          <p class="muted">Use a simple stepper, no typing. One shared limit or one per app: your call.</p>
+        </li>
+        <li>
+          <span class="steps__n">3</span>
+          <h3>Hit it, and stop</h3>
+          <p class="muted">The app locks until midnight. Extra time costs from {extraTime[0]!.price}. You get {resetText} for real emergencies.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="fit-title">
+    <div class="wrap fit">
+      <div class="stack">
+        <p class="eyebrow">Honest fit check</p>
+        <h2 id="fit-title">ToughLove isn’t for everyone</h2>
+        <p class="lede">
+          If a strict lock sounds like too much right now, that’s fine. Before you pay anything, a short fit check suggests gentler, free options instead:
+        </p>
+      </div>
+      <ul class="alts">
+        {
+          freeAlternatives.map((a) => (
+            <li>
+              <h3>{a.title}</h3>
+              <p class="muted">{a.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap stack">
+      <p class="eyebrow">Pricing</p>
+      <h2 id="pricing-title">Start with {config.pricing.trialDays} days free</h2>
+      <p class="lede">No charge until your trial ends. Cancel any time in your App Store or Google Play settings.</p>
+      <div class="plans">
+        {
+          plans.map((p) => (
+            <article class:list={['plan', { 'plan--pick': p.highlighted }]}>
+              {p.highlighted && <span class="plan__tag">Best value</span>}
+              <h3>{p.label}</h3>
+              <p class="plan__price">
+                {p.price}
+                <span class="muted"> {p.unit}</span>
+              </p>
+              <p class="muted">{p.note}</p>
+              <p class="plan__trial">{p.trial ?? 'No subscription'}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="muted extra">
+        <Icon name="clock" /> Extra time after your limit: {extraTime.map((e) => `+${e.minutes} min for ${e.price}`).join(' · ')}.
+        Launch prices; your store shows the final local price.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap fit">
+      <div class="stack">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-title">We count minutes. That’s it.</h2>
+        <p class="lede">ToughLove never sees what you watch or post. There are no ads and no ad tracking, and your data stays in the EU.</p>
+        <p><a href={legal.privacyUrl.replace(/^https?:\/\/[^/]+/, '')}>Read exactly what we collect</a></p>
+      </div>
+      <ul class="facts">
+        <li><Icon name="check" /> Daily minutes for the apps you chose</li>
+        <li><Icon name="check" /> Your email, for your account</li>
+        <li><Icon name="check" /> Your limits and goals</li>
+        <li class="no"><Icon name="eyeOff" /> Never: content, messages, location, contacts</li>
+        <li class="no"><Icon name="shield" /> Never: ad SDKs or ad identifiers</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="faq-title">
+    <div class="wrap stack narrow">
+      <h2 id="faq-title">Questions</h2>
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p class="muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section closing">
+    <div class="wrap stack center">
+      <h2>Get your evenings back</h2>
+      <p class="lede">We’ll send one email when ToughLove launches. Nothing else.</p>
+      <p>
+        <a class="btn" href={`mailto:${legal.supportEmail}?subject=Tell%20me%20when%20ToughLove%20launches`}>
+          <Icon name="mail" /> Tell me at launch
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog" class="stack">
+      <h3 id="reset-title">Use your free reset?</h3>
+      <p class="muted">You get {resetText}. Using it unlocks {trackedApps[0]} for the rest of today.</p>
+      <button class="btn" value="confirm">Use reset</button>
+      <button class="btn btn--quiet" value="cancel">Keep it locked</button>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  // Hero demo: buy extra time (pulse to confirm + blurred icon swap) or use
+  // the monthly reset (staged-focus dialog). Pure DOM, no framework.
+  const shield = document.querySelector<HTMLElement>('[data-shield]');
+  const dialog = document.querySelector<HTMLDialogElement>('#reset-dialog');
+
+  function unlock(title: string, body: string) {
+    if (!shield) return;
+    shield.querySelector('[data-icon="lock"]')?.setAttribute('data-state', 'out');
+    shield.querySelector('[data-icon="unlock"]')?.removeAttribute('data-state');
+    shield.querySelector('[data-shield-title]')!.textContent = title;
+    shield.querySelector('[data-shield-body]')!.textContent = body;
+    // Nothing left to decide: hide the reset option (fewer choices, Hick's law).
+    shield.querySelector<HTMLElement>('[data-reset]')!.hidden = true;
+  }
+
+  shield?.querySelector<HTMLButtonElement>('[data-buy]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    if (btn.classList.contains('is-confirmed')) return;
+    btn.classList.add('is-confirmed');
+    const label = btn.querySelector('[data-buy-label]')!;
+    const minutes = label.textContent?.match(/\d+/)?.[0] ?? '15';
+    label.textContent = 'Added';
+    setTimeout(() => unlock(`${minutes} more minutes`, 'Make them count. The lock returns when they’re up.'), 260);
+  });
+
+  shield?.querySelector('[data-reset]')?.addEventListener('click', () => dialog?.showModal());
+  dialog?.addEventListener('close', () => {
+    if (dialog.returnValue !== 'confirm') return;
+    unlock('Unlocked for today', 'Reset used. Your next one is available next month.');
+    shield?.querySelector<HTMLElement>('[data-buy]')?.setAttribute('hidden', '');
+  });
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close('cancel'); // tap on the dimmed backdrop
+  });
+</script>
+
+<style>
+  .hero {
+    min-height: calc(100dvh - 72px);
+    display: grid;
+    align-items: center;
+    padding-block: var(--space-xl) var(--space-2xl);
+    background: linear-gradient(180deg in oklch, var(--bg), var(--accent-soft) 140%);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .hero__copy {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .hero__note {
+    font-size: 15px;
+  }
+  .hero__phone {
+    display: grid;
+    justify-items: center;
+  }
+  @media (max-width: 860px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+  }
+  @media (max-width: 480px) {
+    .hero__cta .btn {
+      width: 100%;
+    }
+  }
+
+  .center {
+    justify-items: center;
+    text-align: center;
+  }
+  .center .lede {
+    margin-inline: auto;
+  }
+  .alt {
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+  .narrow {
+    max-width: 720px;
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-lg) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+  }
+  .steps li {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+  }
+  .steps__n {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 650;
+    background: var(--accent-soft);
+    color: var(--ink);
+    margin-bottom: var(--space-sm);
+  }
+  @media (max-width: 760px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .fit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .fit {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+  }
+  .alts,
+  .facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-md);
+  }
+  .alts li {
+    padding: var(--space-lg);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .facts li {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    --icon: 20px;
+    --stroke: 1.6;
+  }
+  .facts li .icon {
+    color: var(--accent);
+  }
+  .facts li.no {
+    color: var(--muted);
+  }
+  .facts li.no .icon {
+    color: var(--muted);
+  }
+
+  .plans {
+    margin-top: var(--space-lg);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+  }
+  .plan {
+    position: relative;
+    padding: var(--space-lg);
+    border-radius: var(--r-card);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+  }
+  .plan--pick {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .plan__tag {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    /* Concentric with the card: 22px card radius − 16px inset = 6px. */
+    border-radius: calc(var(--r-card) - var(--space-md));
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .plan__price {
+    font-size: 34px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .plan__price span {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .plan__trial {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .plans {
+      grid-template-columns: 1fr;
+    }
+  }
+  .extra {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    font-size: 15px;
+    --icon: 18px;
+    --stroke: 1.6;
+  }
+
+  details {
+    border-bottom: 1px solid var(--line);
+    padding-block: var(--space-md);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 18px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 32px;
+    align-items: center;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 24px;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    margin-top: var(--space-sm);
+  }
+
+  .closing {
+    background: linear-gradient(180deg in oklch, var(--bg), var(--accent-soft));
+  }
+  .center p:has(.btn) {
+    margin-top: var(--space-sm);
+  }
+</style>
