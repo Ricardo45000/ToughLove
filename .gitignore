@@ -1,0 +1,28 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+expo-env.d.ts
+
+# Generated native projects (Continuous Native Generation)
+apps/mobile/ios/
+apps/mobile/android/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.branches
+supabase/.temp
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+.DS_Store
+coverage/
