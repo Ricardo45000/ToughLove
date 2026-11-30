@@ -129,6 +129,8 @@ export const OnboardingSchema = z.object({
 export type OnboardingConfig = z.infer<typeof OnboardingSchema>;
 
 export const NotificationsSchema = z.object({
+  /** One heads-up shortly before a limit is reached (functional, not engagement). */
+  limitWarning: z.object({ enabledByDefault: z.boolean(), minutesBefore: z.number().int().min(1).max(30) }),
   morningSummary: z.object({ enabledByDefault: z.boolean(), hour: z.number().int().min(0).max(23), minute: z.number().int().min(0).max(59) }),
   weeklySummary: z.object({
     enabledByDefault: z.boolean(),

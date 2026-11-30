@@ -14,8 +14,23 @@ or code.
   won't build browser extensions, desktop apps or website blocking, even though
   instagram.com and tiktok.com in a browser stay open. The web dashboard was
   already out of scope.
+- **One warning shortly before the limit** (decided 2026-11-30). A single
+  local notification, "5 minutes of Instagram + TikTok left today", sent once
+  per limit per day. It is the only notification besides the optional morning
+  and weekly summaries. It's on by default, can be turned off in Settings, and
+  the timing is remote-configurable (`notifications.limitWarning`). If
+  notification permission was refused, there is no warning, and the limit
+  still applies. Implementation (M4):
+  - iOS: a second `DeviceActivityEvent` threshold at limit − 5 min, posted from
+    the DeviceActivityMonitor extension.
+  - Android: from the usage poller.
+  - Limits of 5 minutes or less get no warning.
 
 ## Open decisions (DECIDE)
+0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
+   22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
+   cheap on both platforms: iOS `DeviceActivitySchedule` and the Android
+   blocker. Not in the MVP unless approved.
 1. **"90 days" store duration.** Neither store offers a 90-day subscription.
    The closest is **3 months** (about 89–92 days). We label it "90 days" in the
    app as asked, but store listings and receipts will say 3 months. Is that
