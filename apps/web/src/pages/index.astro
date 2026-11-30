@@ -188,6 +188,7 @@ const faqs = [
     <div class="wrap stack center">
       <h2>Get your evenings back</h2>
       <p class="lede">We’ll send one email when ToughLove launches. Nothing else.</p>
+      <p class="muted">Or write to us at {legal.supportEmail}</p>
       <p>
         <a class="btn" href={`mailto:${legal.supportEmail}?subject=Tell%20me%20when%20ToughLove%20launches`}>
           <Icon name="mail" /> Tell me at launch
@@ -204,44 +205,45 @@ const faqs = [
       <button class="btn btn--quiet" value="cancel">Keep it locked</button>
     </form>
   </dialog>
+
+  <script>
+    // Hero demo: buy extra time (pulse to confirm + blurred icon swap) or use
+    // the monthly reset (staged-focus dialog). Pure DOM, no framework.
+    const shield = document.querySelector<HTMLElement>('[data-shield]');
+    const dialog = document.querySelector<HTMLDialogElement>('#reset-dialog');
+  
+    function unlock(title: string, body: string) {
+      if (!shield) return;
+      shield.querySelector('[data-icon="lock"]')?.setAttribute('data-state', 'out');
+      shield.querySelector('[data-icon="unlock"]')?.removeAttribute('data-state');
+      shield.querySelector('[data-shield-title]')!.textContent = title;
+      shield.querySelector('[data-shield-body]')!.textContent = body;
+      // Nothing left to decide: hide the reset option (fewer choices, Hick's law).
+      shield.querySelector<HTMLElement>('[data-reset]')!.hidden = true;
+    }
+  
+    shield?.querySelector<HTMLButtonElement>('[data-buy]')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      if (btn.classList.contains('is-confirmed')) return;
+      btn.classList.add('is-confirmed');
+      const label = btn.querySelector('[data-buy-label]')!;
+      const minutes = label.textContent?.match(/\d+/)?.[0] ?? '15';
+      label.textContent = 'Added';
+      setTimeout(() => unlock(`${minutes} more minutes`, 'Make them count. The lock returns when they’re up.'), 260);
+    });
+  
+    shield?.querySelector('[data-reset]')?.addEventListener('click', () => dialog?.showModal());
+    dialog?.addEventListener('close', () => {
+      if (dialog.returnValue !== 'confirm') return;
+      unlock('Unlocked for today', 'Reset used. Your next one is available next month.');
+      shield?.querySelector<HTMLElement>('[data-buy]')?.setAttribute('hidden', '');
+    });
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close('cancel'); // tap on the dimmed backdrop
+    });
+  </script>
 </Base>
 
-<script>
-  // Hero demo: buy extra time (pulse to confirm + blurred icon swap) or use
-  // the monthly reset (staged-focus dialog). Pure DOM, no framework.
-  const shield = document.querySelector<HTMLElement>('[data-shield]');
-  const dialog = document.querySelector<HTMLDialogElement>('#reset-dialog');
-
-  function unlock(title: string, body: string) {
-    if (!shield) return;
-    shield.querySelector('[data-icon="lock"]')?.setAttribute('data-state', 'out');
-    shield.querySelector('[data-icon="unlock"]')?.removeAttribute('data-state');
-    shield.querySelector('[data-shield-title]')!.textContent = title;
-    shield.querySelector('[data-shield-body]')!.textContent = body;
-    // Nothing left to decide: hide the reset option (fewer choices, Hick's law).
-    shield.querySelector<HTMLElement>('[data-reset]')!.hidden = true;
-  }
-
-  shield?.querySelector<HTMLButtonElement>('[data-buy]')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget as HTMLButtonElement;
-    if (btn.classList.contains('is-confirmed')) return;
-    btn.classList.add('is-confirmed');
-    const label = btn.querySelector('[data-buy-label]')!;
-    const minutes = label.textContent?.match(/\d+/)?.[0] ?? '15';
-    label.textContent = 'Added';
-    setTimeout(() => unlock(`${minutes} more minutes`, 'Make them count. The lock returns when they’re up.'), 260);
-  });
-
-  shield?.querySelector('[data-reset]')?.addEventListener('click', () => dialog?.showModal());
-  dialog?.addEventListener('close', () => {
-    if (dialog.returnValue !== 'confirm') return;
-    unlock('Unlocked for today', 'Reset used. Your next one is available next month.');
-    shield?.querySelector<HTMLElement>('[data-buy]')?.setAttribute('hidden', '');
-  });
-  dialog?.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close('cancel'); // tap on the dimmed backdrop
-  });
-</script>
 
 <style>
   .hero {

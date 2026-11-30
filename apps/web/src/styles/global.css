@@ -37,8 +37,9 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Dark tokens: follow the OS unless a host sets data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     /* Depth in dark mode comes from lighter surfaces, not shadows. */
     --bg: oklch(0.17 0.004 70);
     --surface: oklch(0.215 0.005 70);
@@ -54,6 +55,26 @@
     --shadow: none;
     --frame: oklch(0.33 0.006 70);
   }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* Depth in dark mode comes from lighter surfaces, not shadows. */
+  --bg: oklch(0.17 0.004 70);
+  --surface: oklch(0.215 0.005 70);
+  --raised: oklch(0.26 0.006 70);
+  --ink: oklch(0.93 0.008 80);
+  --muted: oklch(0.68 0.012 75);
+  --line: rgb(255 255 255 / 0.14);
+  --accent: oklch(0.79 0.045 155);
+  --accent-ink: oklch(0.17 0.004 70);
+  --accent-soft: oklch(0.32 0.03 155);
+  --warm: oklch(0.8 0.1 75);
+  --scrim: oklch(0 0 0 / 0.6);
+  --shadow: none;
+  --frame: oklch(0.33 0.006 70);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,
