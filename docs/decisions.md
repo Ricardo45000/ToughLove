@@ -4,6 +4,17 @@ These assumptions were made during Milestone 1. Items marked **DECIDE** need
 the product owner. Everything else is a default that can be changed in config
 or code.
 
+## Decided
+- **Blocking is whole-app only** (decided 2026-11-30). At the limit, the
+  entire app (Instagram, TikTok, later YouTube) is shielded or blocked. We
+  won't block only parts of an app, such as Reels or Shorts, on any platform.
+  This keeps iOS and Android behaving the same, since iOS Screen Time can only
+  block whole apps anyway.
+- **Phone apps only: no browser or desktop coverage** (decided 2026-11-30). We
+  won't build browser extensions, desktop apps or website blocking, even though
+  instagram.com and tiktok.com in a browser stay open. The web dashboard was
+  already out of scope.
+
 ## Open decisions (DECIDE)
 1. **"90 days" store duration.** Neither store offers a 90-day subscription.
    The closest is **3 months** (about 89–92 days). We label it "90 days" in the
