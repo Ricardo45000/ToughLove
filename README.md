@@ -127,10 +127,12 @@ npm run check
 That runs typecheck, lint and unit tests.
 
 ```bash
-DATABASE_URL=postgres://postgres:postgres@localhost:54322/postgres npm run test:db
+DATABASE_URL="$YOUR_ADMIN_POSTGRES_URL" npm run test:db
 ```
 
-That runs the migrations and RLS assertions against any Postgres.
+That runs the migrations and RLS assertions against any Postgres. Use the DB
+URL printed by `npx supabase status` for the local stack. Keep credentials in
+your shell environment, not in files.
 
 ## Configuration without a rebuild
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Applies all migrations + seed to a throwaway Postgres DB and runs RLS tests.
-# Usage: DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres scripts/test-db.sh
+# Usage: DATABASE_URL=postgres://USER[:PASSWORD]@HOST:PORT/postgres scripts/test-db.sh
+# Pass credentials via the environment; never hardcode them here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${DATABASE_URL:?set DATABASE_URL to an admin connection}"
