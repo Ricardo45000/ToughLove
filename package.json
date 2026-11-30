@@ -1,0 +1,13 @@
+{
+  "name": "toughlove",
+  "private": true,
+  "description": "ToughLove — a deliberately simple screen-time app for adults.",
+  "scripts": {
+    "mobile": "npm --prefix apps/mobile start",
+    "typecheck": "npm --prefix apps/mobile run typecheck",
+    "lint": "npm --prefix apps/mobile run lint",
+    "test": "npm --prefix apps/mobile test",
+    "test:db": "scripts/test-db.sh",
+    "check": "npm run typecheck && npm run lint && npm test"
+  }
+}

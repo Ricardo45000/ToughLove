@@ -1,0 +1,75 @@
+# Assumptions and open decisions
+
+These assumptions were made during Milestone 1. Items marked **DECIDE** need
+the product owner. Everything else is a default that can be changed in config
+or code.
+
+## Open decisions (DECIDE)
+1. **"90 days" store duration.** Neither store offers a 90-day subscription.
+   The closest is **3 months** (about 89–92 days). We label it "90 days" in the
+   app as asked, but store listings and receipts will say 3 months. Is that
+   acceptable?
+2. **90-day price phrasing.** "€9.99/month" for 90 days means one charge of
+   **€29.97 every 3 months**. Stores charge per period, so the product is
+   priced at €29.97 and shown as "€9.99/mo". Confirm. The same applies to
+   annual: €4.99/mo = **€59.88/year**.
+3. **Lifetime upgrade for annual subscribers (€49).** Stores can't discount a
+   lifetime purchase based on an active subscription. Plan: a separate
+   non-consumable, `toughlove_lifetime_upgrade` at €49, shown only to people
+   with an active annual plan. **Apps cannot cancel a subscription.** After the
+   upgrade, we must ask the user to cancel their annual plan in store settings,
+   or they keep being billed. Accept this friction?
+4. **Extra-time pricing.** Not specified. Defaults: **+15 min for €0.99** and
+   **+30 min for €1.99** (consumables). Is extra time available to trial users
+   and lapsed users, or only to subscribers?
+5. **Meaning of "reset".** Assumed: one free unlock that clears today's shield
+   for the rest of the day, at most once per calendar month (configurable).
+   Confirm.
+6. **Lapsed subscription behaviour.** When the trial or subscription ends, do
+   limits stop being enforced (recommended for App Review) or keep running?
+7. **"Check back later" contact.** GDPR needs explicit consent. Not-ready users
+   get an unticked opt-in, stored as `profiles.contact_consent`. Who sends the
+   check-in email, and with which tool? (Out of scope for the MVP code.)
+8. **Domain and brand.** Placeholders: `toughlove.app`, bundle ID
+   `app.toughlove.mobile`, `support@toughlove.app`. Please provide the real ones.
+9. **Supabase free tier pauses** a project after about 7 days without activity.
+   That's fine for development, but move to Pro (about $25/month) before public
+   launch. Is that budget OK?
+10. **Data region.** EU (Frankfurt) is assumed for Supabase and PostHog
+    (`eu.i.posthog.com`), since prices are in EUR.
+
+## Assumptions
+- **Native modules are built with the Expo Modules API** (Swift/Kotlin). This
+  is still custom Swift and Kotlin bridged into React Native, but with less
+  boilerplate than raw TurboModules, and it works with prebuild. iOS app
+  extensions are generated in prebuild by a config plugin
+  (`@bacons/apple-targets`), so `ios/` is never committed.
+- **Email sign-in uses a 6-digit code (OTP)**, not a magic link, so it needs no
+  universal links and works the same on both platforms.
+- **The age gate comes before account creation.** It asks for month and year,
+  using wheel pickers rather than typed input. Only pass/fail is stored (on the
+  device, then copied to `profiles.age_verified`, stamped by the server). It is
+  a self-declaration, not ID verification. A failed result sticks on that
+  install.
+- **Remote config = overrides deep-merged over bundled defaults.** Arrays
+  replace wholesale. An override that fails validation is ignored, so a bad
+  edit can't break the app. The PostHog string flag `config-variant` chooses
+  which `app_config` row applies, which gives A/B tests of onboarding length
+  and wording.
+- **Store-localised prices always win** over config prices. Apple requires the
+  real localised price on the paywall. Config prices are only fallbacks and
+  marketing copy.
+- **`public.users`** mirrors `auth.users` (filled by a trigger), because custom
+  columns can't be added to `auth.users`.
+- **Free-text answers** are stored verbatim and never sent to analytics or any
+  AI.
+- **Account deletion** is built in M1, since App Store guideline 5.1.1(v)
+  requires it.
+- **Android blocking is strong friction, not a guarantee.** Users can always
+  turn the Accessibility service off. The iOS ManagedSettings shield is
+  stronger, but Screen Time access can also be revoked in Settings.
+- **iOS usage is accurate to about 5 minutes.** See
+  `apple-family-controls-entitlement.md`.
+- **The iOS shield's "buy extra time" takes two taps:** shield button →
+  notification → in-app purchase sheet. A ShieldAction extension can't open the
+  app.
