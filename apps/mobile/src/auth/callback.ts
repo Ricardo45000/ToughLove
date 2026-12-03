@@ -1,4 +1,5 @@
 import * as Linking from 'expo-linking';
+import { env } from '@/lib/env';
 
 /**
  * Email sign-in link support. Supabase's free plan won't let us edit email
@@ -7,12 +8,22 @@ import * as Linking from 'expo-linking';
  * `toughlove://auth/callback?code=…` (or `exp://…/--/auth/callback` in Expo Go),
  * and the app exchanges the code for a session. The code verifier lives in
  * this app's storage, so the link must be opened on the same phone.
+ *
+ * The email link goes through a small https page on our website first
+ * (`/auth/callback?to=<deep link>`). Mail apps open https links reliably, and
+ * the page then hands the code to the app. That also means Supabase only has
+ * to allow one https URL, not every Expo Go address.
  */
 export const AUTH_CALLBACK_PATH = 'auth/callback';
 
 /** Where Supabase should send the user after they tap the email link. */
 export function authRedirectUrl(): string {
-  return Linking.createURL(AUTH_CALLBACK_PATH);
+  return buildAuthRedirect(env.authLinkUrl, Linking.createURL(AUTH_CALLBACK_PATH));
+}
+
+/** `https://site/auth/callback?to=<deep link>` */
+export function buildAuthRedirect(pageUrl: string, deepLink: string): string {
+  return `${pageUrl}${pageUrl.includes('?') ? '&' : '?'}to=${encodeURIComponent(deepLink)}`;
 }
 
 export type CallbackResult = { kind: 'code'; code: string } | { kind: 'error'; message: string } | { kind: 'none' };

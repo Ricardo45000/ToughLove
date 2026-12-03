@@ -2,11 +2,14 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('expo-linking', () => ({ createURL: (p: string) => `toughlove://${p}` }));
 
-import { authRedirectUrl, parseAuthCallback } from '../src/auth/callback';
+import { authRedirectUrl, buildAuthRedirect, parseAuthCallback } from '../src/auth/callback';
 
 describe('email link callback', () => {
   it('builds the redirect URL', () => {
-    expect(authRedirectUrl()).toBe('toughlove://auth/callback');
+    expect(authRedirectUrl()).toBe('https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback?to=toughlove%3A%2F%2Fauth%2Fcallback');
+    expect(buildAuthRedirect('https://x.dev/cb?a=1', 'exp://1.2.3.4:8081/--/auth/callback')).toBe(
+      'https://x.dev/cb?a=1&to=exp%3A%2F%2F1.2.3.4%3A8081%2F--%2Fauth%2Fcallback',
+    );
   });
 
   it('reads the PKCE code from the query or route params', () => {
