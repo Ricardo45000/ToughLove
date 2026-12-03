@@ -17,8 +17,9 @@ sql_paths = ["./seed.sql"]
 
 [auth]
 enabled = true
-site_url = "toughlove://"
-additional_redirect_urls = ["toughlove://**"]
+# Email links land on the website's /auth/callback page, which forwards into the app.
+site_url = "https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback"
+additional_redirect_urls = ["https://toughlove.ric4rdo-da-silva.workers.dev/**", "toughlove://**", "exp://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true

@@ -4,7 +4,33 @@ These assumptions were made during Milestone 1. Items marked **DECIDE** need
 the product owner. Everything else is a default that can be changed in config
 or code.
 
+## Decided
+- **Blocking is whole-app only** (decided 2026-11-30). At the limit, the
+  entire app (Instagram, TikTok, later YouTube) is shielded or blocked. We
+  won't block only parts of an app, such as Reels or Shorts, on any platform.
+  This keeps iOS and Android behaving the same, since iOS Screen Time can only
+  block whole apps anyway.
+- **Phone apps only: no browser or desktop coverage** (decided 2026-11-30). We
+  won't build browser extensions, desktop apps or website blocking, even though
+  instagram.com and tiktok.com in a browser stay open. The web dashboard was
+  already out of scope.
+- **One warning shortly before the limit** (decided 2026-11-30). A single
+  local notification, "5 minutes of Instagram + TikTok left today", sent once
+  per limit per day. It is the only notification besides the optional morning
+  and weekly summaries. It's on by default, can be turned off in Settings, and
+  the timing is remote-configurable (`notifications.limitWarning`). If
+  notification permission was refused, there is no warning, and the limit
+  still applies. Implementation (M4):
+  - iOS: a second `DeviceActivityEvent` threshold at limit − 5 min, posted from
+    the DeviceActivityMonitor extension.
+  - Android: from the usage poller.
+  - Limits of 5 minutes or less get no warning.
+
 ## Open decisions (DECIDE)
+0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
+   22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
+   cheap on both platforms: iOS `DeviceActivitySchedule` and the Android
+   blocker. Not in the MVP unless approved.
 1. **"90 days" store duration.** Neither store offers a 90-day subscription.
    The closest is **3 months** (about 89–92 days). We label it "90 days" in the
    app as asked, but store listings and receipts will say 3 months. Is that
@@ -44,8 +70,15 @@ or code.
   boilerplate than raw TurboModules, and it works with prebuild. iOS app
   extensions are generated in prebuild by a config plugin
   (`@bacons/apple-targets`), so `ios/` is never committed.
-- **Email sign-in uses a 6-digit code (OTP)**, not a magic link, so it needs no
-  universal links and works the same on both platforms.
+- **Email sign-in uses a link (for now).** Supabase's free plan won't let you
+  edit email templates without custom SMTP, so the default email only has a
+  link. The app uses the PKCE flow: the link opens the website's
+  `/auth/callback` page, which forwards `?code=…` to
+  `toughlove://auth/callback` (or the Expo Go address), and the app exchanges
+  the code. The link must be opened on the same phone. **Before launch:** set
+  up custom SMTP (e.g. Resend with our domain), apply
+  `supabase/templates/magic_link.html`, and bring back the code field
+  (`verifyEmailCode` is kept for that).
 - **The age gate comes before account creation.** It asks for month and year,
   using wheel pickers rather than typed input. Only pass/fail is stored (on the
   device, then copied to `profiles.age_verified`, stamped by the server). It is

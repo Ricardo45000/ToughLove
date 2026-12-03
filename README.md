@@ -75,9 +75,19 @@ Then run `supabase/seed.sql` once in the SQL editor.
 
 In the dashboard, set up the following:
 
-- **Auth → Email:** enable email sign-in. Set the *Magic Link* and *Confirm signup*
-  templates to `supabase/templates/magic_link.html`, so users get a 6-digit code
-  (`{{ .Token }}`).
+- **Auth → URL Configuration:**
+  - **Site URL:** `https://<your site>/auth/callback` (today
+    `https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback`). The
+    default, `http://localhost:3000`, is where links go when nothing else
+    matches.
+  - **Redirect URLs:** add `https://<your site>/**`, `toughlove://**` and
+    `exp://**`. Email links open the site's `/auth/callback` page, which
+    forwards the user into the app (dev build or Expo Go).
+- **Auth → Email:** leave the default templates. Their sign-in link works:
+  open it on the phone and the app finishes sign-in. To send a 6-digit code
+  instead (`supabase/templates/magic_link.html`), Supabase requires
+  custom SMTP first. Plan that before launch, since the built-in sender also
+  allows only a few emails per hour.
 - **Auth → Providers → Apple:** add your bundle ID (`app.toughlove.mobile`) as
   an authorized client ID. Native sign-in needs no secret.
 - **Auth → Providers → Google:** add the **web** client ID and secret, and

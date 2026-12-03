@@ -15,6 +15,7 @@ describe('config', () => {
     expect(DEFAULT_CONFIG.limits.resetPolicy).toEqual({ maxResets: 1, period: 'month' });
     expect(DEFAULT_CONFIG.apps.find((a) => a.id === 'youtube')?.enabled).toBe(false);
     expect(DEFAULT_CONFIG.onboarding.goals.maxSelections).toBe(3);
+    expect(DEFAULT_CONFIG.notifications.limitWarning).toEqual({ enabledByDefault: true, minutesBefore: 5 });
   });
 
   it('deep-merges objects and replaces arrays', () => {

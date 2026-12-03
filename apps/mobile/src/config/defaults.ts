@@ -135,6 +135,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     },
   },
   notifications: {
+    limitWarning: { enabledByDefault: true, minutesBefore: 5 },
     morningSummary: { enabledByDefault: false, hour: 8, minute: 0 },
     weeklySummary: { enabledByDefault: false, weekday: 1, hour: 9, minute: 0 },
   },

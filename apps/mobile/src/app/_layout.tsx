@@ -51,6 +51,8 @@ function RootStack() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
+      {/* Email sign-in link target: reachable signed in or out. */}
+      <Stack.Screen name="auth/callback" options={{ gestureEnabled: false }} />
     </Stack>
   );
 }

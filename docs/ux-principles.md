@@ -17,6 +17,9 @@ ten motion and interaction heuristics, but only where they make things
 | 9 | **Hick's law** | Max 5 options per onboarding question (enforced in the config schema), 3 sign-in methods, 3 plans, up to 3 goals | M1 ✅ (schema) |
 | 10 | **Doherty threshold (<400 ms)** | Config renders from defaults or cache with no network wait. Async buttons show a spinner the moment they are tapped. Writes are optimistic and synced later (offline-tolerant) | M1 ✅ |
 
+Notifications: at most three kinds — the pre-limit warning (on by default),
+and the morning and weekly summaries (opt-in). No re-engagement pushes.
+
 Additional rules: no red badges, no streaks, no alarm colours, and Reduce
 Motion is respected everywhere (`useReducedMotion`).
 

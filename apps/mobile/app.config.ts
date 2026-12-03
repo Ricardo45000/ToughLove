@@ -5,6 +5,8 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
  * from EXPO_PUBLIC_* / build-time env (see .env.example).
  */
 const IS_DEV = process.env.APP_VARIANT === 'development';
+/** Public EAS project ID (not a secret). EAS ignores .env, so it is committed. */
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || 'bef1dcbb-3539-466f-bb31-557725db1ce6';
 const BUNDLE_ID = process.env.APP_BUNDLE_ID ?? 'app.toughlove.mobile';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -47,6 +49,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
   experiments: { typedRoutes: true },
   extra: {
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });

@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { track } from '@/lib/analytics';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
+import { authRedirectUrl } from './callback';
 
 /** Discriminated result so screens never need try/catch. */
 export type AuthResult = { ok: true } | { ok: false; cancelled: boolean; message: string };
@@ -13,12 +14,16 @@ const fail = (message: string, cancelled = false): AuthResult => ({ ok: false, c
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const isValidEmail = (email: string) => EMAIL_RE.test(email.trim());
 
-/** Step 1 of email sign-in: send a 6-digit code (no deep link required). */
+/**
+ * Step 1 of email sign-in. The email contains a sign-in link (default
+ * Supabase template) and, once custom SMTP + our template are set up, a
+ * 6-digit code as well. Either one completes sign-in.
+ */
 export async function sendEmailCode(email: string): Promise<AuthResult> {
   const clean = email.trim().toLowerCase();
   if (!isValidEmail(clean)) return fail('That email doesn’t look right.');
   track('sign_in_started', { method: 'email' });
-  const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
+  const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl() } });
   if (error) {
     track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
     return fail(error.status === 429 ? 'Too many attempts. Please wait a minute.' : 'Couldn’t send the code. Check your connection.');
@@ -26,7 +31,18 @@ export async function sendEmailCode(email: string): Promise<AuthResult> {
   return { ok: true };
 }
 
-/** Step 2 of email sign-in. */
+/** Completes sign-in from the email link (PKCE code from the callback URL). */
+export async function completeEmailLink(code: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
+    return fail('That link didn’t work. Open it on the phone where you asked for it, or request a new one.');
+  }
+  track('sign_in_succeeded', { method: 'email' });
+  return { ok: true };
+}
+
+/** Step 2 of email sign-in, when the email shows a 6-digit code. */
 export async function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
   const token = code.replace(/\D/g, '');
   if (token.length !== 6) return fail('Enter the 6-digit code.');
