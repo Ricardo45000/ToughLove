@@ -26,7 +26,11 @@ export async function sendEmailCode(email: string): Promise<AuthResult> {
   const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl() } });
   if (error) {
     track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
-    return fail(error.status === 429 ? 'Too many attempts. Please wait a minute.' : 'Couldn’t send the code. Check your connection.');
+    if (error.code === 'over_email_send_rate_limit') {
+      // Project-wide cap on Supabase's built-in email sender (a few per hour), not this user's fault.
+      return fail('We can’t send more sign-in emails right now. Please try again in an hour.');
+    }
+    return fail(error.status === 429 ? 'Too many attempts. Please wait a minute.' : 'Couldn’t send the link. Check your connection.');
   }
   return { ok: true };
 }
