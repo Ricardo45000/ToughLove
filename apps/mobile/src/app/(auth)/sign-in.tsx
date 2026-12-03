@@ -72,7 +72,7 @@ export default function SignInScreen() {
           onSubmitEditing={() => void onEmail()}
           error={error}
         />
-        <Button label="Email me a code" onPress={onEmail} disabled={!isValidEmail(email)} />
+        <Button label="Email me a sign-in link" onPress={onEmail} disabled={!isValidEmail(email)} />
       </View>
 
       <Text variant="small" muted style={styles.legal}>

@@ -35,7 +35,7 @@ export default function VerifyScreen() {
       footer={
         <>
           <Button label="Continue" onPress={verify} disabled={code.replace(/\D/g, '').length !== 6} />
-          <Button variant="quiet" label="Send a new code" onPress={resend} />
+          <Button variant="quiet" label="Send a new email" onPress={resend} />
         </>
       }
     >
