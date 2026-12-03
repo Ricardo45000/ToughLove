@@ -70,8 +70,13 @@ or code.
   boilerplate than raw TurboModules, and it works with prebuild. iOS app
   extensions are generated in prebuild by a config plugin
   (`@bacons/apple-targets`), so `ios/` is never committed.
-- **Email sign-in uses a 6-digit code (OTP)**, not a magic link, so it needs no
-  universal links and works the same on both platforms.
+- **Email sign-in accepts both a link and a 6-digit code.** Supabase's free
+  plan won't let you edit email templates without custom SMTP, so the default
+  email only has a link. The app uses the PKCE flow: the link opens
+  `toughlove://auth/callback?code=…` and the app exchanges the code. The link
+  must be opened on the same phone. **Before launch:** set up custom SMTP
+  (e.g. Resend with our domain), apply `supabase/templates/magic_link.html`,
+  and the code path works too.
 - **The age gate comes before account creation.** It asks for month and year,
   using wheel pickers rather than typed input. Only pass/fail is stored (on the
   device, then copied to `profiles.age_verified`, stamped by the server). It is

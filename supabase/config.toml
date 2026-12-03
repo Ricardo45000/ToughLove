@@ -18,7 +18,8 @@ sql_paths = ["./seed.sql"]
 [auth]
 enabled = true
 site_url = "toughlove://"
-additional_redirect_urls = ["toughlove://**"]
+# Email sign-in links return here (dev build / Expo Go).
+additional_redirect_urls = ["toughlove://**", "exp://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true

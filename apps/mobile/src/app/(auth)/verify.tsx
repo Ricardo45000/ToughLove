@@ -42,7 +42,7 @@ export default function VerifyScreen() {
       <Text variant="title" accessibilityRole="header">
         Check your email
       </Text>
-      <Text muted>We sent a 6-digit code to {email}.</Text>
+      <Text muted>We sent an email to {email}. Tap the sign-in link in it on this phone, or enter the 6-digit code if the email shows one.</Text>
       <TextField
         label="Code"
         value={code}

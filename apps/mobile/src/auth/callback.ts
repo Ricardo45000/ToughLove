@@ -1,0 +1,43 @@
+import * as Linking from 'expo-linking';
+
+/**
+ * Email sign-in link support. Supabase's free plan won't let us edit email
+ * templates without custom SMTP, so its default email carries a sign-in link
+ * (not a 6-digit code). With the PKCE flow, that link redirects to
+ * `toughlove://auth/callback?code=…` (or `exp://…/--/auth/callback` in Expo Go),
+ * and the app exchanges the code for a session. The code verifier lives in
+ * this app's storage, so the link must be opened on the same phone.
+ */
+export const AUTH_CALLBACK_PATH = 'auth/callback';
+
+/** Where Supabase should send the user after they tap the email link. */
+export function authRedirectUrl(): string {
+  return Linking.createURL(AUTH_CALLBACK_PATH);
+}
+
+export type CallbackResult = { kind: 'code'; code: string } | { kind: 'error'; message: string } | { kind: 'none' };
+
+const FRIENDLY: Record<string, string> = {
+  otp_expired: 'That link has expired. Ask for a new one.',
+  access_denied: 'That link is no longer valid. Ask for a new one.',
+};
+
+/** Reads `code` or an error from the query string and/or the #fragment of the callback URL. */
+export function parseAuthCallback(url: string | null | undefined, routeParams: Record<string, string | string[] | undefined> = {}): CallbackResult {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(routeParams)) {
+    const value = Array.isArray(v) ? v[0] : v;
+    if (typeof value === 'string') params.set(k, value);
+  }
+  if (url) {
+    const [beforeHash, hash] = url.split('#', 2);
+    const query = beforeHash?.includes('?') ? beforeHash.slice(beforeHash.indexOf('?') + 1) : '';
+    for (const part of [query, hash ?? '']) new URLSearchParams(part).forEach((v, k) => params.set(k, v));
+  }
+  const errorCode = params.get('error_code') ?? params.get('error');
+  if (errorCode) {
+    return { kind: 'error', message: FRIENDLY[errorCode] ?? params.get('error_description') ?? 'Sign-in failed. Please try again.' };
+  }
+  const code = params.get('code');
+  return code ? { kind: 'code', code } : { kind: 'none' };
+}
