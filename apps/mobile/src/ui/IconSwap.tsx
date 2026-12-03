@@ -44,7 +44,7 @@ export function IconSwap({ id, children, size = 24 }: { id: string; children: Re
   return (
     <View style={{ width: size, height: size }}>
       {leaving ? (
-        <Animated.View key={`out-${leaving.id}`} style={[StyleSheet.absoluteFill, styles.center, outgoing]} importantForAccessibility="no-hide-descendants">
+        <Animated.View key={`out-${leaving.id}`} style={[StyleSheet.absoluteFill, styles.center, outgoing]} aria-hidden>
           {leaving.node}
         </Animated.View>
       ) : null}

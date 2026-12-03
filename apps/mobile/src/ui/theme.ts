@@ -14,6 +14,8 @@ import { oklch } from './color';
  */
 const light = {
   bg: oklch(0.96, 0.007, 80),
+  /** `bg` at zero alpha: the far end of edge fades (no grey fringe from "transparent"). */
+  bgClear: oklch(0.96, 0.007, 80, 0),
   surface: oklch(0.985, 0.004, 90),
   raised: oklch(0.995, 0.003, 90),
   ink: oklch(0.23, 0.006, 70),
@@ -27,6 +29,7 @@ const light = {
 
 const dark: typeof light = {
   bg: oklch(0.17, 0.004, 70),
+  bgClear: oklch(0.17, 0.004, 70, 0),
   surface: oklch(0.215, 0.005, 70),
   raised: oklch(0.26, 0.006, 70),
   ink: oklch(0.93, 0.008, 80),

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { identify, resetAnalytics } from '@/lib/analytics';
+import { keys, readJson, remove, writeJson } from '@/lib/storage';
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 import { readAgeGate, type AgeGateRecord } from './ageGate';
@@ -17,6 +18,12 @@ type AuthState = {
   setAgeGate: (record: AgeGateRecord | null) => void;
   reloadProfile: () => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * Development-only "look around without an account" mode: everything runs
+   * locally (simulator + device storage), nothing is sent to Supabase.
+   */
+  demo: boolean;
+  startDemo: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -27,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserRow | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ageGate, setAgeGate] = useState<AgeGateRecord | null>(null);
+  const [demo, setDemo] = useState(false);
 
   const loadProfile = useCallback(async (userId: string, gate: AgeGateRecord | null) => {
     const [{ data: u }, { data: p }] = await Promise.all([
@@ -53,8 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const gate = await readAgeGate();
       const { data } = await supabase.auth.getSession();
+      const demoOn = __DEV__ && (await readJson<boolean>(keys.demo)) === true;
       if (!mounted) return;
       setAgeGate(gate);
+      setDemo(demoOn && !data.session);
       setSession(data.session);
       if (data.session) {
         identify(data.session.user.id);
@@ -65,6 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      if (next) {
+        setDemo(false);
+        void remove(keys.demo);
+      }
       if (event === 'SIGNED_IN' && next) {
         identify(next.user.id);
         readAgeGate().then((gate) => loadProfile(next.user.id, gate)).catch(() => undefined);
@@ -86,12 +100,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session, ageGate, loadProfile]);
 
   const signOut = useCallback(async () => {
+    setDemo(false);
+    await remove(keys.demo);
     await supabase.auth.signOut();
   }, []);
 
+  const startDemo = useCallback(async () => {
+    if (!__DEV__) return;
+    await writeJson(keys.demo, true);
+    setDemo(true);
+  }, []);
+
   const value = useMemo(
-    () => ({ loading, session, user, profile, ageGate, setAgeGate, reloadProfile, signOut }),
-    [loading, session, user, profile, ageGate, reloadProfile, signOut],
+    () => ({ loading, session, user, profile, ageGate, setAgeGate, reloadProfile, signOut, demo, startDemo }),
+    [loading, session, user, profile, ageGate, reloadProfile, signOut, demo, startDemo],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,0 +1,91 @@
+import type { AppId, ResetPolicy } from '@/config/schema';
+import { startOfPeriod, type ISODate } from './dates';
+
+/**
+ * Limits and enforcement, platform-blind. The native modules (M2/M3) only
+ * measure minutes and raise/lower shields; these rules decide when.
+ */
+export type LimitSettings = {
+  mode: 'group' | 'per_app';
+  appIds: AppId[];
+  /** Group mode: one shared daily budget. */
+  groupMinutes: number;
+  /** Per-app mode: a budget per app. */
+  perApp: Partial<Record<AppId, number>>;
+};
+
+export type Target = { key: string; appIds: AppId[]; limit: number };
+
+export const GROUP_KEY = 'group';
+
+export function targetsFor(settings: LimitSettings): Target[] {
+  if (settings.appIds.length === 0) return [];
+  if (settings.mode === 'group') return [{ key: GROUP_KEY, appIds: settings.appIds, limit: settings.groupMinutes }];
+  return settings.appIds.map((id) => ({ key: id, appIds: [id], limit: settings.perApp[id] ?? settings.groupMinutes }));
+}
+
+export function targetForApp(settings: LimitSettings, appId: AppId): Target | null {
+  return targetsFor(settings).find((t) => t.appIds.includes(appId)) ?? null;
+}
+
+/** Total daily allowance across all targets (used for "time reclaimed" estimates). */
+export function dailyAllowance(settings: LimitSettings): number {
+  return targetsFor(settings).reduce((sum, t) => sum + t.limit, 0);
+}
+
+export type DayState = {
+  date: ISODate;
+  used: Partial<Record<AppId, number>>;
+  /** Paid extra minutes per target key. */
+  extra: Record<string, number>;
+  /** Targets unlocked for the rest of the day by a free reset. */
+  unlocked: string[];
+  /** Targets that already got their pre-limit warning today. */
+  warned: string[];
+};
+
+export const emptyDay = (date: ISODate): DayState => ({ date, used: {}, extra: {}, unlocked: [], warned: [] });
+
+export type TargetStatus = {
+  used: number;
+  allowance: number;
+  remaining: number;
+  state: 'ok' | 'warning' | 'blocked' | 'unlocked';
+};
+
+export function targetStatus(target: Target, day: DayState, warnMinutesBefore: number | null): TargetStatus {
+  const used = target.appIds.reduce((sum, id) => sum + (day.used[id] ?? 0), 0);
+  const allowance = target.limit + (day.extra[target.key] ?? 0);
+  const remaining = Math.max(0, allowance - used);
+  if (day.unlocked.includes(target.key)) return { used, allowance, remaining, state: 'unlocked' };
+  if (used >= allowance) return { used, allowance, remaining: 0, state: 'blocked' };
+  // No warning when the whole limit is shorter than the warning window (docs/decisions.md).
+  const warn = warnMinutesBefore !== null && target.limit > warnMinutesBefore && remaining <= warnMinutesBefore;
+  return { used, allowance, remaining, state: warn ? 'warning' : 'ok' };
+}
+
+/** Free resets left in the current period (default: 1 per calendar month). */
+export function resetsRemaining(policy: ResetPolicy, resetDates: ISODate[], today: ISODate): number {
+  const from = startOfPeriod(today, policy.period);
+  const used = resetDates.filter((d) => d >= from && d <= today).length;
+  return Math.max(0, policy.maxResets - used);
+}
+
+/**
+ * Tough-love rule: making limits stricter applies now; loosening them (a
+ * higher limit, or removing an app) only applies from tomorrow, so editing
+ * settings can't be used to dodge today's block.
+ */
+export function isLoosening(current: LimitSettings, next: LimitSettings): boolean {
+  if (current.appIds.some((id) => !next.appIds.includes(id))) return true;
+  for (const id of current.appIds) {
+    const before = targetForApp(current, id);
+    const after = targetForApp(next, id);
+    if (!before || !after) continue;
+    // Compare the budget this app competes for; a switch to per-app with the same number is looser.
+    const beforeShare = before.limit;
+    const afterShare = next.mode === 'group' ? after.limit : after.limit * (current.mode === 'group' ? current.appIds.length : 1);
+    if (afterShare > beforeShare) return true;
+  }
+  return false;
+}

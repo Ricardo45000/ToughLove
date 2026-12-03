@@ -88,6 +88,8 @@ export const OptionSchema = z.object({
   score: z.number().default(0),
   /** Optional explicit jump target (question id or terminal node). */
   next: z.string().optional(),
+  /** Multi-select: choosing this clears the others (e.g. "Nothing yet"). */
+  exclusive: z.boolean().optional(),
 });
 
 export const QuestionSchema = z.object({

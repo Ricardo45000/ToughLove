@@ -2,6 +2,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, useColorScheme, View } from 'react-native';
+import { useAuth } from '@/auth/AuthProvider';
 import { isAppleSignInAvailable, isValidEmail, sendEmailCode, signInWithApple, signInWithGoogle } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { env } from '@/lib/env';
@@ -14,6 +15,7 @@ import { hit, radius, space } from '@/ui/theme';
 /** Three ways in, no more (Hick's law): Apple (iOS), Google, email code. */
 export default function SignInScreen() {
   const { config } = useConfig();
+  const { startDemo } = useAuth();
   const scheme = useColorScheme();
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [email, setEmail] = useState('');
@@ -74,6 +76,10 @@ export default function SignInScreen() {
         />
         <Button label="Email me a sign-in link" onPress={onEmail} disabled={!isValidEmail(email)} />
       </View>
+
+      {__DEV__ ? (
+        <Button variant="quiet" label="Look around without an account (dev)" onPress={startDemo} accessibilityHint="Runs locally with simulated data. Nothing is saved to your account." />
+      ) : null}
 
       <Text variant="small" muted style={styles.legal}>
         By continuing you agree to our{' '}

@@ -49,7 +49,7 @@ export const DEFAULT_CONFIG: AppConfig = {
           { id: 'builtin', label: 'Screen Time or Digital Wellbeing', score: 1 },
           { id: 'other_app', label: 'Another app (e.g. Be Present)', score: 1 },
           { id: 'deleted', label: 'Deleting the app', score: 1 },
-          { id: 'nothing', label: 'Nothing yet', score: 0, next: 'pay_to_pause' },
+          { id: 'nothing', label: 'Nothing yet', score: 0, next: 'pay_to_pause', exclusive: true },
         ],
       },
       {
