@@ -153,7 +153,9 @@ cd apps/web && npm run build
 
 `npm run build` writes the site to `apps/web/dist`.
 
-**Deploy on Cloudflare Pages (free):**
+**Deploy on Cloudflare (free).** Workers Builds (`npx wrangler deploy`) reads `apps/web/wrangler.jsonc` and serves `dist` as static assets. Pages works too, with the same settings below.
+
+**Settings:**
 - Connect the GitHub repo and set the root directory to `apps/web`.
 - Build command: `cd ../mobile && npm ci && cd ../web && npm ci && npm run build`. The mobile install is needed because the site imports the app's config, and compiling that file uses the mobile app's `tsconfig.json`, which extends Expo's.
 - Output directory: `dist`.
