@@ -45,7 +45,7 @@ const MoneySchema = z.object({
 
 export const PlanSchema = z.object({
   id: z.enum(['days90', 'annual', 'lifetime']),
-  /** Shown to users, e.g. "90 days" (never "3 months"). */
+  /** Shown to users, e.g. "3 months": must match the store billing period. */
   label: z.string(),
   /** RevenueCat package identifier inside the current offering. */
   revenueCatPackageId: z.string(),
@@ -156,9 +156,10 @@ export const NotificationsSchema = z.object({
 
 export const LegalSchema = z.object({
   minimumAge: z.number().int().min(18),
-  privacyUrl: z.string().url(),
-  termsUrl: z.string().url(),
-  supportUrl: z.string().url(),
+  // https only: these open in the browser, and remote config must not be able to point them at other schemes.
+  privacyUrl: z.string().url().startsWith('https://'),
+  termsUrl: z.string().url().startsWith('https://'),
+  supportUrl: z.string().url().startsWith('https://'),
   supportEmail: z.string().email(),
 });
 

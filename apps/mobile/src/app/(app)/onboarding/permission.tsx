@@ -70,15 +70,18 @@ export default function Permission() {
             <Surface>
               <Text variant="heading">Accessibility</Text>
               <Text muted>
-                Lets ToughLove notice when you open a locked app and cover it with the lock screen. It is used for nothing else: no
-                reading your screen, no typing, no data collected.
+                Lets ToughLove see which app is in front, so it can cover a locked app with the lock screen. That’s all it reads, and
+                it stays on your phone. It never reads what’s on screen or what you type.
               </Text>
             </Surface>
           </>
         )}
         <Surface>
           <Text variant="heading">What we never see</Text>
-          <Text muted>What you watch, post or message. Only minutes per app per day leave your phone.</Text>
+          <Text muted>
+            What you watch, post, type or message. Only your daily minutes per app are saved to your account, so your history isn’t lost
+            if you change phones.
+          </Text>
         </Surface>
       </View>
 

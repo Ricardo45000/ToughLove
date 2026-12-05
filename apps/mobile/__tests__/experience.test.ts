@@ -124,7 +124,7 @@ describe('cards and reclaimed time', () => {
 
   it('phrases what the store will charge', () => {
     const [days90, annual, lifetime] = DEFAULT_CONFIG.pricing.plans;
-    expect(planCharge(days90!).cadence).toBe('every 90 days');
+    expect(planCharge(days90!).cadence).toBe('every 3 months');
     expect(planCharge(annual!).price).toContain('59.88');
     expect(planCharge(lifetime!).cadence).toBe('once');
   });

@@ -261,7 +261,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
 
       saveGoals: (categories, freeText) => {
         update((s) => ({ ...s, goals: { categories, freeText, saved: true } }));
-        sync(syncGoals, categories, freeText);
+        sync(syncGoals, categories); // typed text stays on the phone
       },
 
       startPlan: (plan) => {

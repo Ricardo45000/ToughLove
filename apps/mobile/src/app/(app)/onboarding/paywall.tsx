@@ -42,11 +42,15 @@ export default function Paywall() {
     <Screen
       footer={
         <>
-          <Button label={trial ? `Start ${pricing.trialDays}-day free trial` : `Buy ${plan.label}`} confirmLabel="You’re in" onPress={onBuy} />
+          {/* The amount billed is the most prominent price on the screen (App Store 3.1.2). */}
+          <Text variant="heading" style={styles.center}>
+            {trial ? `${charge.price} ${charge.cadence} after ${pricing.trialDays} days free` : `${charge.price}, paid once`}
+          </Text>
+          <Button label={trial ? 'Start free trial' : `Buy ${plan.label}`} confirmLabel="You’re in" onPress={onBuy} />
           <Text variant="small" muted style={styles.center}>
             {trial
-              ? `Free for ${pricing.trialDays} days, then ${charge.price} ${charge.cadence}. Cancel any time in your store settings, at least 24 hours before the trial ends.`
-              : `${charge.price}, paid once. No subscription.`}
+              ? 'Renews automatically. Cancel any time in your App Store or Google Play settings, at least 24 hours before the trial or a period ends.'
+              : 'No subscription.'}
           </Text>
           <Button
             variant="quiet"
@@ -67,7 +71,7 @@ export default function Paywall() {
     >
       <SetupProgress step="paywall" />
       <Text variant="title" accessibilityRole="header">
-        {trial ? `Try it free for ${pricing.trialDays === 7 ? 'a week' : `${pricing.trialDays} days`}` : 'Choose your plan'}
+        Choose your plan
       </Text>
       <Text muted>
         {weekly > 0 ? `Your limit could give you about ${formatMinutes(weekly)} back each week. ` : ''}

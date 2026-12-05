@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     entitlementId: 'pro',
     trialDays: 7,
     plans: [
-      { id: 'days90', label: '90 days', revenueCatPackageId: '$rc_three_month', displayPrice: { amount: 9.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: false },
+      { id: 'days90', label: '3 months', revenueCatPackageId: '$rc_three_month', displayPrice: { amount: 9.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: false },
       { id: 'annual', label: '1 year', revenueCatPackageId: '$rc_annual', displayPrice: { amount: 4.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: true },
       { id: 'lifetime', label: 'Lifetime', revenueCatPackageId: '$rc_lifetime', displayPrice: { amount: 99, currency: 'EUR' }, priceUnit: 'one_time', hasTrial: false, highlighted: false },
     ],
@@ -101,7 +101,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         id: 'anything_else',
         kind: 'free_text',
         prompt: 'Anything else you want us to know?',
-        helper: 'Optional. Read by a human, never analysed automatically.',
+        helper: 'Optional. Stays on your phone: it’s for you, not for us.',
         optional: true,
         options: [],
       },
@@ -142,9 +142,10 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   legal: {
     minimumAge: 18,
-    privacyUrl: 'https://toughlove.app/privacy',
-    termsUrl: 'https://toughlove.app/terms',
-    supportUrl: 'https://toughlove.app/support',
+    // Live pages on the website. Switch to the custom domain once it exists (remote config, no rebuild).
+    privacyUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/privacy',
+    termsUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/terms',
+    supportUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/support',
     supportEmail: 'support@toughlove.app',
   },
   auth: { reviewEmails: [] },

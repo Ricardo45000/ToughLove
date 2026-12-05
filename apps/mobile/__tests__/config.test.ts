@@ -11,7 +11,7 @@ describe('config', () => {
 
   it('defaults match the product brief', () => {
     expect(DEFAULT_CONFIG.pricing.trialDays).toBe(7);
-    expect(DEFAULT_CONFIG.pricing.plans.map((p) => p.label)).toEqual(['90 days', '1 year', 'Lifetime']);
+    expect(DEFAULT_CONFIG.pricing.plans.map((p) => p.label)).toEqual(['3 months', '1 year', 'Lifetime']);
     expect(DEFAULT_CONFIG.limits.resetPolicy).toEqual({ maxResets: 1, period: 'month' });
     expect(DEFAULT_CONFIG.apps.find((a) => a.id === 'youtube')?.enabled).toBe(false);
     expect(DEFAULT_CONFIG.onboarding.goals.maxSelections).toBe(3);

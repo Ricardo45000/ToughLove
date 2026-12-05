@@ -31,10 +31,9 @@ or code.
    22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
    cheap on both platforms: iOS `DeviceActivitySchedule` and the Android
    blocker. Not in the MVP unless approved.
-1. **"90 days" store duration.** Neither store offers a 90-day subscription.
-   The closest is **3 months** (about 89–92 days). We label it "90 days" in the
-   app as asked, but store listings and receipts will say 3 months. Is that
-   acceptable?
+1. ~~**"90 days" store duration.**~~ Decided (Dec 2026): the plan is called
+   **"3 months"** everywhere, matching what the stores bill and show on
+   receipts (App Store 2.3 accuracy). The internal id stays `days90`.
 2. **90-day price phrasing.** "€9.99/month" for 90 days means one charge of
    **€29.97 every 3 months**. Stores charge per period, so the product is
    priced at €29.97 and shown as "€9.99/mo". Confirm. The same applies to
@@ -84,7 +83,7 @@ or code.
   remote-configurable, and 0 turns extra time off). From the second purchase there
   is a 5-second pause that shows the user's goals. This came from the
   Dec 2026 audit, where 3 purchases took about 35 seconds.
-- **Paywall prices lead with the amount billed** ("90 days · €29.97"), with
+- **Paywall prices lead with the amount billed** ("3 months · €29.97"), with
   the monthly equivalent as secondary text (App Store guideline 3.1.2).
   Terms and Privacy links sit under the purchase button.
 - **Store reviewers sign in with a password.** They can't open our sign-in
@@ -103,6 +102,21 @@ or code.
   cancel store subscriptions themselves.
 - **One progress bar across all of onboarding** (questions, then permission,
   limits, goals and paywall). The optional free-text question shows "Skip".
+- **Typed text stays on the phone** (owner, Dec 2026). Free-text answers and
+  the "other" goal are never synced; earlier synced answers are deleted on the
+  next sync.
+- **Analytics are opt-in** (owner, Dec 2026, GDPR). There's one switch on the
+  onboarding welcome screen and one in Settings, both off by default. Nothing
+  is sent about people who fail the age gate.
+- **Security hardening after the Dec 2026 audit:**
+  - email confirmation is on, so nobody can pre-claim someone else's email
+    with a password;
+  - sign-in links open only `toughlove://` (Expo Go links are for testing,
+    behind a website flag);
+  - the session is kept in secure storage;
+  - error text from links is never displayed.
+- **Extra time is only sold if it fits before midnight.**
+- **The age picker starts at the current year**, so nobody passes by default.
 - **No production builds while the simulator ships.** `app.config.ts` throws
   for `EAS_BUILD_PROFILE=production` until M2/M3 and M7 land.
 - **Native modules are built with the Expo Modules API** (Swift/Kotlin). This

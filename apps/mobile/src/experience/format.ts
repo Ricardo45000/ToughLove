@@ -19,7 +19,7 @@ export function formatMinutes(minutes: number): string {
   return rest ? `${h} h ${rest} min` : `${h} h`;
 }
 
-/** Months covered by one store charge. "90 days" is a 3-month store product (docs/decisions.md #1). */
+/** Months covered by one store charge. `days90` is the 3-month plan (docs/decisions.md #1). */
 export function billingMonths(plan: Pick<Plan, 'id'>): number | null {
   return plan.id === 'days90' ? 3 : plan.id === 'annual' ? 12 : null;
 }

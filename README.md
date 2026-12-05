@@ -216,13 +216,21 @@ Supabase Pro once real users depend on it.
 
 ## Privacy
 
-- We collect only the minimum: email, a country code, the age-gate pass result,
-  onboarding answers, goals, limits, daily minute totals for the chosen apps,
-  and purchase records.
+- We collect only the minimum: email, the age-gate pass result, onboarding
+  choices, goal categories, limits, daily minute totals for the chosen apps,
+  and purchase records. **Typed text (free-text answers, the "other" goal)
+  never leaves the phone.**
+- Analytics are **opt-in** ("Share anonymous usage" in onboarding and
+  Settings). PostHog starts opted out and sends nothing until then.
+- The session is stored in the Keychain / Keystore (`secureSessionStorage.ts`),
+  not plain storage.
+- Account deletion removes the account and all rows, this phone's local
+  data, the PostHog person (when `POSTHOG_*` function secrets are set) and
+  revokes Sign in with Apple (when `APPLE_*` secrets are set). See
+  `supabase/functions/.env.example`.
 - There are no ad SDKs and no ad identifiers. PostHog runs with GeoIP turned
   off, with person profiles only for identified users, and identifies users by
   their opaque user ID only (never email).
-- Free-text answers are never sent to analytics.
 - Every table has RLS. Entitlements and purchases can only be written by the
   server.
 

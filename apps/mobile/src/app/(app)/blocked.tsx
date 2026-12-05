@@ -30,6 +30,13 @@ export default function Blocked() {
   const { targets, statusOf, state, buyExtraTime, applyReset, resetsLeft, today, simulated, extraPurchasesLeft } = useExperience();
   const [buying, setBuying] = useState<Product | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Extra time ends at midnight: only offer packs that fit before then, so nobody pays for minutes they can't use.
+  const [minutesToMidnight] = useState(() => {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    return Math.floor((midnight.getTime() - now.getTime()) / 60_000);
+  });
   // Seconds left on the pause before a repeat purchase can be paid.
   const [wait, setWait] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -74,6 +81,7 @@ export default function Blocked() {
   const maxPurchases = config.pricing.maxExtraTimePurchasesPerDay;
   const boughtToday = state.today.extraPurchases ?? 0;
   const pauseSeconds = 5;
+  const packs = config.pricing.extraTime.filter((x) => x.minutes <= minutesToMidnight);
 
   const openPurchase = (x: Product) => {
     setBuying(x);
@@ -145,12 +153,16 @@ export default function Blocked() {
 
       {locked ? (
         <View style={styles.actions}>
-          {maxPurchases > 0 && extraPurchasesLeft > 0 ? (
+          {maxPurchases > 0 && extraPurchasesLeft > 0 && packs.length === 0 ? (
+            <Text variant="small" muted style={styles.center}>
+              It’s nearly midnight: {name} {names.length > 1 ? 'unlock' : 'unlocks'} in {minutesToMidnight} min.
+            </Text>
+          ) : maxPurchases > 0 && extraPurchasesLeft > 0 ? (
             <>
               <Text variant="small" muted>
                 Need a little more?{boughtToday > 0 ? ` ${extraPurchasesLeft} more ${extraPurchasesLeft === 1 ? 'purchase' : 'purchases'} possible today.` : ''}
               </Text>
-              {config.pricing.extraTime.map((x) => (
+              {packs.map((x) => (
                 <Button
                   key={x.productId}
                   variant="secondary"

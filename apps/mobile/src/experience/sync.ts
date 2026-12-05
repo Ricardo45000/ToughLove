@@ -9,6 +9,9 @@ import type { Answers } from './onboarding';
  * Best-effort sync of local state to Supabase. The device is the source of
  * truth (offline-tolerant); failures are ignored and retried on the next
  * change. Never called in demo mode.
+ *
+ * Typed text (free-text answers, the "other" goal) never leaves the phone:
+ * only choices, limits and minutes per app per day are synced.
  */
 const quiet = async (p: PromiseLike<{ error: unknown }>) => {
   try {
@@ -19,13 +22,11 @@ const quiet = async (p: PromiseLike<{ error: unknown }>) => {
 };
 
 export async function syncOnboarding(userId: string, answers: Answers, status: 'in_progress' | 'not_ready' | 'completed', variant: string) {
-  const rows = Object.entries(answers).map(([question_id, a]) => ({
-    user_id: userId,
-    question_id,
-    answer: a.kind === 'text' ? { text: a.text.slice(0, 2000) } : a.ids,
-    is_free_text: a.kind === 'text',
-    config_variant: variant,
-  }));
+  const rows = Object.entries(answers).flatMap(([question_id, a]) =>
+    a.kind === 'text' ? [] : [{ user_id: userId, question_id, answer: a.ids, is_free_text: false, config_variant: variant }],
+  );
+  // Remove typed answers synced by earlier versions.
+  await quiet(supabase.from('onboarding_answers').delete().eq('user_id', userId).eq('is_free_text', true));
   if (rows.length) await quiet(supabase.from('onboarding_answers').upsert(rows, { onConflict: 'user_id,question_id' }));
   await quiet(supabase.from('users').update({ onboarding_status: status }).eq('id', userId));
 }
@@ -35,12 +36,11 @@ export async function syncCheckBack(userId: string, consent: boolean, afterDays:
   await quiet(supabase.from('profiles').update({ contact_consent: consent, check_back_at: at }).eq('user_id', userId));
 }
 
-export async function syncGoals(userId: string, categories: string[], freeText: string) {
+/** Goal categories only; the typed "other" goal stays on the phone. */
+export async function syncGoals(userId: string, categories: string[]) {
   await quiet(supabase.from('goals').delete().eq('user_id', userId));
   const rows = categories.map((category, i) => ({ user_id: userId, category: category as 'sleep', priority: i + 1, free_text: null }));
-  const text = freeText.trim();
-  const other = text ? [{ user_id: userId, category: 'other' as const, priority: null, free_text: text.slice(0, 500) }] : [];
-  if (rows.length + other.length) await quiet(supabase.from('goals').insert([...rows, ...other]));
+  if (rows.length) await quiet(supabase.from('goals').insert(rows));
 }
 
 export async function syncLimits(userId: string, settings: LimitSettings, config: AppConfig) {

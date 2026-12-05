@@ -19,6 +19,8 @@ sql_paths = ["./seed.sql"]
 enabled = true
 # Email links land on the website's /auth/callback page, which forwards into the app.
 site_url = "https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback"
+# exp:// is for Expo Go testing only. Remove it in the dashboard (Auth → URL
+# Configuration) before release: a sign-in link must only open the real app.
 additional_redirect_urls = ["https://toughlove.ric4rdo-da-silva.workers.dev/**", "toughlove://**", "exp://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
@@ -30,7 +32,10 @@ enable_signup = true
 # dashboard to show {{ .Token }}.
 otp_length = 6
 otp_expiry = 900
-enable_confirmations = false
+# Must be true: otherwise anyone can sign up with someone else's email and a
+# password, get a confirmed account at once, and pre-claim that address.
+# Email-link sign-in still works (the link itself confirms the address).
+enable_confirmations = true
 
 [auth.external.apple]
 enabled = true
@@ -41,6 +46,9 @@ secret = ""
 enabled = true
 client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+# The free @react-native-google-signin build can't pass a nonce on iOS, so
+# Supabase can't check one. Revisit if we move to the paid Universal Sign In
+# module (it supports nonces); then set this to false.
 skip_nonce_check = true
 
 [functions.delete-account]

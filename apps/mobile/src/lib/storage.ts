@@ -5,6 +5,8 @@ export const keys = {
   remoteConfig: 'tl.remoteConfig.v1',
   ageGate: 'tl.ageGate.v1',
   demo: 'tl.demo.v1',
+  /** Per device: did the user agree to anonymous usage analytics? */
+  analyticsConsent: 'tl.analyticsConsent.v1',
   /** Per account (or 'demo'): onboarding, limits, today's usage, simulated purchases. */
   experience: (owner: string) => `tl.experience.v1.${owner}`,
 } as const;

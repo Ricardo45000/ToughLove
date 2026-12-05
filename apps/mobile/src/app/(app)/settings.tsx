@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { clearAgeGate } from '@/auth/ageGate';
 import { useAuth } from '@/auth/AuthProvider';
 import { deleteAccount } from '@/auth/methods';
@@ -10,18 +10,19 @@ import { formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experienc
 import { targetsFor } from '@/experience/limits';
 import { notificationPermission, openNotificationSettings, requestNotificationPermission, type NotificationPermission } from '@/lib/notifications';
 import { manageSubscriptionUrl } from '@/lib/stores';
+import { AnalyticsSwitch } from '@/ui/AnalyticsSwitch';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { Surface } from '@/ui/Surface';
-import { radius, space, usePalette } from '@/ui/theme';
+import { SwitchRow } from '@/ui/SwitchRow';
+import { space } from '@/ui/theme';
 
 export default function SettingsScreen() {
   const { signOut, setAgeGate } = useAuth();
   const { config, refresh, source, variant } = useConfig();
   const { state, setLimitWarning, upgradeToLifetime, resetEverything, simulated } = useExperience();
-  const p = usePalette();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUpgrade, setConfirmUpgrade] = useState(false);
   const appName = (id: string) => config.apps.find((a) => a.id === id)?.displayName ?? id;
@@ -31,6 +32,7 @@ export default function SettingsScreen() {
   const renews = state.subscription && plan ? nextRenewal(state.subscription, plan) : null;
   const dateLabel = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   const [error, setError] = useState<string | null>(null);
+  const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>('undetermined');
   useEffect(() => {
     void notificationPermission().then(setNotifPermission);
@@ -101,6 +103,16 @@ export default function SettingsScreen() {
             ) : null}
           </>
         ) : null}
+        <Button
+          variant="quiet"
+          label="Restore purchases"
+          onPress={() => setRestoreNotice(simulated ? 'Simulator: nothing to restore.' : 'No previous purchase found for this account.')}
+        />
+        {restoreNotice ? (
+          <Text variant="small" muted accessibilityLiveRegion="polite">
+            {restoreNotice}
+          </Text>
+        ) : null}
         {state.subscription?.planId === 'annual' && upgrade.enabled ? (
           <Button variant="secondary" label={`Upgrade to Lifetime · ${formatMoney(upgrade.displayPrice)}`} onPress={() => setConfirmUpgrade(true)} />
         ) : null}
@@ -108,20 +120,12 @@ export default function SettingsScreen() {
 
       <View style={styles.section}>
         <Text variant="heading">Notifications</Text>
-        <View style={[styles.switchRow, { borderColor: p.line, backgroundColor: p.surface }]}>
-          <View style={styles.switchText}>
-            <Text>Heads-up before a limit</Text>
-            <Text variant="small" muted>
-              One notice {config.notifications.limitWarning.minutesBefore} minutes before an app locks.
-            </Text>
-          </View>
-          <Switch
-            value={state.settings.limitWarning}
-            onValueChange={(on) => void onToggleWarning(on)}
-            trackColor={{ true: p.accent, false: p.line }}
-            accessibilityLabel="Heads-up before a limit"
-          />
-        </View>
+        <SwitchRow
+          label="Heads-up before a limit"
+          detail={`One notice ${config.notifications.limitWarning.minutesBefore} minutes before an app locks.`}
+          value={state.settings.limitWarning}
+          onChange={(on) => void onToggleWarning(on)}
+        />
         {state.settings.limitWarning && notifPermission === 'denied' ? (
           <>
             <Text variant="small" muted>
@@ -130,6 +134,11 @@ export default function SettingsScreen() {
             <Button variant="quiet" label="Open phone settings" onPress={openNotificationSettings} />
           </>
         ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="heading">Privacy</Text>
+        <AnalyticsSwitch />
       </View>
 
       <View style={styles.section}>
@@ -188,6 +197,4 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   section: { gap: space.sm, marginBottom: space.md },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.md, padding: space.md },
-  switchText: { flex: 1, gap: 2 },
 });

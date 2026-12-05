@@ -1,8 +1,9 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
-import { track } from '@/lib/analytics';
+import { resetAnalytics, track } from '@/lib/analytics';
 import { env } from '@/lib/env';
+import { keys, remove } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { authRedirectUrl } from './callback';
 
@@ -136,10 +137,35 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   }
 }
 
-/** Calls the delete-account Edge Function, then clears the local session. */
+/**
+ * For Sign in with Apple accounts, Apple requires revoking the user's token on
+ * deletion. That needs a fresh authorization code, so Apple asks once more.
+ * Cancelling doesn't stop the deletion.
+ */
+async function appleAuthorizationCode(): Promise<string | undefined> {
+  if (Platform.OS !== 'ios') return undefined;
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.identities?.some((i) => i.provider === 'apple')) return undefined;
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    return credential.authorizationCode ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Calls the delete-account Edge Function (account, all rows, Apple token,
+ * analytics profile), then removes everything this account left on the phone.
+ */
 export async function deleteAccount(): Promise<AuthResult> {
-  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  const { data } = await supabase.auth.getUser();
+  const userId = data.user?.id;
+  const appleCode = await appleAuthorizationCode();
+  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', body: appleCode ? { appleAuthorizationCode: appleCode } : {} });
   if (error) return fail('Couldn’t delete your account. Please try again or contact support.');
+  if (userId) await remove(keys.experience(userId));
+  resetAnalytics();
   await supabase.auth.signOut({ scope: 'local' });
   return { ok: true };
 }

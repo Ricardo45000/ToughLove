@@ -8,6 +8,7 @@ import { onboardingStep, useExperience } from '@/experience/ExperienceProvider';
 import { SETUP_STEPS } from '@/experience/SetupProgress';
 import { isAnswerValid, nextQuestionId, orderedQuestions, outcome, remainingSteps, toggleOption, type Answer, type Answers } from '@/experience/onboarding';
 import { track } from '@/lib/analytics';
+import { AnalyticsSwitch } from '@/ui/AnalyticsSwitch';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { OptionRow } from '@/ui/OptionRow';
@@ -111,6 +112,8 @@ export default function FitCheck() {
             <Text muted>
               {questions.length <= 6 ? `About ${Math.max(3, questionTotal)} quick questions.` : 'A few quick questions.'} No wrong answers.
             </Text>
+            {/* Asked once, up front, off by default (GDPR). Also in Settings. */}
+            <AnalyticsSwitch />
           </>
         ) : (
           <>
