@@ -1,19 +1,31 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Linking, StyleSheet, Switch, View } from 'react-native';
 import { clearAgeGate } from '@/auth/ageGate';
 import { useAuth } from '@/auth/AuthProvider';
 import { deleteAccount } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
+import { useExperience } from '@/experience/ExperienceProvider';
+import { formatMinutes, formatMoney } from '@/experience/format';
+import { targetsFor } from '@/experience/limits';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
-import { space } from '@/ui/theme';
+import { Surface } from '@/ui/Surface';
+import { radius, space, usePalette } from '@/ui/theme';
 
 export default function SettingsScreen() {
   const { signOut, setAgeGate } = useAuth();
   const { config, refresh, source, variant } = useConfig();
+  const { state, setLimitWarning, upgradeToLifetime, resetEverything, simulated } = useExperience();
+  const p = usePalette();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmUpgrade, setConfirmUpgrade] = useState(false);
+  const appName = (id: string) => config.apps.find((a) => a.id === id)?.displayName ?? id;
+  const plan = config.pricing.plans.find((x) => x.id === state.subscription?.planId);
+  const upgrade = config.pricing.lifetimeUpgradeForAnnual;
+  const trialEnds = state.subscription?.trialEndsAt ? new Date(state.subscription.trialEndsAt) : null;
   const [error, setError] = useState<string | null>(null);
 
   const onDelete = async () => {
@@ -30,6 +42,58 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
+      <View style={styles.section}>
+        <Text variant="heading">Limits</Text>
+        <Surface>
+          {state.limits
+            ? targetsFor(state.limits).map((t) => (
+                <Text key={t.key}>
+                  {t.appIds.map(appName).join(' + ')}: {formatMinutes(t.limit)} a day
+                </Text>
+              ))
+            : null}
+          {state.pendingLimits ? (
+            <Text variant="small" muted>
+              New limits start tomorrow.
+            </Text>
+          ) : null}
+        </Surface>
+        <Button variant="secondary" label="Change limits" onPress={() => router.push('/limits')} />
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="heading">Plan</Text>
+        <Surface>
+          <Text>{plan ? plan.label : 'No plan'}</Text>
+          {trialEnds && trialEnds > new Date() ? (
+            <Text variant="small" muted>
+              Free trial until {trialEnds.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}
+            </Text>
+          ) : null}
+        </Surface>
+        {state.subscription?.planId === 'annual' && upgrade.enabled ? (
+          <Button variant="secondary" label={`Upgrade to Lifetime · ${formatMoney(upgrade.displayPrice)}`} onPress={() => setConfirmUpgrade(true)} />
+        ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="heading">Notifications</Text>
+        <View style={[styles.switchRow, { borderColor: p.line, backgroundColor: p.surface }]}>
+          <View style={styles.switchText}>
+            <Text>Heads-up before a limit</Text>
+            <Text variant="small" muted>
+              One notice {config.notifications.limitWarning.minutesBefore} minutes before an app locks.
+            </Text>
+          </View>
+          <Switch
+            value={state.settings.limitWarning}
+            onValueChange={setLimitWarning}
+            trackColor={{ true: p.accent, false: p.line }}
+            accessibilityLabel="Heads-up before a limit"
+          />
+        </View>
+      </View>
+
       <View style={styles.section}>
         <Text variant="heading">About</Text>
         <Button variant="secondary" label="Privacy policy" onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
@@ -51,8 +115,25 @@ export default function SettingsScreen() {
             Config: {source} · {variant}
           </Text>
           <Button variant="secondary" label="Refresh remote config" confirmLabel="Refreshed" onPress={async () => (await refresh(), true)} />
+          {simulated ? <Button variant="quiet" label="Start over (clear local data)" onPress={resetEverything} /> : null}
         </View>
       ) : null}
+
+      <Dialog
+        visible={confirmUpgrade}
+        title="Upgrade to Lifetime?"
+        body={`${formatMoney(upgrade.displayPrice)}, paid once. Afterwards, cancel your yearly plan in your App Store or Google Play settings: apps can’t cancel subscriptions for you, and it would keep renewing.${simulated ? ' Simulator: no money is charged.' : ''}`}
+        onDismiss={() => setConfirmUpgrade(false)}
+      >
+        <Button
+          label={`Pay ${formatMoney(upgrade.displayPrice)}`}
+          onPress={() => {
+            upgradeToLifetime(upgrade.productId);
+            setConfirmUpgrade(false);
+          }}
+        />
+        <Button variant="quiet" label="Not now" onPress={() => setConfirmUpgrade(false)} />
+      </Dialog>
 
       <Dialog
         visible={confirmDelete}
@@ -67,4 +148,8 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ section: { gap: space.sm, marginBottom: space.md } });
+const styles = StyleSheet.create({
+  section: { gap: space.sm, marginBottom: space.md },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.md, padding: space.md },
+  switchText: { flex: 1, gap: 2 },
+});

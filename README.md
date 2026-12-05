@@ -171,6 +171,22 @@ separately for the app and each extension. Request it in week 1. The full
 steps and a ready-to-paste request are in
 [`docs/apple-family-controls-entitlement.md`](docs/apple-family-controls-entitlement.md).
 
+## Store review account
+
+Reviewers can't open our sign-in emails, so they get a password sign-in:
+
+1. In Supabase, go to **Authentication → Users → Add user**. Enter a
+   dedicated address (e.g. `review@<your domain>`) and a strong password, and
+   tick **Auto confirm user**.
+2. Add the address, **not the password**, to `auth.reviewEmails` in the
+   `app_config` row. The app reads it without a rebuild.
+3. Put the address and password in App Store Connect (App Review
+   Information → Sign-in required) and in Play Console (App access). Nowhere
+   else.
+
+When the sign-in screen sees that address, it shows a password field instead
+of sending a link.
+
 ## Android permissions
 
 Android needs Usage Access (`PACKAGE_USAGE_STATS`) and an Accessibility Service
@@ -215,11 +231,27 @@ Supabase Pro once real users depend on it.
 1. ✅ Repo, Expo shell, Supabase, auth, config/flags
 2. iOS Screen Time module (FamilyControls, DeviceActivity, ManagedSettings, shield extensions) + test screen
 3. Android module (UsageStatsManager + AccessibilityService) + test screen
-4. Limits, enforcement, "buy extra time" shield flow
-5. Onboarding decision tree + goals
-6. Screen-time cards + weekly comparison
-7. RevenueCat paywall, trial, plans, restore, extra-time consumable
+4. ✅ Limits, enforcement, "buy extra time" shield flow (on the simulator)
+5. ✅ Onboarding decision tree + goals
+6. ✅ Screen-time cards + weekly comparison
+7. RevenueCat paywall, trial, plans, restore, extra-time consumable (the paywall UI exists; purchases are simulated)
 8. Notifications, website, EAS production config, store checklist
+
+Milestones 4–6 were built before 2–3, on the product owner's request, so
+the whole experience can be tried in Expo Go now. They run against the
+**simulator** (`src/screentime/mock.ts` + `src/experience/simulator.ts`):
+usage, the lock screen and purchases are simulated, and the Today screen
+shows simulator controls ("+5 min", "Jump to tomorrow"). M2/M3 replace the
+simulator with the native modules behind the same `ScreenTime` interface,
+and M7 replaces simulated purchases with RevenueCat; the screens stay.
+
+**Production builds are blocked** (`app.config.ts` throws for
+`EAS_BUILD_PROFILE=production`) until the simulator is gone. Remove the
+guard in the milestone that lands the last of M2, M3 and M7.
+
+**Trying it without an account (development only):** the sign-in screen
+has "Look around without an account (dev)". It keeps everything on the
+device and sends nothing to Supabase. It doesn't exist in release builds.
 
 See [`docs/decisions.md`](docs/decisions.md) for assumptions and open
 decisions, and [`docs/ux-principles.md`](docs/ux-principles.md) for interaction

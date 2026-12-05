@@ -76,6 +76,11 @@ export const PricingSchema = z.object({
     displayPrice: MoneySchema,
   }),
   extraTime: z.array(ExtraTimeProductSchema).min(1).max(3),
+  /**
+   * Tough-love cap on extra-time purchases per day (0 = extra time off).
+   * Stops regret purchases; after the first one the app also pauses briefly.
+   */
+  maxExtraTimePurchasesPerDay: z.number().int().min(0).max(10),
 });
 export type Pricing = z.infer<typeof PricingSchema>;
 
@@ -88,6 +93,8 @@ export const OptionSchema = z.object({
   score: z.number().default(0),
   /** Optional explicit jump target (question id or terminal node). */
   next: z.string().optional(),
+  /** Multi-select: choosing this clears the others (e.g. "Nothing yet"). */
+  exclusive: z.boolean().optional(),
 });
 
 export const QuestionSchema = z.object({
@@ -148,6 +155,16 @@ export const LegalSchema = z.object({
   supportEmail: z.string().email(),
 });
 
+export const AuthSchema = z.object({
+  /**
+   * Accounts that sign in with a password instead of an email link: App Store
+   * and Google Play reviewers can't open our emails. Create each in Supabase
+   * (Auth > Users > Add user, auto-confirm) and give the password to the store
+   * only. Not secret: the password is never in config.
+   */
+  reviewEmails: z.array(z.string().email()),
+});
+
 export const AppConfigSchema = z.object({
   /** Bumped whenever the shape changes; remote overrides for other versions are ignored. */
   schemaVersion: z.literal(1),
@@ -157,6 +174,7 @@ export const AppConfigSchema = z.object({
   onboarding: OnboardingSchema,
   notifications: NotificationsSchema,
   legal: LegalSchema,
+  auth: AuthSchema,
   /** Baseline used for "time reclaimed" until the user has a real baseline week. */
   baseline: z.object({ fallbackDailyMinutes: z.number().int().positive(), baselineDays: z.number().int().positive() }),
 });

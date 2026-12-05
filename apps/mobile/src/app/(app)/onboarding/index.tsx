@@ -1,0 +1,142 @@
+import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import { useConfig } from '@/config/ConfigProvider';
+import { onboardingStep, useExperience } from '@/experience/ExperienceProvider';
+import { isAnswerValid, nextQuestionId, orderedQuestions, outcome, remainingSteps, toggleOption, type Answer, type Answers } from '@/experience/onboarding';
+import { track } from '@/lib/analytics';
+import { Button } from '@/ui/Button';
+import { Icon } from '@/ui/Icon';
+import { OptionRow } from '@/ui/OptionRow';
+import { ProgressBar } from '@/ui/ProgressBar';
+import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
+import { TextField } from '@/ui/TextField';
+import { hit, space, usePalette } from '@/ui/theme';
+
+/**
+ * Fit check: welcome, then the decision-tree questions from remote config.
+ * One question per screen, a few big choices each (Hick's + Fitts's laws).
+ */
+export default function FitCheck() {
+  const p = usePalette();
+  const reduce = useReducedMotion();
+  const { config } = useConfig();
+  const { state, answer, finishQuestions } = useExperience();
+  const cfg = config.onboarding;
+  const questions = orderedQuestions(cfg);
+  const [answers, setAnswers] = useState<Answers>(state.onboarding.answers);
+  const [path, setPath] = useState<string[]>([]); // questions shown so far; last = current
+
+  const step = onboardingStep(state);
+  if (step !== 'questions') return <Redirect href={`/onboarding/${step === 'done' ? 'paywall' : step}`} />;
+
+  const currentId = path[path.length - 1] ?? null;
+  const question = questions.find((q) => q.id === currentId) ?? null;
+  const current = question ? answers[question.id] : undefined;
+  const total = path.length + (currentId ? remainingSteps(cfg, nextQuestionId(cfg, currentId, current)) : remainingSteps(cfg, questions[0]?.id ?? null));
+
+  const setAnswer = (a: Answer) => {
+    const next = { ...answers, [question!.id]: a };
+    setAnswers(next);
+    answer(next);
+  };
+
+  const goTo = (id: string, index: number) => {
+    track('onboarding_step_viewed', { step: id, index, total });
+    setPath((prev) => [...prev, id]);
+  };
+
+  const onNext = () => {
+    if (!question) {
+      const first = questions[0];
+      if (first) goTo(first.id, 1);
+      return;
+    }
+    const nextId = nextQuestionId(cfg, question.id, current);
+    if (nextId) return goTo(nextId, path.length + 1);
+    // Only the answers on the path taken count.
+    const kept = Object.fromEntries(path.map((id) => [id, answers[id]]).filter(([, a]) => a)) as Answers;
+    const res = outcome(cfg, kept);
+    finishQuestions(kept, res.result, res.score);
+    router.replace(res.result === 'ready' ? '/onboarding/permission' : '/onboarding/not-ready');
+  };
+
+  const onBack = () => setPath((prev) => prev.slice(0, -1));
+  const canContinue = !question || isAnswerValid(question, current);
+  const isLast = !!question && nextQuestionId(cfg, question.id, current) === null;
+
+  return (
+    <Screen
+      footer={<Button label={!question ? 'Start' : isLast ? 'See my result' : 'Continue'} onPress={onNext} disabled={!canContinue} />}
+    >
+      <View style={styles.top}>
+        {question ? (
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={styles.back}>
+            <Icon name="back" color={p.ink} />
+          </Pressable>
+        ) : (
+          <View style={styles.back} />
+        )}
+        <View style={styles.progress}>
+          <ProgressBar step={path.length} total={total} />
+        </View>
+      </View>
+
+      <Animated.View key={currentId ?? 'welcome'} entering={reduce ? undefined : FadeIn.duration(200)} style={styles.body}>
+        {!question ? (
+          <>
+            <Text variant="title" accessibilityRole="header">
+              {cfg.welcome.title}
+            </Text>
+            <Text muted>{cfg.welcome.body}</Text>
+            <Text muted>
+              {questions.length <= 6 ? `About ${Math.max(3, total)} quick questions.` : 'A few quick questions.'} No wrong answers.
+            </Text>
+          </>
+        ) : (
+          <>
+            <Text variant="title" accessibilityRole="header">
+              {question.prompt}
+            </Text>
+            {question.helper ? <Text muted>{question.helper}</Text> : null}
+            {question.kind === 'free_text' ? (
+              <TextField
+                label={question.optional ? 'Your answer (optional)' : 'Your answer'}
+                value={current?.kind === 'text' ? current.text : ''}
+                onChangeText={(text) => setAnswer({ kind: 'text', text: text.slice(0, 2000) })}
+                multiline
+                style={styles.multiline}
+              />
+            ) : (
+              <View style={styles.options}>
+                {question.options.map((o) => {
+                  const ids = current?.kind === 'options' ? current.ids : [];
+                  return (
+                    <OptionRow
+                      key={o.id}
+                      label={o.label}
+                      multi={question.kind === 'multi'}
+                      selected={ids.includes(o.id)}
+                      onPress={() => setAnswer({ kind: 'options', ids: toggleOption(question, ids, o.id) })}
+                    />
+                  );
+                })}
+              </View>
+            )}
+          </>
+        )}
+      </Animated.View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  back: { width: hit.minTarget, height: hit.minTarget, alignItems: 'center', justifyContent: 'center', marginLeft: -space.sm },
+  progress: { flex: 1, marginRight: hit.minTarget - space.sm },
+  body: { gap: space.md },
+  options: { gap: space.sm, marginTop: space.sm },
+  multiline: { minHeight: 120, paddingTop: space.md, textAlignVertical: 'top' },
+});

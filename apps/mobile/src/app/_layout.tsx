@@ -33,11 +33,11 @@ export default function RootLayout() {
  *   signed in                  → app
  */
 function RootStack() {
-  const { loading, session, ageGate } = useAuth();
+  const { loading, session, ageGate, demo } = useAuth();
   const p = usePalette();
   if (loading) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
 
-  const signedIn = !!session;
+  const signedIn = !!session || demo;
   const agePassed = ageGate?.passed === true;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg }, animation: 'fade' }}>

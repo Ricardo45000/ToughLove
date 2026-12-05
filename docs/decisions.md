@@ -65,6 +65,32 @@ or code.
     (`eu.i.posthog.com`), since prices are in EUR.
 
 ## Assumptions
+- **Milestones 4–6 come before 2–3** (owner's call, Dec 2026): limits,
+  the lock screen, extra time, onboarding, goals, paywall UI and cards run
+  on a simulator so they can be tried in Expo Go before Apple approves the
+  Family Controls entitlement.
+- **Raising a limit applies from tomorrow; lowering it applies now.**
+  Otherwise editing the limit would be a free way around today's lock.
+- **"Time reclaimed" counts completed days only.** Today is still running,
+  so the Today card shows a usual day for reference instead of a saving.
+- **The baseline** is the average day in the week before the first limit.
+  iOS can't read usage from before ToughLove was installed, so until there
+  is history the config fallback (`baseline.fallbackDailyMinutes`) is used.
+- **Onboarding order:** fit check → permission → limits → goals → paywall.
+  Limits come before goals so the goals screen can show the weekly time
+  the chosen limit would free up. Not-ready users can still continue.
+- **The paywall is required** to finish onboarding (7-day free trial).
+- **Extra time is capped at 2 purchases a day** (`pricing.maxExtraTimePurchasesPerDay`,
+  remote-configurable, and 0 turns extra time off). From the second purchase there
+  is a 5-second pause that shows the user's goals. This came from the
+  Dec 2026 audit, where 3 purchases took about 35 seconds.
+- **Paywall prices lead with the amount billed** ("90 days · €29.97"), with
+  the monthly equivalent as secondary text (App Store guideline 3.1.2).
+  Terms and Privacy links sit under the purchase button.
+- **Store reviewers sign in with a password.** They can't open our sign-in
+  emails, so addresses in `auth.reviewEmails` get a password field instead.
+- **No production builds while the simulator ships.** `app.config.ts` throws
+  for `EAS_BUILD_PROFILE=production` until M2/M3 and M7 land.
 - **Native modules are built with the Expo Modules API** (Swift/Kotlin). This
   is still custom Swift and Kotlin bridged into React Native, but with less
   boilerplate than raw TurboModules, and it works with prebuild. iOS app

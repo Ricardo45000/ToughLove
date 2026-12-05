@@ -4,6 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const keys = {
   remoteConfig: 'tl.remoteConfig.v1',
   ageGate: 'tl.ageGate.v1',
+  demo: 'tl.demo.v1',
+  /** Per account (or 'demo'): onboarding, limits, today's usage, simulated purchases. */
+  experience: (owner: string) => `tl.experience.v1.${owner}`,
 } as const;
 
 export async function readJson<T>(key: string): Promise<T | null> {

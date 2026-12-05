@@ -47,7 +47,7 @@ export default function AuthCallbackScreen() {
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, backgroundColor: p.bg }} accessibilityLiveRegion="polite">
-      <ActivityIndicator color={p.accent} />
+      <ActivityIndicator color={p.muted} />
       <Text muted>Signing you in…</Text>
     </View>
   );

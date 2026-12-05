@@ -35,6 +35,18 @@ export async function sendEmailCode(email: string): Promise<AuthResult> {
   return { ok: true };
 }
 
+/** Password sign-in, only for store review accounts listed in config (auth.reviewEmails). */
+export async function signInWithPassword(email: string, password: string): Promise<AuthResult> {
+  track('sign_in_started', { method: 'password' });
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) {
+    track('sign_in_failed', { method: 'password', code: error.code ?? 'unknown' });
+    return fail(error.status === 400 ? 'That email and password don’t match.' : 'Couldn’t sign in. Check your connection.');
+  }
+  track('sign_in_succeeded', { method: 'password' });
+  return { ok: true };
+}
+
 /** Completes sign-in from the email link (PKCE code from the callback URL). */
 export async function completeEmailLink(code: string): Promise<AuthResult> {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
