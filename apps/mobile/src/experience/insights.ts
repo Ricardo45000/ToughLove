@@ -70,3 +70,14 @@ export function potentialWeeklyReclaim(baselineDailyMinutes: number, dailyAllowa
 }
 
 export const daysSince = (from: ISODate, to: ISODate) => Math.max(0, daysBetween(from, to));
+
+export type ChartDay = { date: ISODate; total: number | null; perApp: { appId: AppId; minutes: number }[] };
+
+/** The last `n` days ending today, oldest first. `total` is null where there's no data (before install). */
+export function lastDays(lookup: UsageLookup, today: ISODate, appIds: AppId[], n = 7): ChartDay[] {
+  return dateRange(addDays(today, -(n - 1)), today).map((date) => {
+    const u = lookup(date);
+    if (!u) return { date, total: null, perApp: [] };
+    return { date, total: dayTotal(u), perApp: appIds.map((appId) => ({ appId, minutes: u[appId] ?? 0 })) };
+  });
+}

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { SetupProgress } from '@/experience/SetupProgress';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
@@ -48,6 +49,7 @@ export default function Permission() {
         )
       }
     >
+      <SetupProgress step="permission" />
       <Text variant="title" accessibilityRole="header">
         {ios ? 'One permission' : 'Two permissions'}
       </Text>

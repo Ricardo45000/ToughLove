@@ -126,11 +126,11 @@ export const DEFAULT_CONFIG: AppConfig = {
     goals: {
       maxSelections: 3,
       categories: [
-        { id: 'sleep', label: 'Sleep' },
-        { id: 'fitness', label: 'Fitness' },
-        { id: 'family', label: 'Family' },
-        { id: 'hobbies', label: 'Hobbies' },
-        { id: 'reading', label: 'Reading' },
+        { id: 'sleep', label: 'Sleep', suggestion: 'Put the phone on its charger, away from the bed.' },
+        { id: 'fitness', label: 'Fitness', suggestion: 'A ten-minute walk. Shoes on, phone in your pocket.' },
+        { id: 'family', label: 'Family', suggestion: 'Message or call someone you’ve been meaning to.' },
+        { id: 'hobbies', label: 'Hobbies', suggestion: 'Pick up the thing you put down last time.' },
+        { id: 'reading', label: 'Reading', suggestion: 'Read ten pages. That’s all.' },
       ],
       freeTextPrompt: 'Anything else you’d do with the time?',
     },

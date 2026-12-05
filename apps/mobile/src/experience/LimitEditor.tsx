@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
+import { SetupProgress } from './SetupProgress';
 import type { AppId } from '@/config/schema';
 import { Button } from '@/ui/Button';
 import { OptionRow } from '@/ui/OptionRow';
@@ -48,6 +49,7 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
     <Screen footer={<Button label={editing ? 'Save limits' : 'Set my limit'} confirmLabel="Saved" onPress={onSave} disabled={settings.appIds.length === 0} />}>
       {!editing ? (
         <>
+          <SetupProgress step="limits" />
           <Text variant="title" accessibilityRole="header">
             Your daily limit
           </Text>
@@ -104,6 +106,9 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
         At your limit the app locks until midnight. You can buy extra time
         {reset.maxResets > 0 ? `, and you get ${reset.maxResets === 1 ? 'one free reset' : `${reset.maxResets} free resets`} a ${periodWord[reset.period]}` : ''}.
         {editing ? ' Lowering a limit applies now; raising it applies from tomorrow.' : ''}
+        {!editing && config.notifications.limitWarning.enabledByDefault
+          ? ` We’ll send one heads-up ${config.notifications.limitWarning.minutesBefore} minutes before, so your phone will ask to allow notifications.`
+          : ''}
       </Text>
       {note ? (
         <Text muted accessibilityLiveRegion="polite">

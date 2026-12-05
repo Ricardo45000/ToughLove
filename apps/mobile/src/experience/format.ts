@@ -40,3 +40,30 @@ export function planCharge(plan: Plan): { price: string; cadence: string } {
 export function planHeadline(plan: Plan): string {
   return plan.priceUnit === 'per_month' ? `${formatMoney(plan.displayPrice)}/mo` : formatMoney(plan.displayPrice);
 }
+
+/**
+ * Next store charge for a subscription: billing starts when the trial ends
+ * (or at purchase), then repeats every billing period. Null for lifetime.
+ */
+export function nextRenewal(
+  sub: { startedAt: string; trialEndsAt: string | null },
+  plan: Pick<Plan, 'id'>,
+  now: Date = new Date(),
+): Date | null {
+  const months = billingMonths(plan);
+  if (months === null) return null;
+  const first = new Date(sub.trialEndsAt ?? sub.startedAt);
+  const next = new Date(first);
+  for (let i = 1; next <= now && i < 1200; i++) {
+    next.setTime(first.getTime());
+    next.setMonth(first.getMonth() + months * i);
+  }
+  return next;
+}
+
+/** One suggestion for the lock screen, rotating daily through the user's goals. */
+export function pickSuggestion(suggestions: string[], date: string): string | null {
+  if (!suggestions.length) return null;
+  const day = Math.floor(Date.parse(`${date}T12:00:00Z`) / 86_400_000);
+  return suggestions[((day % suggestions.length) + suggestions.length) % suggestions.length] ?? null;
+}

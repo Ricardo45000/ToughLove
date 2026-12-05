@@ -7,6 +7,7 @@ import { formatMinutes, planCharge, planHeadline } from '@/experience/format';
 import { potentialWeeklyReclaim } from '@/experience/insights';
 import { dailyAllowance } from '@/experience/limits';
 import { track } from '@/lib/analytics';
+import { SetupProgress } from '@/experience/SetupProgress';
 import { Button } from '@/ui/Button';
 import { OptionRow } from '@/ui/OptionRow';
 import { Screen } from '@/ui/Screen';
@@ -64,6 +65,7 @@ export default function Paywall() {
         </>
       }
     >
+      <SetupProgress step="paywall" />
       <Text variant="title" accessibilityRole="header">
         {trial ? `Try it free for ${pricing.trialDays === 7 ? 'a week' : `${pricing.trialDays} days`}` : 'Choose your plan'}
       </Text>

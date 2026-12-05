@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, StyleSheet, Switch, View } from 'react-native';
 import { clearAgeGate } from '@/auth/ageGate';
@@ -6,8 +6,10 @@ import { useAuth } from '@/auth/AuthProvider';
 import { deleteAccount } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
-import { formatMinutes, formatMoney } from '@/experience/format';
+import { formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experience/format';
 import { targetsFor } from '@/experience/limits';
+import { notificationPermission, openNotificationSettings, requestNotificationPermission, type NotificationPermission } from '@/lib/notifications';
+import { manageSubscriptionUrl } from '@/lib/stores';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Screen } from '@/ui/Screen';
@@ -26,7 +28,17 @@ export default function SettingsScreen() {
   const plan = config.pricing.plans.find((x) => x.id === state.subscription?.planId);
   const upgrade = config.pricing.lifetimeUpgradeForAnnual;
   const trialEnds = state.subscription?.trialEndsAt ? new Date(state.subscription.trialEndsAt) : null;
+  const renews = state.subscription && plan ? nextRenewal(state.subscription, plan) : null;
+  const dateLabel = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   const [error, setError] = useState<string | null>(null);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission>('undetermined');
+  useEffect(() => {
+    void notificationPermission().then(setNotifPermission);
+  }, []);
+  const onToggleWarning = async (on: boolean) => {
+    setLimitWarning(on);
+    if (on) setNotifPermission(await requestNotificationPermission());
+  };
 
   const onDelete = async () => {
     setError(null);
@@ -65,12 +77,30 @@ export default function SettingsScreen() {
         <Text variant="heading">Plan</Text>
         <Surface>
           <Text>{plan ? plan.label : 'No plan'}</Text>
-          {trialEnds && trialEnds > new Date() ? (
+          {plan && trialEnds && trialEnds > new Date() ? (
             <Text variant="small" muted>
-              Free trial until {trialEnds.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}
+              Free trial until {dateLabel(trialEnds)}, then {planCharge(plan).price} {planCharge(plan).cadence}.
+            </Text>
+          ) : plan && renews ? (
+            <Text variant="small" muted>
+              Renews on {dateLabel(renews)} · {planCharge(plan).price}
+            </Text>
+          ) : plan ? (
+            <Text variant="small" muted>
+              Paid once. Yours to keep.
             </Text>
           ) : null}
         </Surface>
+        {renews ? (
+          <>
+            <Button variant="secondary" label="Manage or cancel subscription" onPress={() => void Linking.openURL(manageSubscriptionUrl())} />
+            {simulated ? (
+              <Text variant="small" muted>
+                Simulator: the store page opens, but this simulated plan isn’t there.
+              </Text>
+            ) : null}
+          </>
+        ) : null}
         {state.subscription?.planId === 'annual' && upgrade.enabled ? (
           <Button variant="secondary" label={`Upgrade to Lifetime · ${formatMoney(upgrade.displayPrice)}`} onPress={() => setConfirmUpgrade(true)} />
         ) : null}
@@ -87,11 +117,19 @@ export default function SettingsScreen() {
           </View>
           <Switch
             value={state.settings.limitWarning}
-            onValueChange={setLimitWarning}
+            onValueChange={(on) => void onToggleWarning(on)}
             trackColor={{ true: p.accent, false: p.line }}
             accessibilityLabel="Heads-up before a limit"
           />
         </View>
+        {state.settings.limitWarning && notifPermission === 'denied' ? (
+          <>
+            <Text variant="small" muted>
+              Notifications are off for ToughLove in your phone’s settings, so the heads-up can’t arrive. Your limit still applies.
+            </Text>
+            <Button variant="quiet" label="Open phone settings" onPress={openNotificationSettings} />
+          </>
+        ) : null}
       </View>
 
       <View style={styles.section}>

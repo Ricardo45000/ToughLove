@@ -1,15 +1,17 @@
+import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { nextPeriodStart, parseDate } from '@/experience/dates';
-import { formatMinutes, formatMoney } from '@/experience/format';
+import { formatMinutes, formatMoney, pickSuggestion } from '@/experience/format';
 import { track } from '@/lib/analytics';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Icon } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
+import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { space, type, usePalette } from '@/ui/theme';
 
@@ -36,6 +38,10 @@ export default function Blocked() {
     timer.current = null;
   };
   useEffect(() => stopTimer, []);
+  // One soft tap when the lock appears: felt, not alarming.
+  useEffect(() => {
+    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => undefined);
+  }, []);
   const target = targets.find((t) => t.key === targetKey) ?? targets[0];
 
   if (!target) {
@@ -53,6 +59,15 @@ export default function Blocked() {
   const goals = state.goals.categories
     .map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.label.toLowerCase())
     .filter(Boolean);
+  const suggestion = pickSuggestion(
+    [
+      ...state.goals.categories
+        .map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.suggestion)
+        .filter((x): x is string => !!x),
+      ...(state.goals.freeText.trim() ? [`Time for: ${state.goals.freeText.trim()}`] : []),
+    ],
+    today,
+  );
   const policy = config.limits.resetPolicy;
   const nextReset = parseDate(nextPeriodStart(today, policy.period));
   const extra = state.today.extra[target.key] ?? 0;
@@ -118,6 +133,14 @@ export default function Blocked() {
                 : 'You’re within your limit.'}
         </Text>
         {locked && goals.length ? <Text muted>You wanted this time for {listJoin(goals as string[])}.</Text> : null}
+        {locked && suggestion ? (
+          <Surface>
+            <Text variant="small" muted>
+              Instead, right now
+            </Text>
+            <Text variant="heading">{suggestion}</Text>
+          </Surface>
+        ) : null}
       </View>
 
       {locked ? (

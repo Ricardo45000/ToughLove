@@ -129,7 +129,14 @@ export const OnboardingSchema = z.object({
   }),
   goals: z.object({
     maxSelections: z.number().int().min(1).max(3),
-    categories: z.array(z.object({ id: z.enum(['sleep', 'fitness', 'family', 'hobbies', 'reading']), label: z.string() })),
+    categories: z.array(
+      z.object({
+        id: z.enum(['sleep', 'fitness', 'family', 'hobbies', 'reading']),
+        label: z.string(),
+        /** Shown on the lock screen: one small thing to do instead. */
+        suggestion: z.string().optional(),
+      }),
+    ),
     freeTextPrompt: z.string(),
   }),
 });

@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId, Plan } from '@/config/schema';
 import { track } from '@/lib/analytics';
+import { notifyNow } from '@/lib/notifications';
 import { keys, readJson, writeJson } from '@/lib/storage';
 import { ScreenTime } from '@/screentime';
 import { usePalette } from '@/ui/theme';
@@ -309,6 +310,9 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
           if (after.state === 'warning' && !day.warned.includes(target.key)) {
             day = { ...day, warned: [...day.warned, target.key] };
             result.warned = target;
+            // Simulator stand-in for the DeviceActivity / usage-poller warning (M2/M3).
+            const names = target.appIds.map((id) => config.apps.find((a) => a.id === id)?.displayName ?? id).join(' + ');
+            void notifyNow(`${after.remaining} minutes left`, `${after.remaining} minutes of ${names} left today. Then it locks until midnight.`);
           }
           if (after.state === 'blocked' && before?.state !== 'blocked') {
             result.blocked = target;

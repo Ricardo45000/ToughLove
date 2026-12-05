@@ -5,6 +5,7 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
 import { onboardingStep, useExperience } from '@/experience/ExperienceProvider';
+import { SETUP_STEPS } from '@/experience/SetupProgress';
 import { isAnswerValid, nextQuestionId, orderedQuestions, outcome, remainingSteps, toggleOption, type Answer, type Answers } from '@/experience/onboarding';
 import { track } from '@/lib/analytics';
 import { Button } from '@/ui/Button';
@@ -37,7 +38,11 @@ export default function FitCheck() {
   const currentId = path[path.length - 1] ?? null;
   const question = questions.find((q) => q.id === currentId) ?? null;
   const current = question ? answers[question.id] : undefined;
-  const total = path.length + (currentId ? remainingSteps(cfg, nextQuestionId(cfg, currentId, current)) : remainingSteps(cfg, questions[0]?.id ?? null));
+  const questionTotal = path.length + (currentId ? remainingSteps(cfg, nextQuestionId(cfg, currentId, current)) : remainingSteps(cfg, questions[0]?.id ?? null));
+  // One bar for the whole of onboarding: questions, then the setup screens.
+  const total = questionTotal + SETUP_STEPS.length;
+  // Optional and still empty: say "Skip" so it's clear nothing is required.
+  const skippable = !!question && question.optional && !(current?.kind === 'text' ? current.text.trim() : current?.ids.length);
 
   const setAnswer = (a: Answer) => {
     const next = { ...answers, [question!.id]: a };
@@ -73,7 +78,11 @@ export default function FitCheck() {
     <Screen
       footer={
         <>
-          <Button label={!question ? 'Start' : isLast ? 'See my result' : 'Continue'} onPress={onNext} disabled={!canContinue} />
+          <Button
+            label={!question ? 'Start' : skippable ? (isLast ? 'Skip and see my result' : 'Skip') : isLast ? 'See my result' : 'Continue'}
+            onPress={onNext}
+            disabled={!canContinue}
+          />
           {/* Settings (with Sign out) only opens after onboarding, so offer the way out here. */}
           {!question ? <Button variant="quiet" label={demo ? 'Leave the demo' : 'Sign out'} onPress={signOut} /> : null}
         </>
@@ -100,7 +109,7 @@ export default function FitCheck() {
             </Text>
             <Text muted>{cfg.welcome.body}</Text>
             <Text muted>
-              {questions.length <= 6 ? `About ${Math.max(3, total)} quick questions.` : 'A few quick questions.'} No wrong answers.
+              {questions.length <= 6 ? `About ${Math.max(3, questionTotal)} quick questions.` : 'A few quick questions.'} No wrong answers.
             </Text>
           </>
         ) : (

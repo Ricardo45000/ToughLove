@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import { DEFAULT_CONFIG } from '../src/config/defaults';
 import { addDays, startOfWeek } from '../src/experience/dates';
-import { planCharge, formatMinutes } from '../src/experience/format';
-import { baselineDaily, buildCards, potentialWeeklyReclaim } from '../src/experience/insights';
+import { formatMinutes, nextRenewal, pickSuggestion, planCharge } from '../src/experience/format';
+import { baselineDaily, buildCards, lastDays, potentialWeeklyReclaim } from '../src/experience/insights';
 import { clampToAllowance, emptyDay, extraPurchasesLeft, isLoosening, resetsRemaining, targetsFor, targetStatus, type LimitSettings } from '../src/experience/limits';
 import { answeredPath, nextQuestionId, outcome, remainingSteps, toggleOption, type Answers } from '../src/experience/onboarding';
 import { sampleHistory } from '../src/experience/simulator';
@@ -127,5 +127,30 @@ describe('cards and reclaimed time', () => {
     expect(planCharge(days90!).cadence).toBe('every 90 days');
     expect(planCharge(annual!).price).toContain('59.88');
     expect(planCharge(lifetime!).cadence).toBe('once');
+  });
+});
+
+describe('settings, lock screen and chart helpers', () => {
+  it('renews after the trial, then every billing period; lifetime never', () => {
+    const sub = { startedAt: '2026-12-01T10:00:00.000Z', trialEndsAt: '2026-12-08T10:00:00.000Z' };
+    expect(nextRenewal(sub, { id: 'annual' }, new Date('2026-12-05T00:00:00Z'))?.toISOString()).toBe('2026-12-08T10:00:00.000Z');
+    expect(nextRenewal(sub, { id: 'annual' }, new Date('2027-01-01T00:00:00Z'))?.toISOString().slice(0, 10)).toBe('2027-12-08');
+    expect(nextRenewal(sub, { id: 'days90' }, new Date('2027-01-01T00:00:00Z'))?.toISOString().slice(0, 10)).toBe('2027-03-08');
+    expect(nextRenewal(sub, { id: 'lifetime' })).toBeNull();
+  });
+
+  it('rotates lock-screen suggestions by day', () => {
+    expect(pickSuggestion([], '2026-12-05')).toBeNull();
+    const a = pickSuggestion(['a', 'b'], '2026-12-05');
+    const b = pickSuggestion(['a', 'b'], '2026-12-06');
+    expect(new Set([a, b])).toEqual(new Set(['a', 'b']));
+  });
+
+  it('lists the last 7 days oldest first, with gaps for missing data', () => {
+    const data: Record<string, { instagram: number }> = { '2026-12-05': { instagram: 20 }, '2026-12-03': { instagram: 5 } };
+    const days = lastDays((d) => data[d], '2026-12-05', ['instagram']);
+    expect(days.map((d) => d.date)).toEqual(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']);
+    expect(days[6]).toEqual({ date: '2026-12-05', total: 20, perApp: [{ appId: 'instagram', minutes: 20 }] });
+    expect(days[0]!.total).toBeNull();
   });
 });

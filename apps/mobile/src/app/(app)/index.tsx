@@ -5,7 +5,8 @@ import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { formatMinutes } from '@/experience/format';
-import { buildCards, potentialWeeklyReclaim, type Card } from '@/experience/insights';
+import { buildCards, lastDays, potentialWeeklyReclaim, type Card } from '@/experience/insights';
+import { WeekChart } from '@/experience/WeekChart';
 import { dailyAllowance, type Target } from '@/experience/limits';
 import { Button } from '@/ui/Button';
 import { EdgeFade } from '@/ui/EdgeFade';
@@ -32,6 +33,11 @@ export default function Today() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state, today, baseline],
   );
+  const week = useMemo(
+    () => lastDays(exp.usageOn, today, appIds),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state, today],
+  );
   const warning = targets.find((t) => statusOf(t).state === 'warning');
   const goalLabels = state.goals.categories.map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.label ?? id);
 
@@ -54,7 +60,7 @@ export default function Today() {
             {statusOf(warning).remaining} minutes left on {targetName(warning)}.
           </Text>
           <Text variant="small" muted>
-            Your one heads-up today. On a real phone this arrives as a notification.
+            Your one heads-up today, also sent as a notification if you allowed them.
           </Text>
         </Surface>
       ) : null}
@@ -67,6 +73,8 @@ export default function Today() {
           Your new limits start tomorrow.
         </Text>
       ) : null}
+
+      <WeekChart days={week} baseline={baseline} today={today} appName={appName} />
 
       <Cards cards={cards} appName={appName} sample={state.sampleData} />
 

@@ -6,6 +6,7 @@ import { useExperience } from '@/experience/ExperienceProvider';
 import { formatMinutes } from '@/experience/format';
 import { potentialWeeklyReclaim } from '@/experience/insights';
 import { dailyAllowance } from '@/experience/limits';
+import { SetupProgress } from '@/experience/SetupProgress';
 import { Button } from '@/ui/Button';
 import { OptionRow } from '@/ui/OptionRow';
 import { Screen } from '@/ui/Screen';
@@ -33,6 +34,7 @@ export default function Goals() {
 
   return (
     <Screen footer={<Button label="Continue" onPress={onContinue} disabled={picked.length === 0 && !freeText.trim()} />}>
+      <SetupProgress step="goals" />
       <Text variant="title" accessibilityRole="header">
         What’s the time for?
       </Text>

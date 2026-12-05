@@ -89,6 +89,20 @@ or code.
   Terms and Privacy links sit under the purchase button.
 - **Store reviewers sign in with a password.** They can't open our sign-in
   emails, so addresses in `auth.reviewEmails` get a password field instead.
+- **Notification permission is asked right after the first limit is set.**
+  The limits screen says why first. Refusing is fine: there's no warning, and
+  the limit still applies. Settings shows a quiet "Open phone settings" link
+  if the heads-up is on but notifications are off. The simulator sends the
+  warning as a real local notification. On a real phone, M2/M3 send it from
+  the native side.
+- **The lock screen suggests one thing to do instead.** It picks from the
+  user's goals, rotating daily (`onboarding.goals.categories[].suggestion`,
+  remote-configurable), and also gives one soft haptic tap.
+- **Settings shows the plan, its renewal date and a "Manage or cancel
+  subscription" link** to the App Store or Google Play page. Apps can't
+  cancel store subscriptions themselves.
+- **One progress bar across all of onboarding** (questions, then permission,
+  limits, goals and paywall). The optional free-text question shows "Skip".
 - **No production builds while the simulator ships.** `app.config.ts` throws
   for `EAS_BUILD_PROFILE=production` until M2/M3 and M7 land.
 - **Native modules are built with the Expo Modules API** (Swift/Kotlin). This
