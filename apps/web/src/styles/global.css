@@ -7,19 +7,22 @@
 :root {
   color-scheme: light dark;
 
-  --bg: oklch(0.96 0.007 80);
-  --surface: oklch(0.985 0.004 90);
-  --raised: oklch(0.995 0.003 90);
-  --ink: oklch(0.23 0.006 70);
-  --muted: oklch(0.5 0.013 75);
+  --bg: oklch(0.954 0.014 78); /* ivory #F5EFE6 */
+  --surface: oklch(0.985 0.008 78);
+  --raised: oklch(0.995 0.004 80);
+  --ink: oklch(0.269 0.038 43); /* chocolate #362017 */
+  --muted: oklch(0.48 0.03 43);
   --line: rgb(0 0 0 / 0.12);
-  --accent: oklch(0.38 0.045 155);
-  --accent-ink: oklch(0.96 0.007 80);
-  --accent-soft: oklch(0.9 0.035 155);
-  --warm: oklch(0.72 0.11 70);
-  --scrim: oklch(0.23 0.006 70 / 0.45);
-  --shadow: 0 8px 24px oklch(0 0 0 / 0.1);
-  --frame: oklch(0.23 0.006 70);
+  /* Burgundy #862633: primary actions and selected states only, never locks or errors. */
+  --accent: oklch(0.422 0.13 17);
+  --accent-ink: oklch(0.954 0.014 78);
+  /* Forest #1a2d19: progress, reclaimed time, the lock. */
+  --calm: oklch(0.274 0.044 143);
+  --calm-soft: oklch(0.9 0.03 143);
+  --warm: oklch(0.62 0.09 60);
+  --scrim: oklch(0.269 0.038 43 / 0.45);
+  --shadow: 0 8px 24px oklch(0.269 0.038 43 / 0.12);
+  --frame: oklch(0.269 0.038 43);
 
   --space-xs: 4px;
   --space-sm: 8px;
@@ -41,37 +44,41 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     /* Depth in dark mode comes from lighter surfaces, not shadows. */
-    --bg: oklch(0.17 0.004 70);
-    --surface: oklch(0.215 0.005 70);
-    --raised: oklch(0.26 0.006 70);
-    --ink: oklch(0.93 0.008 80);
-    --muted: oklch(0.68 0.012 75);
+    --bg: oklch(0.19 0.025 43);
+    --surface: oklch(0.235 0.03 43);
+    --raised: oklch(0.269 0.038 43); /* chocolate #362017 */
+    --ink: oklch(0.954 0.014 78);
+    --muted: oklch(0.72 0.02 70);
     --line: rgb(255 255 255 / 0.14);
-    --accent: oklch(0.79 0.045 155);
-    --accent-ink: oklch(0.17 0.004 70);
-    --accent-soft: oklch(0.32 0.03 155);
-    --warm: oklch(0.8 0.1 75);
+    /* #862633 is only 1.7:1 on chocolate, so the accent is lightened in dark mode. */
+    --accent: oklch(0.66 0.12 17);
+    --accent-ink: oklch(0.19 0.025 43);
+    --calm: oklch(0.72 0.07 143);
+    --calm-soft: oklch(0.3 0.04 143);
+    --warm: oklch(0.75 0.09 60);
     --scrim: oklch(0 0 0 / 0.6);
     --shadow: none;
-    --frame: oklch(0.33 0.006 70);
+    --frame: oklch(0.33 0.03 43);
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
   /* Depth in dark mode comes from lighter surfaces, not shadows. */
-  --bg: oklch(0.17 0.004 70);
-  --surface: oklch(0.215 0.005 70);
-  --raised: oklch(0.26 0.006 70);
-  --ink: oklch(0.93 0.008 80);
-  --muted: oklch(0.68 0.012 75);
+  --bg: oklch(0.19 0.025 43);
+  --surface: oklch(0.235 0.03 43);
+  --raised: oklch(0.269 0.038 43); /* chocolate #362017 */
+  --ink: oklch(0.954 0.014 78);
+  --muted: oklch(0.72 0.02 70);
   --line: rgb(255 255 255 / 0.14);
-  --accent: oklch(0.79 0.045 155);
-  --accent-ink: oklch(0.17 0.004 70);
-  --accent-soft: oklch(0.32 0.03 155);
-  --warm: oklch(0.8 0.1 75);
+  /* #862633 is only 1.7:1 on chocolate, so the accent is lightened in dark mode. */
+  --accent: oklch(0.66 0.12 17);
+  --accent-ink: oklch(0.19 0.025 43);
+  --calm: oklch(0.72 0.07 143);
+  --calm-soft: oklch(0.3 0.04 143);
+  --warm: oklch(0.75 0.09 60);
   --scrim: oklch(0 0 0 / 0.6);
   --shadow: none;
-  --frame: oklch(0.33 0.006 70);
+  --frame: oklch(0.33 0.03 43);
 }
 :root[data-theme='light'] {
   color-scheme: light;

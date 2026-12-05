@@ -19,8 +19,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="oklch(0.96 0.007 80)" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="oklch(0.17 0.004 70)" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="oklch(0.954 0.014 78)" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="oklch(0.19 0.025 43)" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -87,7 +87,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    background: linear-gradient(135deg in oklch, var(--accent), var(--warm));
+    background: linear-gradient(135deg in oklch, var(--accent), var(--ink));
   }
   .top nav {
     display: flex;

@@ -25,7 +25,7 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
   <div class="s-foot">
     {
       interactive ? (
-        <button type="button" class="s-btn shield__buy" data-buy>
+        <button type="button" class="s-btn s-btn--secondary shield__buy" data-buy>
           <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12.5 9.5 17 19 7.5" />
           </svg>
@@ -34,7 +34,7 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
           </span>
         </button>
       ) : (
-        <div class="s-btn">
+        <div class="s-btn s-btn--secondary">
           +{first.minutes} min · {first.price}
         </div>
       )
@@ -56,7 +56,7 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
 <style>
   .shield {
     text-align: center;
-    background: linear-gradient(180deg in oklch, var(--accent-soft), var(--bg) 55%);
+    background: linear-gradient(180deg in oklch, var(--calm-soft), var(--bg) 55%);
   }
   .shield__top {
     margin-top: 48px;
@@ -73,7 +73,7 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
     background: var(--raised);
     border: 1px solid var(--line);
     place-items: center;
-    color: var(--accent);
+    color: var(--ink); /* the lock is never burgundy */
   }
   .shield__title {
     font-size: 22px;
