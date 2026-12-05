@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 /**
@@ -7,6 +6,6 @@ import { Platform } from 'react-native';
  */
 export function manageSubscriptionUrl(): string {
   if (Platform.OS === 'ios') return 'https://apps.apple.com/account/subscriptions';
-  const pkg = Constants.expoConfig?.android?.package;
-  return `https://play.google.com/store/account/subscriptions${pkg ? `?package=${encodeURIComponent(pkg)}` : ''}`;
+  // TODO(M7): add ?sku=<product>&package=<app> from RevenueCat's active entitlement.
+  return 'https://play.google.com/store/account/subscriptions';
 }

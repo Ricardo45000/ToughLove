@@ -53,7 +53,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     'expo-localization',
     'expo-apple-authentication',
-    'expo-notifications',
+    // Local notifications only: no push entitlement (aps-environment).
+    ['expo-notifications', { enableRemoteNotifications: false }],
     [
       '@react-native-google-signin/google-signin',
       // Reversed iOS client ID, e.g. com.googleusercontent.apps.1234-abcd

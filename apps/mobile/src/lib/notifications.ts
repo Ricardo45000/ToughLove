@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
-import { Linking } from 'react-native';
+import { AndroidImportance } from 'expo-notifications';
+import { Linking, Platform } from 'react-native';
 
 /**
  * Local notifications only: the one heads-up before a limit (and, in M8, the
@@ -30,6 +31,14 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   try {
     const current = await notificationPermission();
     if (current !== 'undetermined') return current;
+    // Android 13+ only shows the prompt once a channel exists; without one it would appear later, out of context.
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('limit-warning', {
+        name: 'Limit heads-up',
+        importance: AndroidImportance.DEFAULT,
+        showBadge: false,
+      });
+    }
     const { status } = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: false, allowSound: false } });
     return status === 'granted' ? 'granted' : 'denied';
   } catch {

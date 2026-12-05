@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
+import { notificationPermission } from '@/lib/notifications';
 import { SetupProgress } from './SetupProgress';
 import type { AppId } from '@/config/schema';
 import { Button } from '@/ui/Button';
@@ -18,6 +19,11 @@ const periodWord = { day: 'day', week: 'week', month: 'month' } as const;
 /** Choose apps, shared vs per-app, and minutes per day. Used in onboarding and Settings. */
 export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (appliesFrom: 'now' | 'tomorrow') => void }) {
   const { config } = useConfig();
+  // Only mention the notification prompt if the phone will actually show one.
+  const [askNotifications, setAskNotifications] = useState(false);
+  useEffect(() => {
+    if (!editing) void notificationPermission().then((s) => setAskNotifications(s === 'undetermined'));
+  }, [editing]);
   const { state, saveLimits } = useExperience();
   const apps = config.apps.filter((a) => a.enabled);
   const l = config.limits;
@@ -106,7 +112,7 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
         At your limit the app locks until midnight. You can buy extra time
         {reset.maxResets > 0 ? `, and you get ${reset.maxResets === 1 ? 'one free reset' : `${reset.maxResets} free resets`} a ${periodWord[reset.period]}` : ''}.
         {editing ? ' Lowering a limit applies now; raising it applies from tomorrow.' : ''}
-        {!editing && config.notifications.limitWarning.enabledByDefault
+        {!editing && config.notifications.limitWarning.enabledByDefault && askNotifications
           ? ` We’ll send one heads-up ${config.notifications.limitWarning.minutesBefore} minutes before, so your phone will ask to allow notifications.`
           : ''}
       </Text>
