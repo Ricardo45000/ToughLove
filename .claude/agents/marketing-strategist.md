@@ -17,8 +17,8 @@ website (`apps/web`, on the `website/landing` branch) before writing.
 - Calm, adult, a bit wry. Firm but kind ("tough love"), never shaming.
 - **Quiet:** no streaks, no badges, no alarm red, no fake urgency, no
   countdown timers, no "only today" offers.
-- The palette is chocolate, forest and burgundy on ivory. The burgundy
-  accent is for actions only, never for warnings.
+- The palette is warm neutrals with one calm green accent. No alarm
+  colours.
 - Privacy-first: only minutes per app per day leave the phone. Say so
   plainly.
 - 18+ only. Never target or depict minors.

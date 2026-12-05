@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { motion, usePalette } from './theme';
 
-/** Thin, calm progress indicator (onboarding steps, minutes used). Forest `calm`, not the burgundy accent: progress is not a call to action. */
+/** Thin, calm progress indicator (onboarding steps, minutes used). Uses `calm`. */
 export function ProgressBar({ step, total }: { step: number; total: number }) {
   const p = usePalette();
   const reduce = useReducedMotion();

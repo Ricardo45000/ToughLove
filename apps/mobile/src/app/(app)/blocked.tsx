@@ -95,7 +95,7 @@ export default function Blocked() {
   };
 
   return (
-    // The lock screen never uses the burgundy accent: nothing here should feel like an alarm or a sale.
+    // The lock screen uses no accent colour: nothing here should feel like an alarm or a sale.
     <Screen footer={<Button variant="secondary" label={locked ? 'Close' : 'Back to ToughLove'} onPress={() => router.back()} />}>
       <View style={styles.hero}>
         <Icon name={locked ? 'lock' : 'unlock'} size={40} color={p.ink} text={type.title} />
