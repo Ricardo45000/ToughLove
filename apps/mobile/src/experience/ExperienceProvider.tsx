@@ -10,7 +10,9 @@ import { usePalette } from '@/ui/theme';
 import { addDays, localDate, type ISODate } from './dates';
 import { baselineDaily, type DayUsage } from './insights';
 import {
+  clampToAllowance,
   emptyDay,
+  extraPurchasesLeft,
   isLoosening,
   resetsRemaining,
   targetForApp,
@@ -107,7 +109,10 @@ type Ctx = {
   startPlan: (plan: Plan) => void;
   upgradeToLifetime: (productId: string) => void;
   addUsage: (appId: AppId, minutes: number) => UsageEvent;
-  buyExtraTime: (targetKey: string, minutes: number, productId: string) => void;
+  /** False when today's purchase cap is reached. */
+  buyExtraTime: (targetKey: string, minutes: number, productId: string) => boolean;
+  /** Extra-time purchases still allowed today. */
+  extraPurchasesLeft: number;
   applyReset: (targetKey: string) => boolean;
   setLimitWarning: (on: boolean) => void;
   simulateNextDay: () => void;
@@ -297,6 +302,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
         const before = target ? targetStatus(target, s.today, warn) : null;
         const used = { ...s.today.used, [appId]: (s.today.used[appId] ?? 0) + minutes };
         let day: DayState = { ...s.today, used };
+        if (target) day = clampToAllowance(target, day, appId);
         const after = target ? targetStatus(target, day, warn) : null;
         const result: UsageEvent = { warned: null, blocked: null };
         if (target && after) {
@@ -315,11 +321,19 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
         return result;
       },
 
+      extraPurchasesLeft: extraPurchasesLeft(state.today, config.pricing.maxExtraTimePurchasesPerDay),
+
       buyExtraTime: (targetKey, minutes, productId) => {
+        if (extraPurchasesLeft(state.today, config.pricing.maxExtraTimePurchasesPerDay) <= 0) return false;
         track('purchase_completed', { product_id: productId, kind: 'extra_time' });
         update((s) => ({
           ...s,
-          today: { ...s.today, extra: { ...s.today.extra, [targetKey]: (s.today.extra[targetKey] ?? 0) + minutes }, warned: s.today.warned.filter((k) => k !== targetKey) },
+          today: {
+            ...s.today,
+            extra: { ...s.today.extra, [targetKey]: (s.today.extra[targetKey] ?? 0) + minutes },
+            warned: s.today.warned.filter((k) => k !== targetKey),
+            extraPurchases: (s.today.extraPurchases ?? 0) + 1,
+          },
           purchases: [...s.purchases, { productId, kind: 'extra_time', at: new Date().toISOString(), minutes }],
         }));
         const t = targets.find((x) => x.key === targetKey);
@@ -327,6 +341,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
           track('extra_time_purchased', { app_id: id, minutes });
           void ScreenTime.grantExtraTime(id, minutes);
         }
+        return true;
       },
 
       applyReset: (targetKey) => {

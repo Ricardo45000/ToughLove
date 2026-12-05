@@ -155,7 +155,7 @@ function Cards({ cards, appName, sample }: { cards: Card[]; appName: (id: AppId)
                   <Text>
                     {c.reclaimed > 0 ? (
                       <>
-                        <Text style={styles.strong}>{formatMinutes(c.reclaimed)}</Text> reclaimed
+                        <Text style={[styles.strong, { color: p.calm }]}>{formatMinutes(c.reclaimed)}</Text> reclaimed
                       </>
                     ) : (
                       'No time reclaimed yet'

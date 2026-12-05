@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import type { Plan } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
@@ -52,6 +52,10 @@ export default function Paywall() {
             label="Restore purchases"
             onPress={() => setNotice(simulated ? 'Simulator: nothing to restore.' : 'No previous purchase found for this account.')}
           />
+          <View style={styles.legal}>
+            <Button variant="quiet" label="Terms of Use" onPress={() => void Linking.openURL(config.legal.termsUrl)} />
+            <Button variant="quiet" label="Privacy Policy" onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
+          </View>
           {notice ? (
             <Text variant="small" muted style={styles.center} accessibilityLiveRegion="polite">
               {notice}
@@ -74,8 +78,9 @@ export default function Paywall() {
           return (
             <OptionRow
               key={p.id}
-              label={`${p.label} · ${planHeadline(p)}`}
-              detail={`${p.priceUnit === 'per_month' ? `${c.price} ${c.cadence}` : 'Pay once, keep it'}${p.highlighted ? ' · best value' : ''}`}
+              // The amount actually billed leads; the monthly equivalent is secondary (App Store 3.1.2).
+              label={`${p.label} · ${c.price}`}
+              detail={`${p.priceUnit === 'per_month' ? `${planHeadline(p)} equivalent · billed ${c.cadence}` : 'Pay once, keep it'}${p.highlighted ? ' · best value' : ''}`}
               selected={p.id === selected}
               onPress={() => setSelected(p.id)}
             />
@@ -98,4 +103,5 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   plans: { gap: space.sm },
   center: { textAlign: 'center' },
+  legal: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
 });

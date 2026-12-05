@@ -23,7 +23,7 @@ export type AnalyticsEvent =
   | { name: 'extra_time_purchased'; props: { app_id: string; minutes: number } }
   | { name: 'config_resolved'; props: { source: 'remote' | 'defaults'; variant: string; error?: string } };
 
-export type AuthMethod = 'email' | 'apple' | 'google';
+export type AuthMethod = 'email' | 'apple' | 'google' | 'password';
 
 export const posthog: PostHog | null = env.posthogKey
   ? new PostHog(env.posthogKey, {

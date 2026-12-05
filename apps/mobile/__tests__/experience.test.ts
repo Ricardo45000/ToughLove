@@ -3,7 +3,7 @@ import { DEFAULT_CONFIG } from '../src/config/defaults';
 import { addDays, startOfWeek } from '../src/experience/dates';
 import { planCharge, formatMinutes } from '../src/experience/format';
 import { baselineDaily, buildCards, potentialWeeklyReclaim } from '../src/experience/insights';
-import { emptyDay, isLoosening, resetsRemaining, targetsFor, targetStatus, type LimitSettings } from '../src/experience/limits';
+import { clampToAllowance, emptyDay, extraPurchasesLeft, isLoosening, resetsRemaining, targetsFor, targetStatus, type LimitSettings } from '../src/experience/limits';
 import { answeredPath, nextQuestionId, outcome, remainingSteps, toggleOption, type Answers } from '../src/experience/onboarding';
 import { sampleHistory } from '../src/experience/simulator';
 
@@ -70,6 +70,23 @@ describe('limits', () => {
     expect(resetsRemaining(policy, [], '2026-12-03')).toBe(1);
     expect(resetsRemaining(policy, ['2026-12-01'], '2026-12-03')).toBe(0);
     expect(resetsRemaining(policy, ['2026-11-30'], '2026-12-03')).toBe(1);
+  });
+
+  it('stops usage at the allowance (the lock would), counting extra time', () => {
+    const day = { ...emptyDay('2026-12-03'), used: { instagram: 20, tiktok: 25 } };
+    expect(clampToAllowance(target, day, 'tiktok').used).toEqual({ instagram: 20, tiktok: 10 });
+    const paid = { ...day, extra: { group: 15 } };
+    expect(clampToAllowance(target, paid, 'tiktok').used.tiktok).toBe(25);
+    const under = { ...day, used: { instagram: 10 } };
+    expect(clampToAllowance(target, under, 'instagram')).toBe(under);
+  });
+
+  it('caps extra-time purchases per day', () => {
+    const day = emptyDay('2026-12-03');
+    expect(extraPurchasesLeft(day, 2)).toBe(2);
+    expect(extraPurchasesLeft({ ...day, extraPurchases: 2 }, 2)).toBe(0);
+    expect(extraPurchasesLeft({ ...day, extraPurchases: 3 }, 2)).toBe(0);
+    expect(extraPurchasesLeft(day, 0)).toBe(0);
   });
 
   it('treats a higher limit or a removed app as loosening', () => {

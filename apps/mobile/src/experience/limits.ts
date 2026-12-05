@@ -42,6 +42,8 @@ export type DayState = {
   unlocked: string[];
   /** Targets that already got their pre-limit warning today. */
   warned: string[];
+  /** Extra-time purchases made today (capped by config). Optional: older saved days lack it. */
+  extraPurchases?: number;
 };
 
 export const emptyDay = (date: ISODate): DayState => ({ date, used: {}, extra: {}, unlocked: [], warned: [] });
@@ -52,6 +54,23 @@ export type TargetStatus = {
   remaining: number;
   state: 'ok' | 'warning' | 'blocked' | 'unlocked';
 };
+
+/** Extra-time purchases still allowed today. */
+export function extraPurchasesLeft(day: DayState, maxPerDay: number): number {
+  return Math.max(0, maxPerDay - (day.extraPurchases ?? 0));
+}
+
+/**
+ * Usage can't run past the allowance: on a phone the lock stops it at the
+ * limit. Clamps a simulated jump (e.g. +15 with 5 min left) to the allowance.
+ */
+export function clampToAllowance(target: Target, day: DayState, appId: AppId): DayState {
+  const allowance = target.limit + (day.extra[target.key] ?? 0);
+  const used = target.appIds.reduce((sum, id) => sum + (day.used[id] ?? 0), 0);
+  const over = used - allowance;
+  if (over <= 0 || day.unlocked.includes(target.key)) return day;
+  return { ...day, used: { ...day.used, [appId]: Math.max(0, (day.used[appId] ?? 0) - over) } };
+}
 
 export function targetStatus(target: Target, day: DayState, warnMinutesBefore: number | null): TargetStatus {
   const used = target.appIds.reduce((sum, id) => sum + (day.used[id] ?? 0), 0);

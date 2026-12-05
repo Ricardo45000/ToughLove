@@ -7,7 +7,8 @@
 - One milestone = one branch + PR.
 
 ## UI rules (always follow; details in docs/ux-principles.md)
-- Quiet UI: no red, no badges, no streaks. Respect Reduce Motion.
+- Quiet UI: no alarm red, no badges, no streaks. Respect Reduce Motion.
+- Brand palette (`src/ui/theme.ts`): chocolate ink, ivory background, forest `calm` for progress/reclaimed time, burgundy `accent` only for primary actions and selected states, never for locks, limits or errors.
 - Nested rounded corners: inner radius = outer radius − padding (`innerRadius`/`outerRadius` in `src/ui/theme.ts`).
 - Borders: translucent alpha colours (`palette.line`, e.g. rgb(0 0 0 / 0.12)), never solid hex.
 - Colours: author in OKLCH (`oklch()` from `src/ui/color.ts`; CSS `oklch()` on the web), not HSL/hex.

@@ -15,10 +15,12 @@ import { space } from '@/ui/theme';
 export default function Permission() {
   const { grantPermission, simulated } = useExperience();
   const [error, setError] = useState<string | null>(null);
+  const [declined, setDeclined] = useState(false);
   const ios = Platform.OS === 'ios';
 
   const onAllow = async () => {
     setError(null);
+    setDeclined(false);
     const ok = await grantPermission();
     if (!ok) {
       setError(
@@ -33,7 +35,19 @@ export default function Permission() {
   };
 
   return (
-    <Screen footer={<Button label={ios ? 'Allow Screen Time access' : 'Open settings'} onPress={onAllow} />}>
+    <Screen
+      footer={
+        ios ? (
+          <Button label="Allow Screen Time access" onPress={onAllow} />
+        ) : (
+          // Google Play prominent disclosure: an explicit "agree" and an equally clear way to decline.
+          <>
+            <Button label="Agree and open settings" onPress={onAllow} />
+            <Button variant="quiet" label="Not now" onPress={() => setDeclined(true)} />
+          </>
+        )
+      }
+    >
       <Text variant="title" accessibilityRole="header">
         {ios ? 'One permission' : 'Two permissions'}
       </Text>
@@ -69,6 +83,12 @@ export default function Permission() {
       {simulated ? (
         <Text variant="small" muted>
           Simulator: no real permission is requested in this build.
+        </Text>
+      ) : null}
+      {declined ? (
+        <Text muted accessibilityLiveRegion="polite">
+          Nothing was turned on. Without these permissions ToughLove can’t measure or lock apps, so setup waits here until you’re
+          ready.
         </Text>
       ) : null}
       {error ? (

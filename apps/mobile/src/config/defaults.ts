@@ -34,6 +34,7 @@ export const DEFAULT_CONFIG: AppConfig = {
       { minutes: 15, productId: 'toughlove_extra_15', displayPrice: { amount: 0.99, currency: 'EUR' } },
       { minutes: 30, productId: 'toughlove_extra_30', displayPrice: { amount: 1.99, currency: 'EUR' } },
     ],
+    maxExtraTimePurchasesPerDay: 2,
   },
   onboarding: {
     questionOrder: ['prior_attempts', 'what_broke', 'pay_to_pause', 'lockout_feel', 'hope_to_change', 'anything_else'],
@@ -146,5 +147,6 @@ export const DEFAULT_CONFIG: AppConfig = {
     supportUrl: 'https://toughlove.app/support',
     supportEmail: 'support@toughlove.app',
   },
+  auth: { reviewEmails: [] },
   baseline: { fallbackDailyMinutes: 90, baselineDays: 7 },
 };

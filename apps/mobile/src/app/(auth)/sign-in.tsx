@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, useColorScheme, View } from 'react-native';
 import { useAuth } from '@/auth/AuthProvider';
-import { isAppleSignInAvailable, isValidEmail, sendEmailCode, signInWithApple, signInWithGoogle } from '@/auth/methods';
+import { isAppleSignInAvailable, isValidEmail, sendEmailCode, signInWithApple, signInWithGoogle, signInWithPassword } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { env } from '@/lib/env';
 import { Button } from '@/ui/Button';
@@ -19,7 +19,10 @@ export default function SignInScreen() {
   const scheme = useColorScheme();
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Store review accounts get a password field: reviewers can't open our emails.
+  const review = config.auth.reviewEmails.includes(email.trim().toLowerCase());
 
   useEffect(() => {
     isAppleSignInAvailable().then(setAppleAvailable).catch(() => setAppleAvailable(false));
@@ -27,6 +30,11 @@ export default function SignInScreen() {
 
   const onEmail = async () => {
     setError(null);
+    if (review) {
+      const res = await signInWithPassword(email, password);
+      if (!res.ok) setError(res.message);
+      return;
+    }
     const res = await sendEmailCode(email);
     if (!res.ok) return setError(res.message);
     router.push({ pathname: '/verify', params: { email: email.trim().toLowerCase() } });
@@ -70,11 +78,29 @@ export default function SignInScreen() {
           autoComplete="email"
           keyboardType="email-address"
           textContentType="emailAddress"
-          returnKeyType="send"
-          onSubmitEditing={() => void onEmail()}
-          error={error}
+          returnKeyType={review ? 'next' : 'send'}
+          onSubmitEditing={review ? undefined : () => void onEmail()}
+          error={review ? null : error}
         />
-        <Button label="Email me a sign-in link" onPress={onEmail} disabled={!isValidEmail(email)} />
+        {review ? (
+          <TextField
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={() => void onEmail()}
+            error={error}
+          />
+        ) : null}
+        <Button
+          label={review ? 'Sign in' : 'Email me a sign-in link'}
+          onPress={onEmail}
+          disabled={!isValidEmail(email) || (review && !password)}
+        />
       </View>
 
       {__DEV__ ? (

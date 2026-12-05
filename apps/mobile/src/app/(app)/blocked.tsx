@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
@@ -25,14 +25,22 @@ export default function Blocked() {
   const p = usePalette();
   const { target: targetKey } = useLocalSearchParams<{ target: string }>();
   const { config } = useConfig();
-  const { targets, statusOf, state, buyExtraTime, applyReset, resetsLeft, today, simulated } = useExperience();
+  const { targets, statusOf, state, buyExtraTime, applyReset, resetsLeft, today, simulated, extraPurchasesLeft } = useExperience();
   const [buying, setBuying] = useState<Product | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Seconds left on the pause before a repeat purchase can be paid.
+  const [wait, setWait] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopTimer = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stopTimer, []);
   const target = targets.find((t) => t.key === targetKey) ?? targets[0];
 
   if (!target) {
     return (
-      <Screen footer={<Button label="Close" onPress={() => router.back()} />}>
+      <Screen footer={<Button variant="secondary" label="Close" onPress={() => router.back()} />}>
         <Text muted>No limit set.</Text>
       </Screen>
     );
@@ -47,21 +55,48 @@ export default function Blocked() {
     .filter(Boolean);
   const policy = config.limits.resetPolicy;
   const nextReset = parseDate(nextPeriodStart(today, policy.period));
+  const extra = state.today.extra[target.key] ?? 0;
+  const maxPurchases = config.pricing.maxExtraTimePurchasesPerDay;
+  const boughtToday = state.today.extraPurchases ?? 0;
+  const pauseSeconds = 5;
+
+  const openPurchase = (x: Product) => {
+    setBuying(x);
+    stopTimer();
+    // Tough love: from the second purchase of the day, a short pause first.
+    if (boughtToday === 0) return setWait(0);
+    setWait(pauseSeconds);
+    timer.current = setInterval(() => {
+      setWait((w) => {
+        if (w <= 1) stopTimer();
+        return Math.max(0, w - 1);
+      });
+    }, 1000);
+  };
+  const closePurchase = () => {
+    stopTimer();
+    setWait(0);
+    setBuying(null);
+  };
 
   const onBuy = async () => {
     if (!buying) return false;
     track('purchase_started', { product_id: buying.productId, kind: 'extra_time' });
     await new Promise((r) => setTimeout(r, 400)); // stands in for the store sheet
-    buyExtraTime(target.key, buying.minutes, buying.productId);
+    if (!buyExtraTime(target.key, buying.minutes, buying.productId)) {
+      closePurchase();
+      return false;
+    }
     setTimeout(() => {
-      setBuying(null);
+      closePurchase();
       router.back();
     }, 900);
     return true;
   };
 
   return (
-    <Screen footer={<Button label={locked ? 'Close' : 'Back to ToughLove'} onPress={() => router.back()} />}>
+    // The lock screen never uses the burgundy accent: nothing here should feel like an alarm or a sale.
+    <Screen footer={<Button variant="secondary" label={locked ? 'Close' : 'Back to ToughLove'} onPress={() => router.back()} />}>
       <View style={styles.hero}>
         <Icon name={locked ? 'lock' : 'unlock'} size={40} color={p.ink} text={type.title} />
         <Text variant="title" accessibilityRole="header">
@@ -69,31 +104,43 @@ export default function Blocked() {
             ? `${name} ${names.length > 1 ? 'are' : 'is'} locked for today`
             : status.state === 'unlocked'
               ? `${name} ${names.length > 1 ? 'are' : 'is'} unlocked for today`
-              : `${name}: ${formatMinutes(status.remaining)} left`}
+              : extra > 0
+                ? `${name} unlocked: +${extra} min`
+                : `${name}: ${formatMinutes(status.remaining)} left`}
         </Text>
         <Text muted>
           {locked
             ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. It unlocks at midnight.`
             : status.state === 'unlocked'
               ? 'Unlocked for the rest of today with your free reset.'
-              : 'You’re within your limit.'}
+              : extra > 0
+                ? `${formatMinutes(status.remaining)} left today. It locks again when that runs out.`
+                : 'You’re within your limit.'}
         </Text>
         {locked && goals.length ? <Text muted>You wanted this time for {listJoin(goals as string[])}.</Text> : null}
       </View>
 
       {locked ? (
         <View style={styles.actions}>
-          <Text variant="small" muted>
-            Need a little more?
-          </Text>
-          {config.pricing.extraTime.map((x) => (
-            <Button
-              key={x.productId}
-              variant="secondary"
-              label={`+${x.minutes} min · ${formatMoney(x.displayPrice)}`}
-              onPress={() => setBuying(x)}
-            />
-          ))}
+          {maxPurchases > 0 && extraPurchasesLeft > 0 ? (
+            <>
+              <Text variant="small" muted>
+                Need a little more?{boughtToday > 0 ? ` ${extraPurchasesLeft} more ${extraPurchasesLeft === 1 ? 'purchase' : 'purchases'} possible today.` : ''}
+              </Text>
+              {config.pricing.extraTime.map((x) => (
+                <Button
+                  key={x.productId}
+                  variant="secondary"
+                  label={`+${x.minutes} min · ${formatMoney(x.displayPrice)}`}
+                  onPress={() => openPurchase(x)}
+                />
+              ))}
+            </>
+          ) : maxPurchases > 0 ? (
+            <Text variant="small" muted style={styles.center}>
+              That’s all the extra time for today. {name} {names.length > 1 ? 'unlock' : 'unlocks'} at midnight.
+            </Text>
+          ) : null}
           {policy.maxResets > 0 ? (
             resetsLeft > 0 ? (
               <Button variant="quiet" label={`Use my free reset (${resetsLeft} left this ${policy.period})`} onPress={() => setConfirmReset(true)} />
@@ -111,13 +158,28 @@ export default function Blocked() {
         title={buying ? `Buy ${buying.minutes} more minutes?` : ''}
         body={
           buying
-            ? `${formatMoney(buying.displayPrice)}, charged once. ${name} unlocks for ${buying.minutes} minutes today.${simulated ? ' Simulator: no money is charged.' : ''}`
+            ? [
+                boughtToday > 0
+                  ? `You already bought extra time today.${goals.length ? ` You wanted this time for ${listJoin(goals as string[])}.` : ''}`
+                  : null,
+                `${formatMoney(buying.displayPrice)}, charged once. ${name} ${names.length > 1 ? 'unlock' : 'unlocks'} for ${buying.minutes} minutes today.`,
+                simulated ? 'Simulator: no money is charged.' : null,
+              ]
+                .filter(Boolean)
+                .join(' ')
             : undefined
         }
-        onDismiss={() => setBuying(null)}
+        onDismiss={closePurchase}
       >
-        <Button label={buying ? `Pay ${formatMoney(buying.displayPrice)}` : 'Pay'} confirmLabel="Unlocked" onPress={onBuy} />
-        <Button variant="quiet" label="Not now" onPress={() => setBuying(null)} />
+        {/* "Not now" is the easy, primary choice; paying takes the deliberate one. */}
+        <Button label="Not now" onPress={closePurchase} />
+        <Button
+          variant="quiet"
+          disabled={wait > 0}
+          label={!buying ? 'Pay' : wait > 0 ? `Pay in ${wait} s` : `Pay ${formatMoney(buying.displayPrice)}`}
+          confirmLabel="Unlocked"
+          onPress={onBuy}
+        />
       </Dialog>
 
       <Dialog

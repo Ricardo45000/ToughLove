@@ -2,8 +2,16 @@ import { useColorScheme } from 'react-native';
 import { oklch } from './color';
 
 /**
- * Quiet palette: warm neutrals, one calm accent, no alarm red, no badges.
- * Destructive actions use ink + an explicit confirmation, not colour.
+ * Brand palette: earthy wood tones with a burgundy accent, authored in OKLCH.
+ *   Chocolate Brown #362017 = oklch(0.269 0.038 43): ink (light), raised surface (dark)
+ *   Forest Elf      #1a2d19 = oklch(0.274 0.044 143): `calm` (progress, time reclaimed)
+ *   Pantone 202 C   #862633 = oklch(0.422 0.13 17): `accent`, ONLY for primary
+ *                   actions and selected states. Never for locks, limits or
+ *                   errors: next to a lock, burgundy reads as alarm.
+ * Deep brand colours fail contrast on dark surfaces (burgundy on chocolate is
+ * 1.7:1), so dark mode uses lightened versions at the same hue.
+ * Contrast (WCAG): ink/surface 14.6:1 light, 16:1 dark; muted ≥ 6.3:1;
+ * accentInk on accent 7.9:1 light, 5.7:1 dark.
  *
  * Visual rules (see docs/ux-principles.md → "Visual rules"):
  * - Colours are authored in OKLCH so equal L looks equally light.
@@ -13,30 +21,32 @@ import { oklch } from './color';
  *   soft shadow to `raised` instead.
  */
 const light = {
-  bg: oklch(0.96, 0.007, 80),
+  bg: oklch(0.954, 0.014, 78), // ivory #F5EFE6
   /** `bg` at zero alpha: the far end of edge fades (no grey fringe from "transparent"). */
-  bgClear: oklch(0.96, 0.007, 80, 0),
-  surface: oklch(0.985, 0.004, 90),
-  raised: oklch(0.995, 0.003, 90),
-  ink: oklch(0.23, 0.006, 70),
-  muted: oklch(0.5, 0.013, 75),
+  bgClear: oklch(0.954, 0.014, 78, 0),
+  surface: oklch(0.985, 0.008, 78),
+  raised: oklch(0.995, 0.004, 80),
+  ink: oklch(0.269, 0.038, 43), // Chocolate Brown
+  muted: oklch(0.48, 0.03, 43),
   line: oklch(0, 0, 0, 0.12),
-  accent: oklch(0.38, 0.045, 155),
-  accentInk: oklch(0.96, 0.007, 80),
-  scrim: oklch(0.23, 0.006, 70, 0.45),
-  raisedShadow: `0px 8px 24px ${oklch(0, 0, 0, 0.1)}` as string | undefined,
+  accent: oklch(0.422, 0.13, 17), // Pantone 202 C
+  accentInk: oklch(0.954, 0.014, 78),
+  calm: oklch(0.274, 0.044, 143), // Forest Elf
+  scrim: oklch(0.269, 0.038, 43, 0.45),
+  raisedShadow: `0px 8px 24px ${oklch(0.269, 0.038, 43, 0.12)}` as string | undefined,
 };
 
 const dark: typeof light = {
-  bg: oklch(0.17, 0.004, 70),
-  bgClear: oklch(0.17, 0.004, 70, 0),
-  surface: oklch(0.215, 0.005, 70),
-  raised: oklch(0.26, 0.006, 70),
-  ink: oklch(0.93, 0.008, 80),
-  muted: oklch(0.68, 0.012, 75),
+  bg: oklch(0.19, 0.025, 43),
+  bgClear: oklch(0.19, 0.025, 43, 0),
+  surface: oklch(0.235, 0.03, 43),
+  raised: oklch(0.269, 0.038, 43), // Chocolate Brown
+  ink: oklch(0.954, 0.014, 78),
+  muted: oklch(0.72, 0.02, 70),
   line: oklch(1, 0, 0, 0.14),
-  accent: oklch(0.79, 0.045, 155),
-  accentInk: oklch(0.17, 0.004, 70),
+  accent: oklch(0.66, 0.12, 17), // burgundy, lightened for dark surfaces
+  accentInk: oklch(0.19, 0.025, 43),
+  calm: oklch(0.72, 0.07, 143), // forest, lightened
   scrim: oklch(0, 0, 0, 0.6),
   raisedShadow: undefined,
 };

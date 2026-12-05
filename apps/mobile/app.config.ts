@@ -9,6 +9,18 @@ const IS_DEV = process.env.APP_VARIANT === 'development';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || 'bef1dcbb-3539-466f-bb31-557725db1ce6';
 const BUNDLE_ID = process.env.APP_BUNDLE_ID ?? 'app.toughlove.mobile';
 
+/**
+ * Store builds are blocked until the simulator is gone: the app still fakes
+ * Screen Time (native modules arrive in M2/M3) and purchases (RevenueCat, M7).
+ * Shipping that would fail review and mislead users. Remove this guard in the
+ * milestone that lands the last of those three.
+ */
+if (process.env.EAS_BUILD_PROFILE === 'production') {
+  throw new Error(
+    'Production builds are blocked: Screen Time is simulated until the native modules (M2 iOS, M3 Android) and purchases until RevenueCat (M7). See README "Milestones".',
+  );
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: IS_DEV ? 'ToughLove (Dev)' : 'ToughLove',
