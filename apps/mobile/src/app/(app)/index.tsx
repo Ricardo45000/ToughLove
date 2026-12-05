@@ -1,6 +1,6 @@
 import { Link, router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
@@ -9,7 +9,6 @@ import { buildCards, lastDays, potentialWeeklyReclaim, type Card } from '@/exper
 import { WeekChart } from '@/experience/WeekChart';
 import { dailyAllowance, type Target } from '@/experience/limits';
 import { Button } from '@/ui/Button';
-import { EdgeFade } from '@/ui/EdgeFade';
 import { Icon } from '@/ui/Icon';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { Screen } from '@/ui/Screen';
@@ -17,7 +16,7 @@ import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { hit, space, usePalette } from '@/ui/theme';
 
-/** Today: where you stand against your limit, then the cards. Quiet by design. */
+/** Today: what's left (limit card), the last 7 days (chart), time reclaimed (tiles). Each number once. */
 export default function Today() {
   const p = usePalette();
   const { config } = useConfig();
@@ -76,7 +75,7 @@ export default function Today() {
 
       <WeekChart days={week} baseline={baseline} today={today} appName={appName} />
 
-      <Cards cards={cards} appName={appName} sample={state.sampleData} />
+      <Reclaimed cards={cards.filter((c) => c.id !== 'today')} sample={state.sampleData} />
 
       {goalLabels.length || state.goals.freeText ? (
         <Surface>
@@ -122,65 +121,38 @@ function LimitCard({ target, name }: { target: Target; name: string }) {
   );
 }
 
-function Cards({ cards, appName, sample }: { cards: Card[]; appName: (id: AppId) => string; sample: boolean }) {
+/**
+ * Time reclaimed this week and this month: the one thing the chart can't show
+ * (the comparison with life before ToughLove). Side by side, not a carousel.
+ */
+function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
   const p = usePalette();
-  const { width } = useWindowDimensions();
-  const cardWidth = Math.min(width - space.lg * 2 - space.xl, 360);
-  const [index, setIndex] = useState(0);
-
   return (
-    <View style={styles.cardsWrap}>
-      {/* Edge fade: cards dissolve at the sides instead of being hard-clipped. */}
-      <EdgeFade style={{ marginHorizontal: -space.lg }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          decelerationRate="fast"
-          snapToInterval={cardWidth + space.sm}
-          contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}
-          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + space.sm)))}
-          accessibilityLabel="Screen time summary"
-        >
-          {cards.map((c) => (
-            <Surface key={c.id} style={{ width: cardWidth }}>
-              <Text variant="small" muted>
-                {c.title}
-              </Text>
-              <Text variant="title">{formatMinutes(c.total)}</Text>
-              {c.perApp.map((a) => (
-                <View key={a.appId} style={styles.appRow}>
-                  <Text style={styles.appName}>{appName(a.appId)}</Text>
-                  <Text muted>{formatMinutes(a.minutes)}</Text>
-                </View>
-              ))}
-              <View style={[styles.divider, { backgroundColor: p.line }]} />
-              {c.id === 'today' || c.days === 0 ? (
-                <Text variant="small" muted>
-                  A usual day: {formatMinutes(c.baseline)}
+    <View style={styles.tilesWrap}>
+      <View style={styles.tiles}>
+        {cards.map((c) => (
+          <Surface key={c.id} style={styles.tile}>
+            <Text variant="small" muted>
+              {c.title}
+            </Text>
+            {c.days > 0 ? (
+              <>
+                <Text variant="heading" style={c.reclaimed > 0 ? { color: p.calm } : undefined}>
+                  {c.reclaimed > 0 ? formatMinutes(c.reclaimed) : 'Not yet'}
                 </Text>
-              ) : (
-                <>
-                  <Text>
-                    {c.reclaimed > 0 ? (
-                      <>
-                        <Text style={[styles.strong, { color: p.calm }]}>{formatMinutes(c.reclaimed)}</Text> reclaimed
-                      </>
-                    ) : (
-                      'No time reclaimed yet'
-                    )}
-                  </Text>
-                  <Text variant="small" muted>
-                    vs. {formatMinutes(c.baseline)} over {c.days} usual {c.days === 1 ? 'day' : 'days'}
-                  </Text>
-                </>
-              )}
-            </Surface>
-          ))}
-        </ScrollView>
-      </EdgeFade>
-      <View style={styles.dots} aria-hidden>
-        {cards.map((c, i) => (
-          <View key={c.id} style={[styles.dot, { backgroundColor: i === index ? p.muted : p.line }]} />
+                <Text variant="small" muted>
+                  reclaimed in {c.days} {c.days === 1 ? 'day' : 'days'}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text variant="heading">Tomorrow</Text>
+                <Text variant="small" muted>
+                  Counted once your first full day is done.
+                </Text>
+              </>
+            )}
+          </Surface>
         ))}
       </View>
       {sample ? (
@@ -227,13 +199,10 @@ function Simulator({ appName }: { appName: (id: AppId) => string }) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconButton: { width: hit.minTarget, height: hit.minTarget, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm },
-  cardsWrap: { gap: space.sm },
-  appRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  tilesWrap: { gap: space.sm },
+  tiles: { flexDirection: 'row', gap: space.sm },
+  tile: { flex: 1 },
   appName: { flex: 1 },
-  strong: { fontWeight: '600' },
-  divider: { height: 1, marginVertical: space.xs },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   sim: { marginTop: space.md },
   simRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   simBtn: { minWidth: 88 },
