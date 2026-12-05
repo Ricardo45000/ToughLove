@@ -21,10 +21,19 @@ import { legal, reset } from '../lib/site';
 
   <h2>Purchases</h2>
   <ul>
-    <li>Moved to a new phone? Use “Restore purchases” on the plans screen.</li>
+    <li>Moved to a new phone? Use “Restore purchases” in Settings or on the plans screen.</li>
     <li>To cancel, go to your App Store or Google Play subscriptions. Deleting the app or your account doesn’t cancel billing.</li>
   </ul>
 
-  <h2>Delete your account</h2>
-  <p>In the app: Settings → Delete account. This permanently removes your data.</p>
+  <h2 id="delete">Delete your account</h2>
+  <p><strong>In the app:</strong> Settings → Delete account. It happens immediately.</p>
+  <p>
+    <strong>Without the app:</strong> email <a href={`mailto:${legal.supportEmail}?subject=Delete%20my%20ToughLove%20account`}>{legal.supportEmail}</a>
+    from the address you sign in with, with the subject “Delete my ToughLove account”. We confirm and delete it within 30 days.
+  </p>
+  <p>
+    Deleted: your account and email, fit-check choices, goals, limits, daily minutes, purchase records we hold, and your analytics profile if
+    you shared analytics. Kept: nothing by us. Apple, Google and RevenueCat keep their own purchase records as the law requires.
+    Deleting your account doesn’t cancel a subscription: do that in your App Store or Google Play settings.
+  </p>
 </Prose>

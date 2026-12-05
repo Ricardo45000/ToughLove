@@ -10,14 +10,16 @@ const money = (amount: number, currency: string) =>
   new Intl.NumberFormat('en-IE', { style: 'currency', currency, minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
 
 const PERIOD_MONTHS: Record<string, number> = { days90: 3, annual: 12 };
-const PERIOD_LABEL: Record<string, string> = { days90: 'every 90 days', annual: 'per year' };
+const PERIOD_LABEL: Record<string, string> = { days90: 'every 3 months', annual: 'per year' };
+// Stores bill this plan every 3 months, so it's called "3 months" everywhere (docs/decisions.md #1).
+const PLAN_LABEL: Record<string, string> = { days90: '3 months' };
 
 export const plans = config.pricing.plans.map((p) => {
   const months = PERIOD_MONTHS[p.id];
   const billed = p.priceUnit === 'per_month' && months ? money(+(p.displayPrice.amount * months).toFixed(2), p.displayPrice.currency) : null;
   return {
     id: p.id,
-    label: p.label,
+    label: PLAN_LABEL[p.id] ?? p.label,
     price: money(p.displayPrice.amount, p.displayPrice.currency),
     unit: p.priceUnit === 'per_month' ? '/ month' : 'once',
     note: billed ? `Billed ${billed} ${PERIOD_LABEL[p.id]}` : 'Pay once, keep it',

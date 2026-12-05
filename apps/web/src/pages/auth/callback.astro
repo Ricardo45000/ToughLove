@@ -13,10 +13,14 @@ import Base from '../../layouts/Base.astro';
 <script>
   // Supabase sends sign-in links here (?to=<app deep link>&code=…). The code is
   // useless without the PKCE verifier stored in the app on this phone, so this
-  // page only forwards it. Only the app's own schemes are allowed as targets.
+  // page only forwards it. Only the app's own scheme is allowed as a target:
+  // an exp:// target could hand the code to someone else's Expo Go project.
+  // Expo Go links are for testing only: build with PUBLIC_ALLOW_EXPO_LINKS=true.
+  const allowExpo = import.meta.env.PUBLIC_ALLOW_EXPO_LINKS === 'true';
   const params = new URLSearchParams(location.search);
   const requested = params.get('to') ?? '';
-  const target = /^(toughlove|exp|exps):\/\//.test(requested) ? requested : 'toughlove://auth/callback';
+  const allowed = allowExpo ? /^(toughlove|exp|exps):\/\// : /^toughlove:\/\//;
+  const target = allowed.test(requested) ? requested : 'toughlove://auth/callback';
   params.delete('to');
   const query = params.toString();
   const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + location.hash;
