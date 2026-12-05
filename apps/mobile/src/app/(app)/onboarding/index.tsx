@@ -2,6 +2,7 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
 import { onboardingStep, useExperience } from '@/experience/ExperienceProvider';
 import { isAnswerValid, nextQuestionId, orderedQuestions, outcome, remainingSteps, toggleOption, type Answer, type Answers } from '@/experience/onboarding';
@@ -24,6 +25,7 @@ export default function FitCheck() {
   const reduce = useReducedMotion();
   const { config } = useConfig();
   const { state, answer, finishQuestions } = useExperience();
+  const { demo, signOut } = useAuth();
   const cfg = config.onboarding;
   const questions = orderedQuestions(cfg);
   const [answers, setAnswers] = useState<Answers>(state.onboarding.answers);
@@ -69,7 +71,13 @@ export default function FitCheck() {
 
   return (
     <Screen
-      footer={<Button label={!question ? 'Start' : isLast ? 'See my result' : 'Continue'} onPress={onNext} disabled={!canContinue} />}
+      footer={
+        <>
+          <Button label={!question ? 'Start' : isLast ? 'See my result' : 'Continue'} onPress={onNext} disabled={!canContinue} />
+          {/* Settings (with Sign out) only opens after onboarding, so offer the way out here. */}
+          {!question ? <Button variant="quiet" label={demo ? 'Leave the demo' : 'Sign out'} onPress={signOut} /> : null}
+        </>
+      }
     >
       <View style={styles.top}>
         {question ? (
