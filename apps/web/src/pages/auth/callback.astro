@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Signing in · ToughLove" description="Returning you to the ToughLove app.">
+  <section class="wrap cb">
+    <h1 data-title>Opening ToughLove…</h1>
+    <p class="lede" data-msg>If nothing happens, tap the button below. Open this link on the phone where you asked for it.</p>
+    <p><a class="btn" href="toughlove://auth/callback" data-open>Open ToughLove</a></p>
+  </section>
+</Base>
+
+<script>
+  // Supabase sends sign-in links here (?to=<app deep link>&code=…). The code is
+  // useless without the PKCE verifier stored in the app on this phone, so this
+  // page only forwards it. Only the app's own schemes are allowed as targets.
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('to') ?? '';
+  const target = /^(toughlove|exp|exps):\/\//.test(requested) ? requested : 'toughlove://auth/callback';
+  params.delete('to');
+  const query = params.toString();
+  const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + location.hash;
+
+  const link = document.querySelector<HTMLAnchorElement>('[data-open]');
+  if (link) link.href = url;
+  history.replaceState(null, '', location.pathname); // keep the code out of history
+
+  if (params.has('code') || params.has('error') || params.has('error_code') || location.hash.length > 1) {
+    location.replace(url);
+  } else {
+    const title = document.querySelector('[data-title]');
+    const msg = document.querySelector('[data-msg]');
+    if (title) title.textContent = 'Nothing to open';
+    if (msg) msg.textContent = 'This page finishes sign-in from an email link. Ask the app for a new link.';
+  }
+</script>
+
+<style>
+  .cb {
+    min-height: calc(100dvh - 200px);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-lg);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { legal } from '../lib/site';
+---
+
+<Prose title="Privacy policy" description="Exactly what ToughLove collects, why, and who processes it." updated="30 November 2026">
+  <p>
+    ToughLove is built to collect as little as possible. This page lists every piece of data the app stores, why we need it, and who
+    processes it for us. We don’t sell data, show ads, or use advertising identifiers.
+  </p>
+
+  <h2>What we collect</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Data</th><th>Why</th><th>Linked to you?</th></tr></thead>
+      <tbody>
+        <tr><td>Email address</td><td>To create and sign in to your account (email code, Apple or Google sign-in)</td><td>Yes</td></tr>
+        <tr><td>Country (2-letter code)</td><td>Pricing, tax and legal requirements</td><td>Yes</td></tr>
+        <tr><td>Age confirmation ({legal.minimumAge}+)</td><td>To keep the app adults-only. We store only “confirmed”, never your birth date</td><td>Yes</td></tr>
+        <tr><td>Fit-check answers and optional note</td><td>To tailor setup. Free-text notes are read by a person only and never analysed automatically or by AI</td><td>Yes</td></tr>
+        <tr><td>Goals (up to three, plus an optional note)</td><td>To show the time you could reclaim</td><td>Yes</td></tr>
+        <tr><td>Your limits and reset use</td><td>To enforce the limits you set</td><td>Yes</td></tr>
+        <tr><td>Daily minutes per chosen app</td><td>For your daily, weekly and monthly summaries. Only totals such as “Instagram, 34 min, 30 Nov”</td><td>Yes</td></tr>
+        <tr><td>Purchases (product, date, store transaction reference)</td><td>To unlock your plan and extra time</td><td>Yes</td></tr>
+        <tr><td>Product analytics events (e.g. “limit set”, “paywall viewed”)</td><td>To improve onboarding and pricing. Tied to a random account ID, never your email. No location (GeoIP is disabled)</td><td>Pseudonymous</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What we never collect</h2>
+  <ul>
+    <li>What you watch, post, read or type in any app</li>
+    <li>Browsing history, messages, contacts, photos or precise location</li>
+    <li>Advertising identifiers (IDFA / Android Advertising ID). There are no ad SDKs in the app</li>
+  </ul>
+  <p>
+    On iPhone, Apple’s Screen Time framework gives ToughLove opaque tokens for the apps you pick. Those tokens never leave your device.
+  </p>
+
+  <h2>Who processes data for us</h2>
+  <ul>
+    <li><strong>Supabase</strong>: account, database and authentication, hosted in the EU</li>
+    <li><strong>PostHog</strong>: product analytics, EU cloud</li>
+    <li><strong>RevenueCat</strong>, <strong>Apple</strong> and <strong>Google</strong>: purchases and subscriptions</li>
+    <li><strong>Apple</strong> / <strong>Google</strong>: optional sign-in</li>
+  </ul>
+  <p>
+    Notifications (the heads-up a few minutes before your limit, and the optional morning and weekly summaries) are scheduled on your
+    phone. Their content doesn’t pass through our servers.
+  </p>
+
+  <h2>Contact about later check-ins</h2>
+  <p>
+    If the fit check suggests ToughLove isn’t right for you yet, we may offer to check back in a few weeks. We only email you if you
+    tick that box, and you can withdraw at any time.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can delete your account and all associated data at any time in the app (Settings → Delete account). Deletion is immediate and
+    permanent. Deleting your account doesn’t cancel a store subscription; do that in your App Store or Google Play settings. Under the
+    GDPR you can also ask us for a copy of your data or to correct it: email <a href={`mailto:${legal.supportEmail}`}>{legal.supportEmail}</a>.
+  </p>
+
+  <h2>Retention</h2>
+  <p>We keep your data while your account exists and delete it when you delete your account.</p>
+
+  <h2>Age</h2>
+  <p>ToughLove is only for people aged {legal.minimumAge} and over. If you are under {legal.minimumAge}, we don’t create an account.</p>
+
+  <h2>This website</h2>
+  <p>This site sets no cookies, loads no third-party scripts or fonts, and runs no analytics.</p>
+</Prose>

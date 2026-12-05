@@ -1,0 +1,10 @@
+// Cloudflare Workers static-assets deploy (used by Workers Builds: `npx wrangler deploy`).
+// public/_headers is copied into dist and applied by Cloudflare.
+{
+  "name": "toughlove",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

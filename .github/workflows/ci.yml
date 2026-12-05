@@ -32,6 +32,28 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
         run: npx expo export --platform android --output-dir /tmp/export
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/mobile/package-lock.json
+      # The site imports plans and prices from the app's config, which compiles
+      # against the mobile tsconfig (extends expo), so install mobile deps first.
+      - run: npm ci
+        working-directory: apps/mobile
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run check
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+
   database:
     runs-on: ubuntu-latest
     services:

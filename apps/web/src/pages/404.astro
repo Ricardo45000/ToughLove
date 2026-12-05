@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found · ToughLove" description="This page doesn’t exist.">
+  <section class="wrap nf">
+    <h1>Nothing to scroll here</h1>
+    <p class="lede">This page doesn’t exist. Maybe that’s for the best.</p>
+    <p><a class="btn" href="/">Back home</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: calc(100dvh - 200px);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-lg);
+  }
+</style>

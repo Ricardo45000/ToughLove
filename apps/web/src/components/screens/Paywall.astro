@@ -1,0 +1,40 @@
+---
+import { plans } from '../../lib/site';
+---
+
+<div class="s">
+  <div class="s-title">Start with 7 days free</div>
+  <p class="s-small">Cancel any time in your store settings.</p>
+  {
+    plans.map((p) => (
+      <div class:list={['s-option', 'plan', { 's-option--on': p.highlighted }]}>
+        <span>
+          <strong>{p.label}</strong>
+          <span class="s-small plan__note">{p.note}</span>
+        </span>
+        <span class="plan__price">
+          {p.price}
+          <span class="s-small"> {p.unit}</span>
+        </span>
+      </div>
+    ))
+  }
+  <div class="s-foot">
+    <div class="s-btn">Start free trial</div>
+    <div class="s-btn s-btn--quiet">Restore purchases</div>
+  </div>
+</div>
+
+<style>
+  .plan {
+    min-height: 58px;
+  }
+  .plan__note {
+    display: block;
+    font-weight: 400;
+  }
+  .plan__price {
+    font-weight: 650;
+    white-space: nowrap;
+  }
+</style>

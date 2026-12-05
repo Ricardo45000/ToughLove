@@ -1,0 +1,26 @@
+---
+import { trackedApps } from '../../lib/site';
+---
+
+<div class="s">
+  <div class="s-title">Today</div>
+  <div class="s-card">
+    <div class="s-row"><strong>Daily limit</strong><span class="s-small">{trackedApps.join(' + ')}</span></div>
+    <div class="s-row"><span class="s-big">22 <span class="s-small">of 30 min</span></span></div>
+    <div class="s-bar" role="img" aria-label="22 of 30 minutes used"><span style="width: 73%"></span></div>
+  </div>
+  <div class="s-card">
+    <div class="s-row">
+      <span class="s-app"><span class="s-tile s-tile--a">I</span>{trackedApps[0]}</span><span class="muted">14 min</span>
+    </div>
+    <div class="s-row">
+      <span class="s-app"><span class="s-tile s-tile--b">T</span>{trackedApps[1]}</span><span class="muted">8 min</span>
+    </div>
+  </div>
+  <div class="s-card">
+    <div class="s-small">Time reclaimed this week</div>
+    <div class="s-big">3 h 40 min</div>
+    <div class="s-bar s-bar--reclaim" role="img" aria-label="Reclaimed time compared with a normal week"><span style="width: 62%"></span></div>
+    <div class="s-small">vs. your normal week · enough for two evenings of reading</div>
+  </div>
+</div>

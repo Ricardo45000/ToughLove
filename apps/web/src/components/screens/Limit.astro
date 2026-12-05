@@ -1,0 +1,16 @@
+---
+import { config } from '../../lib/site';
+const { stepMinutes, defaultDailyLimitMinutes } = config.limits;
+---
+
+<div class="s">
+  <div class="s-title">Daily limit</div>
+  <p class="muted">One shared limit for Instagram and TikTok.</p>
+  <div class="s-stepper" role="img" aria-label={`Stepper set to ${defaultDailyLimitMinutes} minutes`}>
+    <span>−</span><span class="s-stepper__value">{defaultDailyLimitMinutes} min</span><span>+</span>
+  </div>
+  <p class="s-small">Adjusts in {stepMinutes}-minute steps. No typing.</p>
+  <div class="s-option s-option--on">Both apps together <span>●</span></div>
+  <div class="s-option">A limit per app <span class="muted">○</span></div>
+  <div class="s-foot"><div class="s-btn">Save limit</div></div>
+</div>

@@ -1,0 +1,35 @@
+---
+import Prose from '../layouts/Prose.astro';
+import { config, legal } from '../lib/site';
+---
+
+<Prose title="Terms of use" description="The terms for using ToughLove." updated="30 November 2026">
+  <h2>Who can use ToughLove</h2>
+  <p>You must be {legal.minimumAge} or older. By creating an account you confirm that you are.</p>
+
+  <h2>What ToughLove does, and doesn’t</h2>
+  <p>
+    ToughLove uses your phone’s screen-time features to limit apps you choose. It adds friction; it can’t make an app impossible to
+    open. You can always remove its permissions in your phone’s settings. ToughLove isn’t a medical or therapeutic service.
+  </p>
+
+  <h2>Subscriptions and trial</h2>
+  <ul>
+    <li>New subscribers get a {config.pricing.trialDays}-day free trial. You’re charged when it ends unless you cancel at least 24 hours before.</li>
+    <li>Subscriptions renew automatically. Manage or cancel them in your App Store or Google Play account settings.</li>
+    <li>Prices are shown in the app before you buy, in your local currency.</li>
+    <li>Refunds are handled by Apple or Google under their policies.</li>
+  </ul>
+
+  <h2>Extra time</h2>
+  <p>
+    Extra-time purchases are one-off and used immediately. They unlock the chosen app for the stated number of minutes on the day you buy
+    them.
+  </p>
+
+  <h2>Your account</h2>
+  <p>You can delete your account at any time in the app. See the <a href="/privacy">privacy policy</a> for what that removes.</p>
+
+  <h2>Contact</h2>
+  <p><a href={`mailto:${legal.supportEmail}`}>{legal.supportEmail}</a></p>
+</Prose>
