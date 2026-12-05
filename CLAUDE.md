@@ -6,6 +6,12 @@
 - Never commit secrets or literal credentials, including throwaway CI passwords. Use env vars.
 - One milestone = one branch + PR.
 
+## Side agents (`.claude/agents/`)
+- `prompt-coach`: before starting a vague, broad, risky or decision-conflicting request, run it and put its questions to the owner (with a recommended default) instead of guessing.
+- `security-auditor`: before merging changes to auth, Supabase, payments, native modules, config, analytics or CI.
+- `store-compliance-auditor`: before any store/TestFlight build, and for changes to the paywall, onboarding, permissions, sign-in or store metadata.
+- `marketing-strategist`: store listings, website and in-app copy, launch plans. Store-facing copy goes past `store-compliance-auditor`.
+
 ## UI rules (always follow; details in docs/ux-principles.md)
 - Quiet UI: no alarm red, no badges, no streaks. Respect Reduce Motion.
 - Brand palette (`src/ui/theme.ts`): chocolate ink, ivory background, forest `calm` for progress/reclaimed time, burgundy `accent` only for primary actions and selected states, never for locks, limits or errors.
