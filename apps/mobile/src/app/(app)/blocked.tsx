@@ -16,7 +16,7 @@ import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { space, type, usePalette } from '@/ui/theme';
-import { intlLocale, lowerNoun, t, tc } from '@/i18n';
+import { intlLocale, listAnd, lowerNoun, t, tc } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
 type Product = { minutes: number; productId: string; displayPrice: { amount: number; currency: string } };
@@ -183,7 +183,7 @@ export default function Blocked() {
                 ? t('lock.extraLeft', { time: formatMinutes(status.remaining) })
                 : t('lock.within')}
         </Text>
-        {locked && goals.length ? <Text muted>{t('lock.wanted', { goals: listJoin(goals as string[]) })}</Text> : null}
+        {locked && goals.length ? <Text muted>{t('lock.wanted', { goals: listAnd(goals as string[]) })}</Text> : null}
         {locked && suggestion ? (
           <Surface>
             <Text variant="small" muted>
@@ -222,7 +222,7 @@ export default function Blocked() {
           ) : null}
           {policy.maxResets > 0 ? (
             resetsLeft > 0 ? (
-              <Button variant="quiet" label={t('lock.useReset', { count: resetsLeft, period: t(`period.${policy.period}`) })} onPress={() => setConfirmReset(true)} />
+              <Button variant="quiet" label={t('lock.useReset', { count: resetsLeft, when: t(`periodThis.${policy.period}`) })} onPress={() => setConfirmReset(true)} />
             ) : (
               <Text variant="small" muted style={styles.center}>
                 {t('lock.resetUsed', { date: nextReset.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' }) })}
@@ -239,7 +239,7 @@ export default function Blocked() {
           buying
             ? [
                 boughtToday > 0
-                  ? `${t('lock.alreadyBought')}${goals.length ? ` ${t('lock.wanted', { goals: listJoin(goals as string[]) })}` : ''}`
+                  ? `${t('lock.alreadyBought')}${goals.length ? ` ${t('lock.wanted', { goals: listAnd(goals as string[]) })}` : ''}`
                   : null,
                 t('lock.buyBody', { price: formatMoney(buying.displayPrice), apps: name, count: names.length, time: formatMinutes(buying.minutes) }),
                 simulated ? t('common.simNoMoney') : null,
@@ -290,10 +290,7 @@ function untilMidnight(): number {
   return Math.max(0, Math.ceil((midnight.getTime() - now.getTime()) / 60_000));
 }
 
-function listJoin(items: string[]): string {
-  if (items.length <= 1) return items[0] ?? '';
-  return t('common.listAnd', { list: items.slice(0, -1).join(', '), last: items[items.length - 1] ?? '' });
-}
+
 
 const styles = StyleSheet.create({
   hero: { gap: space.md, marginTop: space.xl },

@@ -103,6 +103,18 @@ export function tc(key: string, fallback: string): string {
 }
 
 /**
+ * "A, B and C". Spanish writes "e" instead of "y" before an "i" sound
+ * ("Facebook e Instagram"), but not before a diphthong ("y hielo").
+ */
+export function listAnd(items: string[]): string {
+  if (items.length < 2) return items[0] ?? '';
+  const last = items[items.length - 1]!;
+  const text = t('common.listAnd', { list: items.slice(0, -1).join(', '), last });
+  if (current === 'es' && /^h?[iíIÍ](?![aeiouáéóú])/.test(last)) return text.replace(/ y (?=[^ ]*$)/, ' e ');
+  return text;
+}
+
+/**
  * A noun inside a sentence ("for: sleep, reading"). German capitalises nouns,
  * so it keeps the case; other languages lowercase.
  */

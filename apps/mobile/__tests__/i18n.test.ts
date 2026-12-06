@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { DEFAULT_CONFIG } from '../src/config/defaults';
-import { catalogs, LOCALES, lowerNoun, setLocale, t, tc } from '../src/i18n';
+import { catalogs, listAnd, LOCALES, lowerNoun, setLocale, t, tc } from '../src/i18n';
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const { config: enConfig, ...enUi } = catalogs.en;
@@ -84,5 +84,27 @@ describe('t()', () => {
     expect(lowerNoun('Schlaf')).toBe('Schlaf');
     setLocale('fr');
     expect(lowerNoun('Sommeil')).toBe('sommeil');
+  });
+
+  it('joins lists the Spanish way before an "i" sound', () => {
+    setLocale('es');
+    expect(listAnd(['Facebook', 'Instagram'])).toBe('Facebook e Instagram');
+    expect(listAnd(['Reddit', 'TikTok', 'Instagram'])).toBe('Reddit, TikTok e Instagram');
+    expect(listAnd(['Instagram', 'TikTok'])).toBe('Instagram y TikTok');
+    setLocale('pt');
+    expect(listAnd(['Facebook', 'Instagram'])).toBe('Facebook e Instagram');
+  });
+
+  it('keeps French punctuation and numbers off the line start', () => {
+    setLocale('fr');
+    expect(t('pause.why', { app: 'TikTok' })).toBe('Pourquoi ouvrir TikTok maintenant\u202f?');
+    expect(t('time.hMin', { h: 1, m: 40 })).toBe('1\u00a0h 40\u00a0min');
+  });
+
+  it('agrees "this week" / "this month" in gendered languages', () => {
+    setLocale('es');
+    expect(t('lock.useReset', { count: 1, when: t('periodThis.week') })).toBe('Usar mi reinicio gratis (queda 1 esta semana)');
+    setLocale('fr');
+    expect(t('lock.useReset', { count: 1, when: t('periodThis.week') })).toBe('Utiliser ma remise à zéro gratuite (encore 1 cette semaine)');
   });
 });

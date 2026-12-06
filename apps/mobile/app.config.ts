@@ -74,7 +74,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     "expo-font",
     "expo-secure-store",
-    "expo-localization",
+    // Languages the app ships (src/i18n). Lets iOS show its own prompts and
+    // pickers in that language, and Android 13+ offer a per-app language.
+    // No right-to-left language yet, so keep the layout left-to-right
+    // (an Arabic phone gets English text, not a mirrored English layout).
+    [
+      "expo-localization",
+      { supportedLocales: ["en", "fr", "de", "es", "pt"], supportsRTL: false },
+    ],
     "expo-apple-authentication",
     // Local notifications only: no push entitlement (aps-environment).
     ["expo-notifications", { enableRemoteNotifications: false }],

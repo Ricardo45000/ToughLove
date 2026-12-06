@@ -118,8 +118,8 @@ describe('cards and reclaimed time', () => {
 
   it('estimates weekly reclaimed time from the limit', () => {
     expect(potentialWeeklyReclaim(90, 30)).toBe(420);
-    expect(formatMinutes(420)).toBe('7 h');
-    expect(formatMinutes(65)).toBe('1 h 5 min');
+    expect(formatMinutes(420)).toBe('7\u00a0h');
+    expect(formatMinutes(65)).toBe('1\u00a0h 5\u00a0min');
   });
 
   it('phrases what the store will charge', () => {

@@ -1,5 +1,5 @@
 import { PRIVATE_APP_ID, type AppConfig, type AppId } from '@/config/schema';
-import { t } from '@/i18n';
+import { listAnd, t } from '@/i18n';
 
 /** Display name for an app id (falls back to the id). */
 export function appName(config: AppConfig, id: AppId): string {
@@ -13,7 +13,7 @@ export function appName(config: AppConfig, id: AppId): string {
 export function appsLabel(names: string[], max = 3): string {
   if (names.length === 0) return t('apps.yours');
   if (names.length === 1) return names[0]!;
-  if (names.length <= max) return t('common.listAnd', { list: names.slice(0, -1).join(', '), last: names[names.length - 1]! });
+  if (names.length <= max) return listAnd(names);
   return t('apps.andMore', { list: names.slice(0, max - 1).join(', '), count: names.length - (max - 1) });
 }
 

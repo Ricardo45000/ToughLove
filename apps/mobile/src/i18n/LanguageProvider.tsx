@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { keys, readJson, writeJson } from '@/lib/storage';
 import { getLocale, LOCALES, setLocale, type LanguageChoice, type Locale } from './index';
 
@@ -33,6 +34,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLocaleState(setLocale(c));
     void writeJson(keys.language, c);
   }, []);
+
+  // Web: screen readers pick their voice from <html lang>.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = locale;
+  }, [locale]);
 
   const value = useMemo(() => ({ locale, choice, setChoice }), [locale, choice, setChoice]);
   if (!ready) return null;

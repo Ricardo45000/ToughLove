@@ -121,7 +121,8 @@ Every push to GitHub then publishes the app by itself
       instantly) and sends corrections. French, German, Spanish (Spain),
       Portuguese (Portugal). Files: `apps/mobile/src/i18n/fr.ts`, `de.ts`,
       `es.ts`, `pt.ts` (only the text in quotes changes; keep `{words}`
-      like `{time}` as they are). Want Brazilian Portuguese too? Tell me.
+      like `{time}` as they are; `docs/translation-guide.md` explains the
+      deliberate choices). Want Brazilian Portuguese too? Tell me.
 
 ## 7. Decisions waiting for you (docs/decisions.md)
 - [ ] #2 price phrasing (€29.97 every 3 months shown as €9.99/month).
