@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { deleteAccount } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
-import { formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experience/format';
+import { formatClock, formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experience/format';
 import { targetsFor } from '@/experience/limits';
 import { notificationPermission, openNotificationSettings, requestNotificationPermission, type NotificationPermission } from '@/lib/notifications';
 import { manageSubscriptionUrl } from '@/lib/stores';
@@ -14,6 +14,7 @@ import { AnalyticsSwitch } from '@/ui/AnalyticsSwitch';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Screen } from '@/ui/Screen';
+import { Stepper } from '@/ui/Stepper';
 import { Text } from '@/ui/Text';
 import { Surface } from '@/ui/Surface';
 import { SwitchRow } from '@/ui/SwitchRow';
@@ -22,7 +23,8 @@ import { space } from '@/ui/theme';
 export default function SettingsScreen() {
   const { signOut, setAgeGate } = useAuth();
   const { config, refresh, source, variant } = useConfig();
-  const { state, setLimitWarning, upgradeToLifetime, resetEverything, simulated } = useExperience();
+  const { state, setLimitWarning, upgradeToLifetime, resetEverything, simulated, bedtimeNow, setBedtime, setMindfulOpen } = useExperience();
+  const bed = state.settings.bedtime;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUpgrade, setConfirmUpgrade] = useState(false);
   const appName = (id: string) => config.apps.find((a) => a.id === id)?.displayName ?? id;
@@ -119,6 +121,58 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.section}>
+        <Text variant="heading">Evenings</Text>
+        <SwitchRow
+          label="Bedtime lock"
+          detail={`${listApps(state.limits?.appIds.map(appName) ?? [])} lock from ${formatClock(bed.start)} to ${formatClock(bed.end)}. No extra time then.`}
+          value={bed.enabled}
+          onChange={(enabled) => {
+            if (!bedtimeNow) setBedtime({ enabled });
+          }}
+        />
+        {bedtimeNow ? (
+          <Text variant="small" muted>
+            It’s bedtime now. You can change this after {formatClock(bed.end)}.
+          </Text>
+        ) : bed.enabled ? (
+          <>
+            <Stepper
+              label="Starts"
+              value={bed.start}
+              onChange={(start) => setBedtime({ start })}
+              step={15}
+              min={0}
+              max={1425}
+              wrap
+              format={formatClock}
+              unit=""
+              valueText={formatClock}
+            />
+            <Stepper
+              label="Ends"
+              value={bed.end}
+              onChange={(end) => setBedtime({ end })}
+              step={15}
+              min={0}
+              max={1425}
+              wrap
+              format={formatClock}
+              unit=""
+              valueText={formatClock}
+            />
+          </>
+        ) : null}
+        {config.limits.mindfulPauseSeconds > 0 ? (
+          <SwitchRow
+            label="Pause before opening"
+            detail={`${config.limits.mindfulPauseSeconds} seconds to breathe before a limited app opens.`}
+            value={state.settings.mindfulOpen}
+            onChange={setMindfulOpen}
+          />
+        ) : null}
+      </View>
+
+      <View style={styles.section}>
         <Text variant="heading">Notifications</Text>
         <SwitchRow
           label="Heads-up before a limit"
@@ -193,6 +247,11 @@ export default function SettingsScreen() {
       </Dialog>
     </Screen>
   );
+}
+
+function listApps(names: string[]): string {
+  if (names.length === 0) return 'Your apps';
+  return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 const styles = StyleSheet.create({

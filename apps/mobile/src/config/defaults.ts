@@ -19,6 +19,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     defaultDailyLimitMinutes: 30,
     defaultMode: 'group',
     resetPolicy: { maxResets: 1, period: 'month' },
+    bedtime: { enabledByDefault: false, startMinutes: 22 * 60 + 30, endMinutes: 7 * 60 },
+    mindfulPauseSeconds: 5,
   },
   pricing: {
     revenueCatOfferingId: 'default',

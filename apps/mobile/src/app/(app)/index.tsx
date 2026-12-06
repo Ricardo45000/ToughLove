@@ -173,11 +173,16 @@ function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
 
 /** Stands in for real Instagram/TikTok use until the native modules (M2/M3). */
 function Simulator({ appName }: { appName: (id: AppId) => string }) {
-  const { state, addUsage, simulateNextDay, resetEverything, targets, statusOf } = useExperience();
+  const { config } = useConfig();
+  const { state, addUsage, simulateNextDay, resetEverything, targets, statusOf, bedtimeNow } = useExperience();
   const use = (appId: AppId, minutes: number) => {
     const target = targets.find((t) => t.appIds.includes(appId));
-    if (target && statusOf(target).state === 'blocked') {
+    if (target && (bedtimeNow || statusOf(target).state === 'blocked')) {
       router.push({ pathname: '/blocked', params: { target: target.key } });
+      return;
+    }
+    if (state.settings.mindfulOpen && config.limits.mindfulPauseSeconds > 0) {
+      router.push({ pathname: '/pause', params: { app: appId, minutes: String(minutes) } });
       return;
     }
     const res = addUsage(appId, minutes);
@@ -198,6 +203,13 @@ function Simulator({ appName }: { appName: (id: AppId) => string }) {
         </View>
       ))}
       <Button variant="secondary" label="Jump to tomorrow" onPress={simulateNextDay} />
+      {targets[0] ? (
+        <Button
+          variant="secondary"
+          label="Preview bedtime lock"
+          onPress={() => router.push({ pathname: '/blocked', params: { target: targets[0]!.key, reason: 'bedtime' } })}
+        />
+      ) : null}
       <Button variant="quiet" label="Start over" onPress={resetEverything} />
     </Surface>
   );

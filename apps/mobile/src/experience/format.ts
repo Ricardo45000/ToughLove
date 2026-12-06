@@ -19,6 +19,13 @@ export function formatMinutes(minutes: number): string {
   return rest ? `${h} h ${rest} min` : `${h} h`;
 }
 
+/** Minutes after midnight as a local clock time, e.g. 1350 → "22:30" (or "10:30 PM"). */
+export function formatClock(minutes: number): string {
+  const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60);
+  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
 /** Months covered by one store charge. `days90` is the 3-month plan (docs/decisions.md #1). */
 export function billingMonths(plan: Pick<Plan, 'id'>): number | null {
   return plan.id === 'days90' ? 3 : plan.id === 'annual' ? 12 : null;

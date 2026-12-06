@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AppState, View } from 'react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
-import type { AppId, Plan } from '@/config/schema';
+import type { AppConfig, AppId, Plan } from '@/config/schema';
 import { track } from '@/lib/analytics';
 import { notifyNow } from '@/lib/notifications';
 import { keys, readJson, writeJson } from '@/lib/storage';
@@ -14,11 +14,14 @@ import {
   clampToAllowance,
   emptyDay,
   extraPurchasesLeft,
+  inBedtime,
   isLoosening,
+  minuteOfDay,
   resetsRemaining,
   targetForApp,
   targetsFor,
   targetStatus,
+  type BedtimeWindow,
   type DayState,
   type LimitSettings,
   type Target,
@@ -49,12 +52,28 @@ export type ExperienceState = {
   history: Record<ISODate, DayUsage>;
   resets: ISODate[];
   purchases: { productId: string; kind: 'subscription' | 'lifetime' | 'extra_time'; at: string; minutes?: number }[];
-  settings: { limitWarning: boolean };
+  settings: {
+    limitWarning: boolean;
+    /** Bedtime lock window (minutes after midnight). */
+    bedtime: BedtimeWindow;
+    /** Breathe for a few seconds before a limited app opens. */
+    mindfulOpen: boolean;
+  };
   /** Simulator only: days the clock has been moved forward. */
   clockOffsetDays: number;
 };
 
-const initialState = (warn: boolean): ExperienceState => ({
+type Seed = { warn: boolean; bedtime: BedtimeWindow };
+const seedFrom = (config: AppConfig): Seed => ({
+  warn: config.notifications.limitWarning.enabledByDefault,
+  bedtime: {
+    enabled: config.limits.bedtime.enabledByDefault,
+    start: config.limits.bedtime.startMinutes,
+    end: config.limits.bedtime.endMinutes,
+  },
+});
+
+const initialState = ({ warn, bedtime }: Seed): ExperienceState => ({
   version: 1,
   onboarding: { status: 'not_started', answers: {}, score: 0, checkBack: false },
   permissionGranted: false,
@@ -68,7 +87,7 @@ const initialState = (warn: boolean): ExperienceState => ({
   history: {},
   resets: [],
   purchases: [],
-  settings: { limitWarning: warn },
+  settings: { limitWarning: warn, bedtime, mindfulOpen: true },
   clockOffsetDays: 0,
 });
 
@@ -116,6 +135,11 @@ type Ctx = {
   extraPurchasesLeft: number;
   applyReset: (targetKey: string) => boolean;
   setLimitWarning: (on: boolean) => void;
+  /** Inside the bedtime window right now (re-evaluated on every state change and app foreground). */
+  bedtimeNow: boolean;
+  /** False while bedtime is on: it can't be loosened from inside the window. */
+  setBedtime: (next: Partial<BedtimeWindow>) => boolean;
+  setMindfulOpen: (on: boolean) => void;
   simulateNextDay: () => void;
   resetEverything: () => void;
 };
@@ -164,7 +188,9 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
     let cancelled = false;
     readJson<ExperienceState>(storageKey).then((saved) => {
       if (cancelled) return;
-      const base = saved?.version === 1 ? saved : initialState(config.notifications.limitWarning.enabledByDefault);
+      const fresh = initialState(seedFrom(config));
+      // Settings added after a state was saved get their defaults.
+      const base = saved?.version === 1 ? { ...saved, settings: { ...fresh.settings, ...saved.settings } } : fresh;
       setState(rollOver(base));
     });
     return () => {
@@ -184,6 +210,17 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
     });
     return () => sub.remove();
   }, [rollOver]);
+
+  // Re-checked every 30 s; the tree only re-renders when bedtime starts or ends.
+  const window = state?.settings.bedtime;
+  const [bedtimeNow, setBedtimeNow] = useState(false);
+  useEffect(() => {
+    if (!window) return;
+    const check = () => setBedtimeNow(inBedtime(window, minuteOfDay(new Date())));
+    check();
+    const id = setInterval(check, 30_000);
+    return () => clearInterval(id);
+  }, [window]);
 
   const update = useCallback((fn: (s: ExperienceState) => ExperienceState) => {
     setState((cur) => (cur ? fn(rollOver(cur)) : cur));
@@ -359,9 +396,20 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
 
       simulateNextDay: () => update((s) => ({ ...s, clockOffsetDays: s.clockOffsetDays + 1 })),
 
-      resetEverything: () => setState(initialState(config.notifications.limitWarning.enabledByDefault)),
+      bedtimeNow,
+
+      setBedtime: (next) => {
+        if (inBedtime(state.settings.bedtime, minuteOfDay(new Date()))) return false;
+        update((s) => ({ ...s, settings: { ...s.settings, bedtime: { ...s.settings.bedtime, ...next } } }));
+        track('bedtime_changed', { enabled: next.enabled ?? state.settings.bedtime.enabled });
+        return true;
+      },
+
+      setMindfulOpen: (on) => update((s) => ({ ...s, settings: { ...s.settings, mindfulOpen: on } })),
+
+      resetEverything: () => setState(initialState(seedFrom(config))),
     };
-  }, [state, config, variant, userId, simulated, warnMinutes, update, rollOver]);
+  }, [state, config, variant, userId, simulated, warnMinutes, update, rollOver, bedtimeNow]);
 
   if (!value) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
   return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>;

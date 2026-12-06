@@ -15,8 +15,20 @@ export function Stepper({
   step,
   min,
   max,
+  format = formatMinutes,
+  unit = 'a day',
+  valueText,
+  wrap = false,
 }: {
   label: string;
+  /** Display of the value (default: a duration). */
+  format?: (v: number) => string;
+  /** Small text under the value. */
+  unit?: string;
+  /** Screen-reader value (default: "N minutes a day"). */
+  valueText?: (v: number) => string;
+  /** Go round from max back to min (times of day). */
+  wrap?: boolean;
   value: number;
   onChange: (v: number) => void;
   step: number;
@@ -25,14 +37,15 @@ export function Stepper({
 }) {
   const p = usePalette();
   const set = (v: number) => {
-    const next = Math.min(max, Math.max(min, v));
+    const span = max - min + step;
+    const next = wrap ? ((((v - min) % span) + span) % span) + min : Math.min(max, Math.max(min, v));
     if (next !== value) {
       Haptics.selectionAsync().catch(() => undefined);
       onChange(next);
     }
   };
   const button = (dir: -1 | 1) => {
-    const disabled = dir < 0 ? value <= min : value >= max;
+    const disabled = !wrap && (dir < 0 ? value <= min : value >= max);
     return (
       <Pressable
         onPress={() => set(value + dir * step)}
@@ -51,7 +64,7 @@ export function Stepper({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ text: `${value} minutes a day` }}
+      accessibilityValue={{ text: valueText ? valueText(value) : `${value} minutes a day` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === 'increment' ? step : -step))}
     >
@@ -61,10 +74,12 @@ export function Stepper({
       <View style={[styles.track, { backgroundColor: p.surface, borderColor: p.line }]}>
         {button(-1)}
         <View style={styles.value}>
-          <Text variant="heading">{formatMinutes(value)}</Text>
-          <Text variant="small" muted>
-            a day
-          </Text>
+          <Text variant="heading">{format(value)}</Text>
+          {unit ? (
+            <Text variant="small" muted>
+              {unit}
+            </Text>
+          ) : null}
         </View>
         {button(1)}
       </View>

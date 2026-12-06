@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { nextPeriodStart, parseDate } from '@/experience/dates';
-import { formatMinutes, formatMoney, pickSuggestion } from '@/experience/format';
+import { formatClock, formatMinutes, formatMoney, pickSuggestion } from '@/experience/format';
 import { track } from '@/lib/analytics';
 import { Breathe } from '@/ui/Breathe';
 import { Button } from '@/ui/Button';
@@ -26,9 +26,9 @@ type Product = { minutes: number; productId: string; displayPrice: { amount: num
  */
 export default function Blocked() {
   const p = usePalette();
-  const { target: targetKey } = useLocalSearchParams<{ target: string }>();
+  const { target: targetKey, reason } = useLocalSearchParams<{ target: string; reason?: 'bedtime' }>();
   const { config } = useConfig();
-  const { targets, statusOf, state, buyExtraTime, applyReset, resetsLeft, today, simulated, extraPurchasesLeft } = useExperience();
+  const { targets, statusOf, state, buyExtraTime, applyReset, resetsLeft, today, simulated, extraPurchasesLeft, bedtimeNow } = useExperience();
   const [buying, setBuying] = useState<Product | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   // Extra time ends at midnight: only offer packs that fit before then, so nobody pays for minutes they can't use.
@@ -62,6 +62,38 @@ export default function Blocked() {
 
   const names = target.appIds.map((id) => config.apps.find((a) => a.id === id)?.displayName ?? id);
   const name = names.join(' and ');
+
+  // Bedtime: a different, gentler lock. Nothing to buy and no reset until morning.
+  if (bedtimeNow || reason === 'bedtime') {
+    const end = formatClock(state.settings.bedtime.end);
+    return (
+      <Screen footer={<Button variant="secondary" label="Close" onPress={() => router.back()} />}>
+        <View style={styles.hero}>
+          <Breathe>
+            <Icon name="lock" size={36} color={p.ink} text={type.title} />
+          </Breathe>
+          <Text variant="title" accessibilityRole="header">
+            Bedtime
+          </Text>
+          <Text muted>
+            {name} {names.length > 1 ? 'rest' : 'rests'} until {end}. No extra time tonight, so there’s nothing to decide.
+          </Text>
+          <Surface>
+            <Text variant="small" muted>
+              Instead, right now
+            </Text>
+            <Text variant="heading">Put the phone down and breathe with the circle.</Text>
+          </Surface>
+          {!bedtimeNow ? (
+            <Text variant="small" muted>
+              Preview: this is what the bedtime lock looks like.
+            </Text>
+          ) : null}
+        </View>
+      </Screen>
+    );
+  }
+
   const status = statusOf(target);
   const locked = status.state === 'blocked';
   const goals = state.goals.categories

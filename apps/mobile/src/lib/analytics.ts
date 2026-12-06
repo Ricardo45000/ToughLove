@@ -26,6 +26,10 @@ export type AnalyticsEvent =
   | { name: 'purchase_completed'; props: { product_id: string; kind: 'subscription' | 'lifetime' | 'extra_time' } }
   | { name: 'purchase_failed'; props: { product_id: string; code: string } }
   | { name: 'extra_time_purchased'; props: { app_id: string; minutes: number } }
+  | { name: 'bedtime_changed'; props: { enabled: boolean } }
+  | { name: 'mindful_pause_result'; props: { app_id: string; opened: boolean } }
+  | { name: 'review_prompt_shown'; props: Record<string, never> }
+  | { name: 'reclaimed_card_shared'; props: { period: 'week' | 'month' } }
   | { name: 'config_resolved'; props: { source: 'remote' | 'defaults'; variant: string; error?: string } };
 
 export type AuthMethod = 'email' | 'apple' | 'google' | 'password';

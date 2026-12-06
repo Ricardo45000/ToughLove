@@ -36,6 +36,20 @@ export const LimitsSchema = z.object({
   defaultDailyLimitMinutes: z.number().int().positive(),
   defaultMode: z.enum(['per_app', 'group']),
   resetPolicy: ResetPolicySchema,
+  /**
+   * Bedtime lock: the limited apps stay locked overnight, whatever is left of
+   * the daily limit. No extra time or reset during it. Times are minutes after
+   * midnight; a window that ends before it starts crosses midnight.
+   */
+  bedtime: z
+    .object({
+      enabledByDefault: z.boolean(),
+      startMinutes: z.number().int().min(0).max(1439),
+      endMinutes: z.number().int().min(0).max(1439),
+    })
+    .default({ enabledByDefault: false, startMinutes: 22 * 60 + 30, endMinutes: 7 * 60 }),
+  /** Mindful open: seconds of breathing before a limited app opens. 0 turns the feature off. */
+  mindfulPauseSeconds: z.number().int().min(0).max(30).default(5),
 });
 
 const MoneySchema = z.object({
