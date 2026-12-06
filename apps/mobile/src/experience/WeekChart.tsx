@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import type { AppId } from '@/config/schema';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
-import { space, usePalette } from '@/ui/theme';
+import { motion, space, usePalette } from '@/ui/theme';
 import { parseDate, type ISODate } from './dates';
 import { formatMinutes } from './format';
 import type { ChartDay } from './insights';
@@ -44,19 +46,22 @@ export function WeekChart({
           pointerEvents="none"
           style={[styles.baseline, { bottom: (baseline / max) * CHART_HEIGHT, borderColor: p.muted }]}
         />
-        {days.map((d) => {
+        {days.map((d, i) => {
           const isSelected = d.date === day?.date;
           const h = d.total === null ? 0 : Math.max(3, (d.total / max) * CHART_HEIGHT);
           return (
             <Pressable
               key={d.date}
               style={styles.col}
-              onPress={() => setSelected(d.date)}
+              onPress={() => {
+                if (d.date !== selected && Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => undefined);
+                setSelected(d.date);
+              }}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`${weekday(d.date, 'long')}${d.date === today ? ', today' : ''}: ${d.total === null ? 'no data' : formatMinutes(d.total)}`}
             >
-              <View style={[styles.bar, { height: h, backgroundColor: p.calm, opacity: isSelected ? 1 : 0.4 }]} />
+              <Bar height={h} index={i} color={p.calm} opacity={isSelected ? 1 : 0.4} />
             </Pressable>
           );
         })}
@@ -90,6 +95,21 @@ export function WeekChart({
       ) : null}
     </Surface>
   );
+}
+
+/** Grows up from the baseline once, staggered left to right. Static with Reduce Motion. */
+function Bar({ height, index, color, opacity }: { height: number; index: number; color: string; opacity: number }) {
+  const reduce = useReducedMotion();
+  const grow = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) {
+      grow.value = 1;
+      return;
+    }
+    grow.value = withDelay(index * 40, withTiming(1, { duration: motion.confirm, easing: Easing.out(Easing.cubic) }));
+  }, [reduce, index, grow]);
+  const style = useAnimatedStyle(() => ({ height: height * grow.value }));
+  return <Animated.View style={[styles.bar, { backgroundColor: color, opacity }, style]} />;
 }
 
 const styles = StyleSheet.create({

@@ -5,6 +5,7 @@ import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { formatMinutes } from '@/experience/format';
+import { RollingNumber } from '@/ui/RollingNumber';
 import { buildCards, lastDays, potentialWeeklyReclaim, type Card } from '@/experience/insights';
 import { WeekChart } from '@/experience/WeekChart';
 import { dailyAllowance, type Target } from '@/experience/limits';
@@ -100,15 +101,19 @@ function LimitCard({ target, name }: { target: Target; name: string }) {
   const { statusOf, state } = useExperience();
   const s = statusOf(target);
   const extra = state.today.extra[target.key] ?? 0;
-  const headline =
-    s.state === 'blocked' ? 'Locked until tomorrow' : s.state === 'unlocked' ? 'Unlocked for today' : `${formatMinutes(s.remaining)} left`;
 
   return (
     <Surface>
       <Text variant="small" muted>
         {name}
       </Text>
-      <Text variant="title">{headline}</Text>
+      {s.state === 'blocked' ? (
+        <Text variant="title">Locked until tomorrow</Text>
+      ) : s.state === 'unlocked' ? (
+        <Text variant="title">Unlocked for today</Text>
+      ) : (
+        <RollingNumber variant="title" value={s.remaining} format={(n) => `${formatMinutes(n)} left`} />
+      )}
       <ProgressBar step={Math.min(s.used, s.allowance)} total={s.allowance} />
       <Text variant="small" muted>
         {formatMinutes(s.used)} of {formatMinutes(s.allowance)}
@@ -137,9 +142,11 @@ function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
             </Text>
             {c.days > 0 ? (
               <>
-                <Text variant="heading" style={c.reclaimed > 0 ? { color: p.calm } : undefined}>
-                  {c.reclaimed > 0 ? formatMinutes(c.reclaimed) : 'Not yet'}
-                </Text>
+                {c.reclaimed > 0 ? (
+                  <RollingNumber variant="heading" style={{ color: p.calm }} value={c.reclaimed} format={formatMinutes} />
+                ) : (
+                  <Text variant="heading">Not yet</Text>
+                )}
                 <Text variant="small" muted>
                   reclaimed in {c.days} {c.days === 1 ? 'day' : 'days'}
                 </Text>

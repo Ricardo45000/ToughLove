@@ -7,6 +7,7 @@ import { useExperience } from '@/experience/ExperienceProvider';
 import { nextPeriodStart, parseDate } from '@/experience/dates';
 import { formatMinutes, formatMoney, pickSuggestion } from '@/experience/format';
 import { track } from '@/lib/analytics';
+import { Breathe } from '@/ui/Breathe';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Icon } from '@/ui/Icon';
@@ -31,12 +32,12 @@ export default function Blocked() {
   const [buying, setBuying] = useState<Product | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   // Extra time ends at midnight: only offer packs that fit before then, so nobody pays for minutes they can't use.
-  const [minutesToMidnight] = useState(() => {
-    const now = new Date();
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
-    return Math.floor((midnight.getTime() - now.getTime()) / 60_000);
-  });
+  // Refreshed once a minute: a quiet clock, not a ticking countdown.
+  const [minutesToMidnight, setMinutesToMidnight] = useState(untilMidnight);
+  useEffect(() => {
+    const id = setInterval(() => setMinutesToMidnight(untilMidnight()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   // Seconds left on the pause before a repeat purchase can be paid.
   const [wait, setWait] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -121,7 +122,9 @@ export default function Blocked() {
     // The lock screen uses no accent colour: nothing here should feel like an alarm or a sale.
     <Screen footer={<Button variant="secondary" label={locked ? 'Close' : 'Back to ToughLove'} onPress={() => router.back()} />}>
       <View style={styles.hero}>
-        <Icon name={locked ? 'lock' : 'unlock'} size={40} color={p.ink} text={type.title} />
+        <Breathe>
+          <Icon name={locked ? 'lock' : 'unlock'} size={36} color={p.ink} text={type.title} />
+        </Breathe>
         <Text variant="title" accessibilityRole="header">
           {locked
             ? `${name} ${names.length > 1 ? 'are' : 'is'} locked for today`
@@ -133,7 +136,7 @@ export default function Blocked() {
         </Text>
         <Text muted>
           {locked
-            ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. It unlocks at midnight.`
+            ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. It unlocks at midnight, in ${formatMinutes(minutesToMidnight)}.`
             : status.state === 'unlocked'
               ? 'Unlocked for the rest of today with your free reset.'
               : extra > 0
@@ -237,6 +240,13 @@ export default function Blocked() {
       </Dialog>
     </Screen>
   );
+}
+
+function untilMidnight(): number {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  return Math.max(0, Math.ceil((midnight.getTime() - now.getTime()) / 60_000));
 }
 
 function listJoin(items: string[]): string {
