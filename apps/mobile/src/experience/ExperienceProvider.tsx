@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppConfig, AppId, Plan } from '@/config/schema';
 import { track } from '@/lib/analytics';
-import { notifyNow } from '@/lib/notifications';
+import { cancelTrialReminder, notifyNow } from '@/lib/notifications';
 import { keys, readJson, writeJson } from '@/lib/storage';
 import { ScreenTime } from '@/screentime';
 import { usePalette } from '@/ui/theme';
@@ -58,6 +58,8 @@ export type ExperienceState = {
     bedtime: BedtimeWindow;
     /** Breathe for a few seconds before a limited app opens. */
     mindfulOpen: boolean;
+    /** When the system rating prompt was requested (once, ever). */
+    reviewAskedAt: string | null;
   };
   /** Simulator only: days the clock has been moved forward. */
   clockOffsetDays: number;
@@ -87,7 +89,7 @@ const initialState = ({ warn, bedtime }: Seed): ExperienceState => ({
   history: {},
   resets: [],
   purchases: [],
-  settings: { limitWarning: warn, bedtime, mindfulOpen: true },
+  settings: { limitWarning: warn, bedtime, mindfulOpen: true, reviewAskedAt: null },
   clockOffsetDays: 0,
 });
 
@@ -126,7 +128,8 @@ type Ctx = {
   grantPermission: () => Promise<boolean>;
   saveLimits: (settings: LimitSettings) => { appliesFrom: 'now' | 'tomorrow' };
   saveGoals: (categories: string[], freeText: string) => void;
-  startPlan: (plan: Plan) => void;
+  /** Returns when the free trial ends, if the plan has one. */
+  startPlan: (plan: Plan) => string | null;
   upgradeToLifetime: (productId: string) => void;
   addUsage: (appId: AppId, minutes: number) => UsageEvent;
   /** False when today's purchase cap is reached. */
@@ -140,6 +143,7 @@ type Ctx = {
   /** False while bedtime is on: it can't be loosened from inside the window. */
   setBedtime: (next: Partial<BedtimeWindow>) => boolean;
   setMindfulOpen: (on: boolean) => void;
+  markReviewAsked: () => void;
   simulateNextDay: () => void;
   resetEverything: () => void;
 };
@@ -323,10 +327,12 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
           return next;
         });
         sync(syncOnboarding, {}, 'completed', variant);
+        return trialEndsAt;
       },
 
       upgradeToLifetime: (productId) => {
         track('purchase_completed', { product_id: productId, kind: 'lifetime' });
+        void cancelTrialReminder();
         update((s) => ({
           ...s,
           subscription: { planId: 'lifetime', startedAt: new Date().toISOString(), trialEndsAt: null },
@@ -405,9 +411,14 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
         return true;
       },
 
+      markReviewAsked: () => update((s) => ({ ...s, settings: { ...s.settings, reviewAskedAt: new Date().toISOString() } })),
+
       setMindfulOpen: (on) => update((s) => ({ ...s, settings: { ...s.settings, mindfulOpen: on } })),
 
-      resetEverything: () => setState(initialState(seedFrom(config))),
+      resetEverything: () => {
+        void cancelTrialReminder();
+        setState(initialState(seedFrom(config)));
+      },
     };
   }, [state, config, variant, userId, simulated, warnMinutes, update, rollOver, bedtimeNow]);
 

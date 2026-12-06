@@ -7,6 +7,7 @@ import { formatMinutes, planCharge, planHeadline } from '@/experience/format';
 import { potentialWeeklyReclaim } from '@/experience/insights';
 import { dailyAllowance } from '@/experience/limits';
 import { track } from '@/lib/analytics';
+import { requestNotificationPermission, scheduleTrialReminder } from '@/lib/notifications';
 import { SetupProgress } from '@/experience/SetupProgress';
 import { Button } from '@/ui/Button';
 import { OptionRow } from '@/ui/OptionRow';
@@ -34,7 +35,11 @@ export default function Paywall() {
   const onBuy = async () => {
     track('purchase_started', { product_id: plan.revenueCatPackageId, kind: plan.id === 'lifetime' ? 'lifetime' : 'subscription' });
     await new Promise((r) => setTimeout(r, 500)); // stands in for the store sheet
-    startPlan(plan);
+    const trialEndsAt = startPlan(plan);
+    if (trialEndsAt) {
+      // Asked here, in context: the reminder is the reason.
+      void requestNotificationPermission().then(() => scheduleTrialReminder(trialEndsAt, `${charge.price} ${charge.cadence}`));
+    }
     return true;
   };
 
@@ -49,7 +54,7 @@ export default function Paywall() {
           <Button label={trial ? 'Start free trial' : `Buy ${plan.label}`} confirmLabel="You’re in" onPress={onBuy} />
           <Text variant="small" muted style={styles.center}>
             {trial
-              ? 'Renews automatically. Cancel any time in your App Store or Google Play settings, at least 24 hours before the trial or a period ends.'
+              ? 'Renews automatically. Cancel any time in your App Store or Google Play settings, at least 24 hours before the trial or a period ends. We’ll remind you 2 days before the trial ends.'
               : 'No subscription.'}
           </Text>
           <Button

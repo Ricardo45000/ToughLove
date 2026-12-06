@@ -1,10 +1,13 @@
 import { Link, router } from 'expo-router';
-import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import * as StoreReview from 'expo-store-review';
+import { useEffect, useMemo } from 'react';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { daysBetween } from '@/experience/dates';
 import { formatMinutes } from '@/experience/format';
+import { track } from '@/lib/analytics';
 import { RollingNumber } from '@/ui/RollingNumber';
 import { buildCards, lastDays, potentialWeeklyReclaim, type Card } from '@/experience/insights';
 import { WeekChart } from '@/experience/WeekChart';
@@ -39,6 +42,7 @@ export default function Today() {
     [state, today],
   );
   const warning = targets.find((t) => statusOf(t).state === 'warning');
+  useReviewPrompt(cards);
   const goalLabels = state.goals.categories.map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.label ?? id);
 
   return (
@@ -76,7 +80,11 @@ export default function Today() {
 
       <WeekChart days={week} baseline={baseline} today={today} appName={appName} />
 
-      <Reclaimed cards={cards.filter((c) => c.id !== 'today')} sample={state.sampleData} />
+      <Reclaimed
+        cards={cards.filter((c) => c.id !== 'today')}
+        sample={state.sampleData}
+        apps={appIds.map(appName)}
+      />
 
       {goalLabels.length || state.goals.freeText ? (
         <Surface>
@@ -130,8 +138,16 @@ function LimitCard({ target, name }: { target: Target; name: string }) {
  * Time reclaimed this week and this month: the one thing the chart can't show
  * (the comparison with life before ToughLove). Side by side, not a carousel.
  */
-function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
+function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; apps: string[] }) {
   const p = usePalette();
+  const month = cards.find((c) => c.id === 'month');
+  const share = async () => {
+    if (!month) return;
+    const what = apps.length ? apps.join(' and ') : 'my phone';
+    // Plain text: no image, no link tracking, no usage beyond this one number.
+    const res = await Share.share({ message: `${formatMinutes(month.reclaimed)} back from ${what} this month, with ToughLove.` }).catch(() => null);
+    if (res?.action === Share.sharedAction) track('reclaimed_card_shared', { period: 'month' });
+  };
   return (
     <View style={styles.tilesWrap}>
       <View style={styles.tiles}>
@@ -162,6 +178,7 @@ function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
           </Surface>
         ))}
       </View>
+      {month && month.reclaimed > 0 && !sample ? <Button variant="quiet" label="Share this month" onPress={() => void share()} /> : null}
       {sample ? (
         <Text variant="small" muted>
           Sample history (simulator).
@@ -169,6 +186,37 @@ function Reclaimed({ cards, sample }: { cards: Card[]; sample: boolean }) {
       ) : null}
     </View>
   );
+}
+
+/**
+ * Asks the system for a rating once, ever, at a good moment: subscribed, at
+ * least 7 days in, time reclaimed this week, and nothing locked right now (so
+ * never straight after a lock or a purchase). The OS decides whether to show it.
+ */
+function useReviewPrompt(cards: Card[]) {
+  const { state, today, targets, statusOf, markReviewAsked, simulated } = useExperience();
+  const week = cards.find((c) => c.id === 'week');
+  const ready =
+    !simulated &&
+    Platform.OS !== 'web' &&
+    !!state.subscription &&
+    !state.settings.reviewAskedAt &&
+    !!state.startedAt &&
+    daysBetween(state.startedAt, today) >= 7 &&
+    !!week &&
+    week.reclaimed > 0 &&
+    !state.today.extraPurchases &&
+    targets.every((t) => statusOf(t).state === 'ok');
+  useEffect(() => {
+    if (!ready) return;
+    const id = setTimeout(async () => {
+      if (!(await StoreReview.hasAction().catch(() => false))) return;
+      markReviewAsked();
+      track('review_prompt_shown', {});
+      await StoreReview.requestReview().catch(() => undefined);
+    }, 2500);
+    return () => clearTimeout(id);
+  }, [ready, markReviewAsked]);
 }
 
 /** Stands in for real Instagram/TikTok use until the native modules (M2/M3). */
