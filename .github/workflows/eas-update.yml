@@ -1,0 +1,76 @@
+name: Publish test update
+
+# Every push to main or a milestone branch publishes the app over the air,
+# after the checks pass, so testers get it without anyone running a command:
+# - channel "expo-go": opened in Expo Go (iPhone and Android, no build needed);
+# - channel "preview": the internal Android APK (eas build --profile preview).
+# Skipped until the EXPO_TOKEN repository secret exists (see docs/owner-todo.md).
+#
+# Security:
+# - Push only (never pull_request), so code from forks can't reach the token.
+# - EXPO_TOKEN is given only to the publish steps, never to npm install
+#   scripts, tests or lint plugins.
+# - Actions pinned to commit SHAs, eas-cli to an exact version.
+
+on:
+  push:
+    branches: [main, 'milestone/**']
+    paths: ['apps/mobile/**', '.github/workflows/eas-update.yml']
+
+permissions:
+  contents: read
+
+# Never cancel halfway: both channels always get the same commit.
+concurrency:
+  group: eas-update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Is EXPO_TOKEN set?
+        id: token
+        working-directory: .
+        run: |
+          echo "has=${{ secrets.EXPO_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+          if [ "${{ secrets.EXPO_TOKEN != '' }}" != "true" ]; then
+            echo "::notice::No EXPO_TOKEN secret yet, so no update was published. See docs/owner-todo.md."
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.token.outputs.has == 'true'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.token.outputs.has == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - if: steps.token.outputs.has == 'true'
+        run: npm ci
+      - name: Checks (never publish a broken app)
+        if: steps.token.outputs.has == 'true'
+        run: npm run typecheck && npm run lint && npm test -- --ci
+      - name: Make sure both channels exist (first run only)
+        if: steps.token.outputs.has == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@28.2.0 channel:create expo-go --non-interactive || true
+          npx --yes eas-cli@28.2.0 channel:create preview --non-interactive || true
+      # The commit message goes through an env var, never inline in the script.
+      - name: Publish for Expo Go
+        if: steps.token.outputs.has == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_GO_UPDATE: '1'
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: npx --yes eas-cli@28.2.0 update --channel expo-go --environment preview --message "${MESSAGE%%$'\n'*}" --non-interactive
+      - name: Publish for the Android test app
+        if: steps.token.outputs.has == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: npx --yes eas-cli@28.2.0 update --channel preview --environment preview --message "${MESSAGE%%$'\n'*}" --non-interactive

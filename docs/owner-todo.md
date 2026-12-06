@@ -8,6 +8,37 @@ place each item names.
 Rough order: the company comes first, because both stores want the legal
 entity's name on the developer account.
 
+## 0. Automatic test updates (5 minutes, do first)
+Every push to GitHub then publishes the app by itself
+(`.github/workflows/eas-update.yml`). Nobody runs a command.
+- [ ] expo.dev > Account settings > **Access tokens** > create one called
+      "GitHub". Copy it.
+- [ ] GitHub > the ToughLove repository > Settings > Secrets and variables >
+      Actions > **New repository secret**: name `EXPO_TOKEN`, paste the token.
+      Don't paste it anywhere else, including chat.
+- [ ] expo.dev > the toughlove project > **Environment variables**, environment
+      **preview**: add `EXPO_PUBLIC_SUPABASE_URL` and
+      `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the values from your `.env`). Without
+      them the published app can't sign in. Only public values here: never
+      the Supabase `service_role` key, and never a secret under an
+      `EXPO_PUBLIC_` name (those end up inside the app).
+- [ ] Tell me when it's done: I'll push, check that the first update arrives,
+      and send you the link to open.
+- [ ] Each phone (you, your partner): install **Expo Go**, open this page on a
+      computer and scan the QR code once (iPhone: Camera app; Android: the
+      "Scan QR code" button inside Expo Go):
+      https://qr.expo.dev/eas-update?slug=exp&projectId=bef1dcbb-3539-466f-bb31-557725db1ce6&runtimeVersion=exposdk:58.0.0&channel=expo-go
+      After that, open ToughLove from Expo Go's "Recently opened" list; it
+      loads the newest version (a new version can need one close and reopen).
+
+### When you're ready (not now)
+- [ ] **Android app with its own icon** instead of Expo Go: run
+      `eas build --profile preview --platform android` once and install the
+      APK (you and your partner). It then updates itself from the same
+      workflow. Needed for the real lock (M3).
+- [ ] **iPhone app** instead of Expo Go: needs the Apple Developer account
+      (section 2), then a TestFlight build. Needed for the real lock (M2).
+
 ## 1. Company and legal (now)
 - [ ] Register the Irish LTD with the CRO (with your partner as director or
       shareholder). Note the legal name, the registered address and the
@@ -66,9 +97,9 @@ entity's name on the developer account.
       in, with consent like analytics).
 
 ## 5. Builds
-- [ ] EAS: set the env vars for each profile (`EXPO_PUBLIC_SUPABASE_URL`,
-      `EXPO_PUBLIC_SUPABASE_ANON_KEY`, PostHog). Dashboard > Project >
-      Environment variables.
+- [ ] EAS: set the env vars for the production environment too
+      (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, PostHog).
+      Dashboard > Project > Environment variables.
 - [ ] Cloudflare (website): `PUBLIC_ALLOW_EXPO_LINKS=true` only while testing
       in Expo Go; **remove it before launch**.
 

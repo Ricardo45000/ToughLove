@@ -91,7 +91,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // Over-the-air updates (EAS Update): JS and asset changes reach installed
   // builds on the same channel without a reinstall. A change to native code
   // changes the fingerprint, so it needs a new build instead.
-  runtimeVersion: { policy: "fingerprint" },
+  // EXPO_GO_UPDATE=1 (the auto-update workflow): publish for Expo Go, which
+  // only loads updates whose runtime is the SDK version ("exposdk:58.0.0").
+  runtimeVersion: process.env.EXPO_GO_UPDATE === "1" ? { policy: "sdkVersion" } : { policy: "fingerprint" },
   updates: {
     url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
     checkAutomatically: "ON_LOAD",
