@@ -1,8 +1,11 @@
 import { Stack } from 'expo-router';
 import { ExperienceProvider, onboardingStep, useExperience } from '@/experience/ExperienceProvider';
 import { usePalette } from '@/ui/theme';
+import { t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 export default function AppLayout() {
+  useLanguage();
   return (
     <ExperienceProvider>
       <AppStack />
@@ -33,8 +36,8 @@ function AppStack() {
       </Stack.Protected>
       <Stack.Protected guard={done}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="limits" options={{ title: 'Limits' }} />
+        <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+        <Stack.Screen name="limits" options={{ title: t('settings.limits') }} />
         <Stack.Screen name="pause" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="blocked" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false, animation: 'fade' }} />
       </Stack.Protected>

@@ -30,6 +30,7 @@ import type { Answers } from './onboarding';
 import { sampleHistory } from './simulator';
 import { appName, appsLabel, serverAppId, serverUsage } from './apps';
 import { syncCheckBack, syncGoals, syncLimits, syncOnboarding, syncUsage } from './sync';
+import { t } from '@/i18n';
 
 /**
  * Local-first app state for the core experience: onboarding, limits, today's
@@ -355,7 +356,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
             result.warned = target;
             // Simulator stand-in for the DeviceActivity / usage-poller warning (M2/M3).
             const names = appsLabel(target.appIds.map((id) => appName(config, id)));
-            void notifyNow(`${after.remaining} minutes left`, `${after.remaining} minutes of ${names} left today. Then it locks until midnight.`);
+            void notifyNow(t('notif.warnTitle', { count: after.remaining }), t('notif.warnBody', { count: after.remaining, apps: names }));
           }
           if (after.state === 'blocked' && before?.state !== 'blocked') {
             result.blocked = target;

@@ -1,4 +1,5 @@
 import { PRIVATE_APP_ID, type AppConfig, type AppId } from '@/config/schema';
+import { t } from '@/i18n';
 
 /** Display name for an app id (falls back to the id). */
 export function appName(config: AppConfig, id: AppId): string {
@@ -10,10 +11,10 @@ export function appName(config: AppConfig, id: AppId): string {
  * "Instagram, TikTok and YouTube", "Instagram, TikTok and 3 more".
  */
 export function appsLabel(names: string[], max = 3): string {
-  if (names.length === 0) return 'Your apps';
+  if (names.length === 0) return t('apps.yours');
   if (names.length === 1) return names[0]!;
-  if (names.length <= max) return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  return `${names.slice(0, max - 1).join(', ')} and ${names.length - (max - 1)} more`;
+  if (names.length <= max) return t('common.listAnd', { list: names.slice(0, -1).join(', '), last: names[names.length - 1]! });
+  return t('apps.andMore', { list: names.slice(0, max - 1).join(', '), count: names.length - (max - 1) });
 }
 
 /** Id used on the server and in analytics: the app's own id, or "other" when its minutes stay private. */

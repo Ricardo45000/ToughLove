@@ -122,7 +122,7 @@ export const DEFAULT_CONFIG: AppConfig = {
       body: 'ToughLove is strict on purpose, and it isn’t for everyone. A few short questions will tell us both whether it suits you.',
     },
     notReady: {
-      title: 'Maybe not yet — and that’s fine',
+      title: 'Maybe not yet, and that’s fine',
       body: 'From your answers, a strict lock might feel like too much right now. These free options are a gentler start.',
       freeAlternatives: [
         { title: 'Grayscale', body: 'Turn your screen grey in accessibility settings. Feeds lose a lot of their pull.' },

@@ -116,6 +116,13 @@ Every push to GitHub then publishes the app by itself
       `src/config/defaults.ts` (3 months €29.97, 1 year €59.88, lifetime €99,
       extra time €0.99 / €1.99), then RevenueCat (M7).
 
+- [ ] **Translations review** before release: a native speaker reads each
+      language in the app (Settings > Language and privacy switches it
+      instantly) and sends corrections. French, German, Spanish (Spain),
+      Portuguese (Portugal). Files: `apps/mobile/src/i18n/fr.ts`, `de.ts`,
+      `es.ts`, `pt.ts` (only the text in quotes changes; keep `{words}`
+      like `{time}` as they are). Want Brazilian Portuguese too? Tell me.
+
 ## 7. Decisions waiting for you (docs/decisions.md)
 - [ ] #2 price phrasing (€29.97 every 3 months shown as €9.99/month).
 - [ ] #3 lifetime upgrade for annual subscribers.
@@ -131,5 +138,4 @@ Every push to GitHub then publishes the app by itself
 - Home-screen widget ("1 h 12 min left").
 - Show last week's real Screen Time during onboarding.
 - Accountability partner (needs a privacy decision first).
-- Translations: French, German, Spanish, Portuguese.
 - End-to-end tests on real devices.

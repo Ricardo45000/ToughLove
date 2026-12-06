@@ -17,12 +17,15 @@ import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { hit, space, usePalette } from '@/ui/theme';
+import { t, tc } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /**
  * Fit check: welcome, then the decision-tree questions from remote config.
  * One question per screen, a few big choices each (Hick's + Fitts's laws).
  */
 export default function FitCheck() {
+  useLanguage();
   const p = usePalette();
   const reduce = useReducedMotion();
   const { config } = useConfig();
@@ -80,18 +83,28 @@ export default function FitCheck() {
       footer={
         <>
           <Button
-            label={!question ? 'Start' : skippable ? (isLast ? 'Skip and see my result' : 'Skip') : isLast ? 'See my result' : 'Continue'}
+            label={
+              !question
+                ? t('fit.start')
+                : skippable
+                  ? isLast
+                    ? t('fit.skipResult')
+                    : t('fit.skip')
+                  : isLast
+                    ? t('fit.result')
+                    : t('common.continue')
+            }
             onPress={onNext}
             disabled={!canContinue}
           />
           {/* Settings (with Sign out) only opens after onboarding, so offer the way out here. */}
-          {!question ? <Button variant="quiet" label={demo ? 'Leave the demo' : 'Sign out'} onPress={signOut} /> : null}
+          {!question ? <Button variant="quiet" label={demo ? t('fit.leaveDemo') : t('common.signOut')} onPress={signOut} /> : null}
         </>
       }
     >
       <View style={styles.top}>
         {question ? (
-          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={styles.back}>
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} style={styles.back}>
             <Icon name="back" color={p.ink} />
           </Pressable>
         ) : (
@@ -106,11 +119,11 @@ export default function FitCheck() {
         {!question ? (
           <>
             <Text variant="title" accessibilityRole="header">
-              {cfg.welcome.title}
+              {tc('welcome.title', cfg.welcome.title)}
             </Text>
-            <Text muted>{cfg.welcome.body}</Text>
+            <Text muted>{tc('welcome.body', cfg.welcome.body)}</Text>
             <Text muted>
-              {questions.length <= 6 ? `About ${Math.max(3, questionTotal)} quick questions.` : 'A few quick questions.'} No wrong answers.
+              {questions.length <= 6 ? t('fit.about', { count: Math.max(3, questionTotal) }) : t('fit.few')} {t('fit.noWrong')}
             </Text>
             {/* Asked once, up front, off by default (GDPR). Also in Settings. */}
             <AnalyticsSwitch />
@@ -118,12 +131,12 @@ export default function FitCheck() {
         ) : (
           <>
             <Text variant="title" accessibilityRole="header">
-              {question.prompt}
+              {tc(`q.${question.id}.prompt`, question.prompt)}
             </Text>
-            {question.helper ? <Text muted>{question.helper}</Text> : null}
+            {question.helper ? <Text muted>{tc(`q.${question.id}.helper`, question.helper)}</Text> : null}
             {question.kind === 'free_text' ? (
               <TextField
-                label={question.optional ? 'Your answer (optional)' : 'Your answer'}
+                label={question.optional ? t('fit.answerOptional') : t('fit.answer')}
                 value={current?.kind === 'text' ? current.text : ''}
                 onChangeText={(text) => setAnswer({ kind: 'text', text: text.slice(0, 2000) })}
                 multiline
@@ -136,7 +149,7 @@ export default function FitCheck() {
                   return (
                     <OptionRow
                       key={o.id}
-                      label={o.label}
+                      label={tc(`q.${question.id}.${o.id}`, o.label)}
                       multi={question.kind === 'multi'}
                       selected={ids.includes(o.id)}
                       onPress={() => setAnswer({ kind: 'options', ids: toggleOption(question, ids, o.id) })}

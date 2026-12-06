@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, SchedulableTriggerInputTypes } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
+import { t } from '@/i18n';
 
 /**
  * Local notifications only: the one heads-up before a limit, the reminder
@@ -45,8 +46,8 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 
 async function ensureChannels() {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync('limit-warning', { name: 'Limit heads-up', importance: AndroidImportance.DEFAULT, showBadge: false });
-  await Notifications.setNotificationChannelAsync('account', { name: 'Trial and plan', importance: AndroidImportance.DEFAULT, showBadge: false });
+  await Notifications.setNotificationChannelAsync('limit-warning', { name: t('notif.channelLimit'), importance: AndroidImportance.DEFAULT, showBadge: false });
+  await Notifications.setNotificationChannelAsync('account', { name: t('notif.channelAccount'), importance: AndroidImportance.DEFAULT, showBadge: false });
 }
 
 const TRIAL_REMINDER = 'trial-reminder';
@@ -67,7 +68,7 @@ export async function scheduleTrialReminder(trialEndsAt: string, billed: string)
     await ensureChannels();
     await Notifications.scheduleNotificationAsync({
       identifier: TRIAL_REMINDER,
-      content: { title: 'Your free trial ends in 2 days', body: `Then ${billed}. To stop it, cancel in your store settings before then.` },
+      content: { title: t('notif.trialTitle'), body: t('notif.trialBody', { billed }) },
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: 'account' },
     });
   } catch {

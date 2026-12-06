@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { ConfigProvider } from '@/config/ConfigProvider';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { envError } from '@/lib/env';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -30,11 +31,13 @@ export default function RootLayout() {
       {envError ? (
         <SetupRequired message={envError} />
       ) : (
-        <ConfigProvider>
-          <AuthProvider>
-            <RootStack />
-          </AuthProvider>
-        </ConfigProvider>
+        <LanguageProvider>
+          <ConfigProvider>
+            <AuthProvider>
+              <RootStack />
+            </AuthProvider>
+          </ConfigProvider>
+        </LanguageProvider>
       )}
     </SafeAreaProvider>
   );

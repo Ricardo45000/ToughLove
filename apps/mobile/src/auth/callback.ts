@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 import { env } from '@/lib/env';
+import { t, type TKey } from '@/i18n';
 
 /**
  * Email sign-in link support. Supabase's free plan won't let us edit email
@@ -28,9 +29,9 @@ export function buildAuthRedirect(pageUrl: string, deepLink: string): string {
 
 export type CallbackResult = { kind: 'code'; code: string } | { kind: 'error'; message: string } | { kind: 'none' };
 
-const FRIENDLY: Record<string, string> = {
-  otp_expired: 'That link has expired. Ask for a new one.',
-  access_denied: 'That link is no longer valid. Ask for a new one.',
+const FRIENDLY: Record<string, TKey> = {
+  otp_expired: 'auth.linkExpired',
+  access_denied: 'auth.linkInvalid',
 };
 
 /** Reads `code` or an error from the query string and/or the #fragment of the callback URL. */
@@ -48,7 +49,7 @@ export function parseAuthCallback(url: string | null | undefined, routeParams: R
   const errorCode = params.get('error_code') ?? params.get('error');
   if (errorCode) {
     // Never show text taken from the link itself: anyone can craft one.
-    return { kind: 'error', message: FRIENDLY[errorCode] ?? 'Sign-in failed. Please try again.' };
+    return { kind: 'error', message: t(FRIENDLY[errorCode] ?? 'auth.failed') };
   }
   const code = params.get('code');
   return code ? { kind: 'code', code } : { kind: 'none' };
