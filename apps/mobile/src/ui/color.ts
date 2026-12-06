@@ -51,6 +51,13 @@ export function oklch(l: number, c: number, h: number, alpha = 1): string {
   return alpha >= 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${+alpha.toFixed(3)})`;
 }
 
+/** `oklch()` → `#rrggbb`, for native config that only takes hex (splash screen, icons). */
+export function oklchHex(l: number, c: number, h: number): string {
+  return `#${oklchToRgb({ l, c, h })
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
 /** Interpolates in OKLCH, taking the shorter way round the hue wheel. */
 export function mixOklch(from: Oklch, to: Oklch, t: number): Oklch {
   let dh = to.h - from.h;

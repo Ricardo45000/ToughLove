@@ -1,6 +1,14 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 
 /**
+ * Splash backgrounds = theme.ts `bg`. Native config only takes hex, and this
+ * file can't import TS modules, so they're converted once from OKLCH:
+ * light oklch(0.96 0.007 80), dark oklch(0.17 0.004 70).
+ */
+const SPLASH_LIGHT = '#f4f1ed';
+const SPLASH_DARK = '#110f0e';
+
+/**
  * Dynamic Expo config. Secrets never live here — only public identifiers read
  * from EXPO_PUBLIC_* / build-time env (see .env.example).
  */
@@ -50,6 +58,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        // The heart-lock mark on the app's background colours (theme.ts bg, light and dark).
+        image: './assets/splash-icon.png',
+        imageWidth: 140,
+        backgroundColor: SPLASH_LIGHT,
+        dark: { image: './assets/splash-icon.png', backgroundColor: SPLASH_DARK },
+      },
+    ],
+    'expo-font',
     'expo-secure-store',
     'expo-localization',
     'expo-apple-authentication',

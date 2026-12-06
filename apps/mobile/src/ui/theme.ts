@@ -67,9 +67,17 @@ export const radius = {
   dialog: outerRadius(controlRadius, space.md),
 } as const;
 
+/**
+ * Headings use Fraunces SemiBold: a soft, warm serif that gives ToughLove a
+ * voice (calm, adult, a little wry). Body text stays the system font for
+ * legibility and Dynamic Type. The weight lives in the font file, so these
+ * styles set no fontWeight (it would make iOS fall back to the system font).
+ */
+export const fonts = { display: 'Fraunces_600SemiBold' } as const;
+
 export const type = {
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '600' as const, letterSpacing: -0.3 },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '600' as const },
+  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.2 },
+  heading: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26 },
   body: { fontSize: 17, lineHeight: 24, fontWeight: '400' as const },
   small: { fontSize: 14, lineHeight: 20, fontWeight: '400' as const },
 };
@@ -82,8 +90,10 @@ const STEM_EM: Record<string, number> = { '300': 0.065, '400': 0.08, '500': 0.09
  * stroke in the icon's viewBox units, so it renders at the text's stem
  * thickness whatever size the icon is drawn at.
  */
-export function iconStroke(text: { fontSize: number; fontWeight?: string }, iconSize: number, viewBox = iconSize): number {
-  const stemPx = text.fontSize * (STEM_EM[text.fontWeight ?? '400'] ?? STEM_EM['400']!);
+export function iconStroke(text: { fontSize: number; fontWeight?: string; fontFamily?: string }, iconSize: number, viewBox = iconSize): number {
+  // Custom fonts carry their weight in the name (e.g. Fraunces_600SemiBold).
+  const weight = text.fontWeight ?? text.fontFamily?.match(/_(\d{3})/)?.[1] ?? '400';
+  const stemPx = text.fontSize * (STEM_EM[weight] ?? STEM_EM['400']!);
   return +((stemPx * viewBox) / iconSize).toFixed(2);
 }
 
