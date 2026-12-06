@@ -102,6 +102,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     checkAutomatically: "ON_LOAD",
     fallbackToCacheTimeout: 0,
   },
+  // Published updates are for phones only (the web build is local testing).
+  ...(process.env.EAS_UPDATE_NATIVE_ONLY === "1"
+    ? { platforms: ["ios", "android"] as ExpoConfig["platforms"] }
+    : null),
   experiments: { typedRoutes: true },
   extra: {
     eas: { projectId: EAS_PROJECT_ID },

@@ -66,6 +66,7 @@ jobs:
         if: steps.token.outputs.has == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_UPDATE_NATIVE_ONLY: '1'
           EXPO_GO_UPDATE: '1'
           MESSAGE: ${{ github.event.head_commit.message }}
         run: npx --yes eas-cli@28.2.0 update --channel expo-go --environment preview --message "${MESSAGE%%$'\n'*}" --non-interactive
@@ -73,5 +74,6 @@ jobs:
         if: steps.token.outputs.has == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_UPDATE_NATIVE_ONLY: '1'
           MESSAGE: ${{ github.event.head_commit.message }}
         run: npx --yes eas-cli@28.2.0 update --channel preview --environment preview --message "${MESSAGE%%$'\n'*}" --non-interactive
