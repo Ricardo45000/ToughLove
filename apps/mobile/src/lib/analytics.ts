@@ -1,10 +1,15 @@
 import PostHog from 'posthog-react-native';
 import { env } from './env';
+import { keys, readJson, writeJson } from './storage';
 
 /**
  * Typed analytics events. Keep this list short and product-focused: onboarding
  * drop-off, limit setting, paywall, purchases. No ad SDKs, no PII in properties
  * (never send email or free-text answers here).
+ *
+ * Consent first (GDPR): PostHog starts opted out and sends nothing until the
+ * user turns on "Share anonymous usage" (asked once in onboarding, and in
+ * Settings). Events before that are dropped, not queued.
  */
 export type AnalyticsEvent =
   | { name: 'onboarding_step_viewed'; props: { step: string; index: number; total: number } }
@@ -21,9 +26,13 @@ export type AnalyticsEvent =
   | { name: 'purchase_completed'; props: { product_id: string; kind: 'subscription' | 'lifetime' | 'extra_time' } }
   | { name: 'purchase_failed'; props: { product_id: string; code: string } }
   | { name: 'extra_time_purchased'; props: { app_id: string; minutes: number } }
+  | { name: 'bedtime_changed'; props: { enabled: boolean } }
+  | { name: 'mindful_pause_result'; props: { app_id: string; opened: boolean } }
+  | { name: 'review_prompt_shown'; props: Record<string, never> }
+  | { name: 'reclaimed_card_shared'; props: { period: 'week' | 'month' } }
   | { name: 'config_resolved'; props: { source: 'remote' | 'defaults'; variant: string; error?: string } };
 
-export type AuthMethod = 'email' | 'apple' | 'google';
+export type AuthMethod = 'email' | 'apple' | 'google' | 'password';
 
 export const posthog: PostHog | null = env.posthogKey
   ? new PostHog(env.posthogKey, {
@@ -32,8 +41,25 @@ export const posthog: PostHog | null = env.posthogKey
       enableSessionReplay: false,
       personProfiles: 'identified_only',
       disableGeoip: true,
+      defaultOptIn: false,
     })
   : null;
+
+type Consent = { share: boolean; at: string };
+
+/** Null until the user has answered. */
+export async function getAnalyticsConsent(): Promise<boolean | null> {
+  return (await readJson<Consent>(keys.analyticsConsent))?.share ?? null;
+}
+
+export async function setAnalyticsConsent(share: boolean): Promise<void> {
+  await writeJson(keys.analyticsConsent, { share, at: new Date().toISOString() } satisfies Consent);
+  if (share) await posthog?.optIn();
+  else await posthog?.optOut();
+}
+
+// Restore an earlier "yes" on launch; otherwise stay opted out.
+void getAnalyticsConsent().then((share) => (share ? posthog?.optIn() : posthog?.optOut()));
 
 export function track<E extends AnalyticsEvent>(name: E['name'], props: Extract<AnalyticsEvent, { name: E['name'] }>['props']): void {
   posthog?.capture(name, props as Record<string, string | number | boolean>);

@@ -1,22 +1,41 @@
-import MaskedViewImpl from '@react-native-masked-view/masked-view';
-import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
-
-// The package's .d.ts targets pre-0.88 RN class types; the runtime is fine.
-const MaskedView = MaskedViewImpl as unknown as ComponentType<ViewProps & { maskElement: ReactElement }>;
+import type { ReactNode } from 'react';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { usePalette } from './theme';
 
 /**
  * Fades the left/right edges of a horizontal carousel so cards dissolve
- * instead of being hard-clipped. Native equivalent of
+ * instead of being hard-clipped. Web equivalent:
  *   mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)
- * (RN has no CSS `mask`, so a MaskedView with a gradient alpha mask is used.)
+ * React Native has no CSS `mask`, and an alpha mask (MaskedView) can render
+ * nothing on some platforms, so we draw the page background over the outer
+ * 15% on each side, fading to the same colour at zero alpha. On the
+ * solid page background this looks identical to a mask.
  */
-export const EDGE_FADE_MASK = 'linear-gradient(90deg, transparent, black 15%, black 85%, transparent)';
+export const EDGE_FADE_WIDTH = '15%';
 
 export function EdgeFade({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const p = usePalette();
+  const edge = (dir: 'left' | 'right') => (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.edge,
+        dir === 'left' ? styles.left : styles.right,
+        { experimental_backgroundImage: `linear-gradient(${dir === 'left' ? '90deg' : '270deg'}, ${p.bg}, ${p.bgClear})` },
+      ]}
+    />
+  );
   return (
-    <MaskedView style={style} maskElement={<View style={[StyleSheet.absoluteFill, { experimental_backgroundImage: EDGE_FADE_MASK }]} />}>
+    <View style={style}>
       {children}
-    </MaskedView>
+      {edge('left')}
+      {edge('right')}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  edge: { position: 'absolute', top: 0, bottom: 0, width: EDGE_FADE_WIDTH },
+  left: { left: 0 },
+  right: { right: 0 },
+});

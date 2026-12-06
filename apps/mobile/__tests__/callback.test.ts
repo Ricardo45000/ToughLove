@@ -23,7 +23,7 @@ describe('email link callback', () => {
       kind: 'error',
       message: 'That link has expired. Ask for a new one.',
     });
-    expect(parseAuthCallback('toughlove://auth/callback?error=server_error&error_description=Boom')).toEqual({ kind: 'error', message: 'Boom' });
+    expect(parseAuthCallback('toughlove://auth/callback?error=server_error&error_description=Boom')).toEqual({ kind: 'error', message: 'Sign-in failed. Please try again.' });
   });
 
   it('reports a link with nothing in it', () => {

@@ -26,15 +26,54 @@ or code.
   - Android: from the usage poller.
   - Limits of 5 minutes or less get no warning.
 
+- **Bedtime lock** (decided Dec 2026). Off by default; Settings > Evenings,
+  22:30–07:00 by default, 15-minute steps (`limits.bedtime` in remote config).
+  During bedtime the limited apps stay locked whatever is left of the daily
+  limit, with no extra time and no reset, and the window can't be changed
+  from inside it. Simulator now; native in M2 (iOS `DeviceActivitySchedule`)
+  and M3 (Android blocker). Add it to the Android Accessibility disclosure,
+  the Play declaration and its video when it ships.
+- **Mindful pause before opening** (decided Dec 2026). On by default, 5 s
+  (`limits.mindfulPauseSeconds`, 0 turns it off; users can switch it off in
+  Settings). "Not now" is the primary button. Only "opened or not" is
+  counted, with analytics consent. Simulator now; on a phone it needs the
+  shield/overlay (M2/M3).
+- **Trial-ending reminder** (decided Dec 2026). One local notification at
+  18:00, 2 days before a free trial converts. Notification permission is
+  asked on the paywall, right after starting the trial, with the reminder as
+  the reason. Cancelled on lifetime upgrade or Start over. With real billing
+  (M7), schedule it from the store's expiry date and cancel it if the user
+  cancels.
+- **Rating prompt** (decided Dec 2026). The system prompt only
+  (`expo-store-review`), requested once ever: subscribed, 7+ days in, time
+  reclaimed this week, nothing locked/warned/unlocked and no extra time bought
+  today. Never a custom "Do you like us?" screen first.
+- **Sharing** (decided Dec 2026). "Share this month" shares one plain-text
+  line ("2 h 10 min back from Instagram and TikTok this month, with
+  ToughLove."). No image, no referral link, no tracking beyond a consented
+  `reclaimed_card_shared` event.
+- **Motion** (decided Dec 2026). The lock screen breathes (5 s in, 5 s out),
+  numbers roll, chart bars grow once. All static with Reduce Motion. The lock
+  screen shows when it unlocks ("in 3 h 12 min"), refreshed each minute; no
+  ticking seconds.
+
+- **Any app can be limited** (decided Dec 2026). Instagram and TikTok stay
+  the main promise and are ticked by default; people can add others. The
+  simulator offers YouTube, Snapchat, X, Facebook, Reddit, Threads and
+  Pinterest (`apps` in remote config). On phones: Apple's FamilyActivityPicker
+  (any app or category, opaque tokens; Apple draws the names and icons) in M2,
+  installed apps with their system icons in M3. Privacy: only apps with
+  `shareDetail` (Instagram, TikTok, YouTube) are named on the server and in
+  analytics; every other app is summed into one `other` row, so the server
+  never learns which app it was. ToughLove never bundles other companies'
+  logos: real icons come from the phone itself.
+
 ## Open decisions (DECIDE)
-0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
-   22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
-   cheap on both platforms: iOS `DeviceActivitySchedule` and the Android
-   blocker. Not in the MVP unless approved.
-1. **"90 days" store duration.** Neither store offers a 90-day subscription.
-   The closest is **3 months** (about 89–92 days). We label it "90 days" in the
-   app as asked, but store listings and receipts will say 3 months. Is that
-   acceptable?
+0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See
+   Decided below.
+1. ~~**"90 days" store duration.**~~ Decided (Dec 2026): the plan is called
+   **"3 months"** everywhere, matching what the stores bill and show on
+   receipts (App Store 2.3 accuracy). The internal id stays `days90`.
 2. **90-day price phrasing.** "€9.99/month" for 90 days means one charge of
    **€29.97 every 3 months**. Stores charge per period, so the product is
    priced at €29.97 and shown as "€9.99/mo". Confirm. The same applies to
@@ -65,6 +104,61 @@ or code.
     (`eu.i.posthog.com`), since prices are in EUR.
 
 ## Assumptions
+- **Milestones 4–6 come before 2–3** (owner's call, Dec 2026): limits,
+  the lock screen, extra time, onboarding, goals, paywall UI and cards run
+  on a simulator so they can be tried in Expo Go before Apple approves the
+  Family Controls entitlement.
+- **Raising a limit applies from tomorrow; lowering it applies now.**
+  Otherwise editing the limit would be a free way around today's lock.
+- **"Time reclaimed" counts completed days only.** Today is still running,
+  so the Today card shows a usual day for reference instead of a saving.
+- **The baseline** is the average day in the week before the first limit.
+  iOS can't read usage from before ToughLove was installed, so until there
+  is history the config fallback (`baseline.fallbackDailyMinutes`) is used.
+- **Onboarding order:** fit check → permission → limits → goals → paywall.
+  Limits come before goals so the goals screen can show the weekly time
+  the chosen limit would free up. Not-ready users can still continue.
+- **The paywall is required** to finish onboarding (7-day free trial).
+- **Extra time is capped at 2 purchases a day** (`pricing.maxExtraTimePurchasesPerDay`,
+  remote-configurable, and 0 turns extra time off). From the second purchase there
+  is a 5-second pause that shows the user's goals. This came from the
+  Dec 2026 audit, where 3 purchases took about 35 seconds.
+- **Paywall prices lead with the amount billed** ("3 months · €29.97"), with
+  the monthly equivalent as secondary text (App Store guideline 3.1.2).
+  Terms and Privacy links sit under the purchase button.
+- **Store reviewers sign in with a password.** They can't open our sign-in
+  emails, so addresses in `auth.reviewEmails` get a password field instead.
+- **Notification permission is asked right after the first limit is set.**
+  The limits screen says why first. Refusing is fine: there's no warning, and
+  the limit still applies. Settings shows a quiet "Open phone settings" link
+  if the heads-up is on but notifications are off. The simulator sends the
+  warning as a real local notification. On a real phone, M2/M3 send it from
+  the native side.
+- **The lock screen suggests one thing to do instead.** It picks from the
+  user's goals, rotating daily (`onboarding.goals.categories[].suggestion`,
+  remote-configurable), and also gives one soft haptic tap.
+- **Settings shows the plan, its renewal date and a "Manage or cancel
+  subscription" link** to the App Store or Google Play page. Apps can't
+  cancel store subscriptions themselves.
+- **One progress bar across all of onboarding** (questions, then permission,
+  limits, goals and paywall). The optional free-text question shows "Skip".
+- **Typed text stays on the phone** (owner, Dec 2026). Free-text answers and
+  the "other" goal are never synced; earlier synced answers are deleted on the
+  next sync.
+- **Analytics are opt-in** (owner, Dec 2026, GDPR). There's one switch on the
+  onboarding welcome screen and one in Settings, both off by default. Nothing
+  is sent about people who fail the age gate.
+- **Security hardening after the Dec 2026 audit:**
+  - email confirmation is on, so nobody can pre-claim someone else's email
+    with a password;
+  - sign-in links open only `toughlove://` (Expo Go links are for testing,
+    behind a website flag);
+  - the session is kept in secure storage;
+  - error text from links is never displayed.
+- **Extra time is only sold if it fits before midnight.**
+- **The age picker starts at the current year**, so nobody passes by default.
+- **No production builds while the simulator ships.** `app.config.ts` throws
+  for `EAS_BUILD_PROFILE=production` until M2/M3 and M7 land.
 - **Native modules are built with the Expo Modules API** (Swift/Kotlin). This
   is still custom Swift and Kotlin bridged into React Native, but with less
   boilerplate than raw TurboModules, and it works with prebuild. iOS app
@@ -106,3 +200,11 @@ or code.
 - **The iOS shield's "buy extra time" takes two taps:** shield button →
   notification → in-app purchase sheet. A ShieldAction extension can't open the
   app.
+
+- **Syncing iOS per-app minutes** (store-compliance review, Dec 2026, medium
+  confidence). Allowed if the minutes come from our own `DeviceActivityMonitor`
+  thresholds (not `DeviceActivityReport`, whose data can't leave its
+  sandbox), are visible only to the user's account, are never used for
+  analytics, ads or profiling, and are declared in the privacy label as
+  approximate (5-minute steps). Safer fallback if Apple pushes back: sync
+  daily totals only, or make syncing opt-in.

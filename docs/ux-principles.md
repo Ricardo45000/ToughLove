@@ -23,6 +23,12 @@ and the morning and weekly summaries (opt-in). No re-engagement pushes.
 Additional rules: no red badges, no streaks, no alarm colours, and Reduce
 Motion is respected everywhere (`useReducedMotion`).
 
+**Extra time is deliberately harder than staying locked.** In the purchase
+dialog, "Not now" is the primary button and Pay is the quiet one. There are
+at most `pricing.maxExtraTimePurchasesPerDay` purchases a day (2 by default).
+From the second purchase, Pay waits 5 seconds and the dialog shows the
+user's goals.
+
 ## Visual rules
 
 These apply to everything we build: the app now, and the website in M8. Where
@@ -35,7 +41,7 @@ React Native can't express the CSS directly, the native equivalent is listed.
 | **Palettes in OKLCH**, not HSL | Define tokens with `oklch()` | RN can't parse `oklch()`, so `theme.ts` authors every colour with `oklch(l, c, h, a)` from `src/ui/color.ts`, converted to sRGB once with gamut mapping |
 | **Gradients `in oklch`** | `linear-gradient(90deg in oklch, …)` | `oklchGradient()` pre-computes stops in OKLCH for `experimental_backgroundImage`, so blue→orange doesn't go grey in the middle |
 | **Icon stroke = adjacent text weight** | Set `stroke-width` per text weight | `iconStroke(textStyle, iconSize, viewBox)`. The Button check mark matches its Semibold 17 label |
-| **Carousels fade at the edges** | `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)` | `<EdgeFade>`: MaskedView with that gradient as an alpha mask (M6 cards) |
+| **Carousels fade at the edges** | `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)` | `<EdgeFade>`: gradient overlays in the page colour (bg → bg at 0 alpha) over the outer 15% on each side. On a solid background this matches the mask, without relying on MaskedView. |
 | **Icon swaps blur the outgoing icon** | `filter: blur(4px)` on the leaving icon, plus fade | `<IconSwap>`: crossfade + scale. The outgoing icon goes to `blur(4)`, the incoming one from it (RN 0.88 `filter` works on iOS and Android) |
 | **Dark mode depth = lighter surfaces** | Raise `L` per elevation level, no reliance on shadows | `bg < surface < raised` get lighter in dark mode. `raisedShadow` applies only in light mode (Dialog uses `raised`) |
 | **Full-height sections use `100dvh`** | `min-height: 100dvh` (never `100vh`, which breaks in Safari) | N/A: RN layouts use `flex: 1` with safe-area insets |

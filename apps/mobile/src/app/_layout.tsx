@@ -1,4 +1,8 @@
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,7 +13,17 @@ import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { usePalette } from '@/ui/theme';
 
+// Keep the launch screen up until the heading font is ready (it's bundled, so this is quick).
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold });
+  const ready = fontsLoaded || !!fontError; // on error, fall back to the system font
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready]);
+  if (!ready) return null;
+
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />
@@ -33,11 +47,11 @@ export default function RootLayout() {
  *   signed in                  → app
  */
 function RootStack() {
-  const { loading, session, ageGate } = useAuth();
+  const { loading, session, ageGate, demo } = useAuth();
   const p = usePalette();
   if (loading) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
 
-  const signedIn = !!session;
+  const signedIn = !!session || demo;
   const agePassed = ageGate?.passed === true;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg }, animation: 'fade' }}>

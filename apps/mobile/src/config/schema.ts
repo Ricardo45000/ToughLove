@@ -8,13 +8,29 @@ import { z } from 'zod';
  * merged result fails validation, the app falls back to bundled defaults.
  */
 
-export const AppIdSchema = z.enum(['instagram', 'tiktok', 'youtube']);
+/**
+ * Any app the user chooses. Same shape as the database check on app_id.
+ * On a real phone the list comes from the system picker (iOS
+ * FamilyActivityPicker, opaque tokens) or the installed apps (Android).
+ */
+export const AppIdSchema = z.string().regex(/^[a-z0-9_]{1,32}$/);
 export type AppId = z.infer<typeof AppIdSchema>;
+/** Server-side id that stands for every app whose minutes stay private. */
+export const PRIVATE_APP_ID = 'other';
 
 export const TrackedAppSchema = z.object({
   id: AppIdSchema,
   displayName: z.string(),
+  /** Offered in the app picker. */
   enabled: z.boolean(),
+  /** Ticked by default in onboarding. */
+  preselected: z.boolean().default(false),
+  /**
+   * Per-app minutes may go to the server and analytics under this id. False:
+   * they are summed into "other", so nothing reveals which app it was (a
+   * dating, health or betting app is nobody's business).
+   */
+  shareDetail: z.boolean().default(false),
   /** Android package name used by UsageStatsManager / AccessibilityService. */
   androidPackage: z.string(),
   /** iOS bundle ID — informational only; Screen Time uses opaque tokens chosen in FamilyActivityPicker. */
@@ -36,6 +52,20 @@ export const LimitsSchema = z.object({
   defaultDailyLimitMinutes: z.number().int().positive(),
   defaultMode: z.enum(['per_app', 'group']),
   resetPolicy: ResetPolicySchema,
+  /**
+   * Bedtime lock: the limited apps stay locked overnight, whatever is left of
+   * the daily limit. No extra time or reset during it. Times are minutes after
+   * midnight; a window that ends before it starts crosses midnight.
+   */
+  bedtime: z
+    .object({
+      enabledByDefault: z.boolean(),
+      startMinutes: z.number().int().min(0).max(1439),
+      endMinutes: z.number().int().min(0).max(1439),
+    })
+    .default({ enabledByDefault: false, startMinutes: 22 * 60 + 30, endMinutes: 7 * 60 }),
+  /** Mindful open: seconds of breathing before a limited app opens. 0 turns the feature off. */
+  mindfulPauseSeconds: z.number().int().min(0).max(30).default(5),
 });
 
 const MoneySchema = z.object({
@@ -45,7 +75,7 @@ const MoneySchema = z.object({
 
 export const PlanSchema = z.object({
   id: z.enum(['days90', 'annual', 'lifetime']),
-  /** Shown to users, e.g. "90 days" (never "3 months"). */
+  /** Shown to users, e.g. "3 months": must match the store billing period. */
   label: z.string(),
   /** RevenueCat package identifier inside the current offering. */
   revenueCatPackageId: z.string(),
@@ -76,6 +106,11 @@ export const PricingSchema = z.object({
     displayPrice: MoneySchema,
   }),
   extraTime: z.array(ExtraTimeProductSchema).min(1).max(3),
+  /**
+   * Tough-love cap on extra-time purchases per day (0 = extra time off).
+   * Stops regret purchases; after the first one the app also pauses briefly.
+   */
+  maxExtraTimePurchasesPerDay: z.number().int().min(0).max(10),
 });
 export type Pricing = z.infer<typeof PricingSchema>;
 
@@ -88,6 +123,8 @@ export const OptionSchema = z.object({
   score: z.number().default(0),
   /** Optional explicit jump target (question id or terminal node). */
   next: z.string().optional(),
+  /** Multi-select: choosing this clears the others (e.g. "Nothing yet"). */
+  exclusive: z.boolean().optional(),
 });
 
 export const QuestionSchema = z.object({
@@ -122,7 +159,14 @@ export const OnboardingSchema = z.object({
   }),
   goals: z.object({
     maxSelections: z.number().int().min(1).max(3),
-    categories: z.array(z.object({ id: z.enum(['sleep', 'fitness', 'family', 'hobbies', 'reading']), label: z.string() })),
+    categories: z.array(
+      z.object({
+        id: z.enum(['sleep', 'fitness', 'family', 'hobbies', 'reading']),
+        label: z.string(),
+        /** Shown on the lock screen: one small thing to do instead. */
+        suggestion: z.string().optional(),
+      }),
+    ),
     freeTextPrompt: z.string(),
   }),
 });
@@ -142,10 +186,21 @@ export const NotificationsSchema = z.object({
 
 export const LegalSchema = z.object({
   minimumAge: z.number().int().min(18),
-  privacyUrl: z.string().url(),
-  termsUrl: z.string().url(),
-  supportUrl: z.string().url(),
+  // https only: these open in the browser, and remote config must not be able to point them at other schemes.
+  privacyUrl: z.string().url().startsWith('https://'),
+  termsUrl: z.string().url().startsWith('https://'),
+  supportUrl: z.string().url().startsWith('https://'),
   supportEmail: z.string().email(),
+});
+
+export const AuthSchema = z.object({
+  /**
+   * Accounts that sign in with a password instead of an email link: App Store
+   * and Google Play reviewers can't open our emails. Create each in Supabase
+   * (Auth > Users > Add user, auto-confirm) and give the password to the store
+   * only. Not secret: the password is never in config.
+   */
+  reviewEmails: z.array(z.string().email()),
 });
 
 export const AppConfigSchema = z.object({
@@ -157,6 +212,7 @@ export const AppConfigSchema = z.object({
   onboarding: OnboardingSchema,
   notifications: NotificationsSchema,
   legal: LegalSchema,
+  auth: AuthSchema,
   /** Baseline used for "time reclaimed" until the user has a real baseline week. */
   baseline: z.object({ fallbackDailyMinutes: z.number().int().positive(), baselineDays: z.number().int().positive() }),
 });

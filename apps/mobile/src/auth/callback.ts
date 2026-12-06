@@ -47,7 +47,8 @@ export function parseAuthCallback(url: string | null | undefined, routeParams: R
   }
   const errorCode = params.get('error_code') ?? params.get('error');
   if (errorCode) {
-    return { kind: 'error', message: FRIENDLY[errorCode] ?? params.get('error_description') ?? 'Sign-in failed. Please try again.' };
+    // Never show text taken from the link itself: anyone can craft one.
+    return { kind: 'error', message: FRIENDLY[errorCode] ?? 'Sign-in failed. Please try again.' };
   }
   const code = params.get('code');
   return code ? { kind: 'code', code } : { kind: 'none' };

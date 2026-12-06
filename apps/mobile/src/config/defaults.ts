@@ -8,9 +8,16 @@ import type { AppConfig } from './schema';
 export const DEFAULT_CONFIG: AppConfig = {
   schemaVersion: 1,
   apps: [
-    { id: 'instagram', displayName: 'Instagram', enabled: true, androidPackage: 'com.instagram.android', iosBundleId: 'com.burbn.instagram' },
-    { id: 'tiktok', displayName: 'TikTok', enabled: true, androidPackage: 'com.zhiliaoapp.musically', iosBundleId: 'com.zhiliaoapp.musically' },
-    { id: 'youtube', displayName: 'YouTube', enabled: false, androidPackage: 'com.google.android.youtube', iosBundleId: 'com.google.ios.youtube' },
+    // Instagram and TikTok first and ticked: the main promise. People can add any of the rest.
+    { id: 'instagram', displayName: 'Instagram', enabled: true, preselected: true, shareDetail: true, androidPackage: 'com.instagram.android', iosBundleId: 'com.burbn.instagram' },
+    { id: 'tiktok', displayName: 'TikTok', enabled: true, preselected: true, shareDetail: true, androidPackage: 'com.zhiliaoapp.musically', iosBundleId: 'com.zhiliaoapp.musically' },
+    { id: 'youtube', displayName: 'YouTube', enabled: true, preselected: false, shareDetail: true, androidPackage: 'com.google.android.youtube', iosBundleId: 'com.google.ios.youtube' },
+    { id: 'snapchat', displayName: 'Snapchat', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.snapchat.android', iosBundleId: 'com.toyopagroup.picaboo' },
+    { id: 'x', displayName: 'X', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.twitter.android', iosBundleId: 'com.atebits.Tweetie2' },
+    { id: 'facebook', displayName: 'Facebook', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.facebook.katana', iosBundleId: 'com.facebook.Facebook' },
+    { id: 'reddit', displayName: 'Reddit', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.reddit.frontpage', iosBundleId: 'com.reddit.Reddit' },
+    { id: 'threads', displayName: 'Threads', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.instagram.barcelona', iosBundleId: 'com.burbn.barcelona' },
+    { id: 'pinterest', displayName: 'Pinterest', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.pinterest', iosBundleId: 'pinterest' },
   ],
   limits: {
     stepMinutes: 5,
@@ -19,13 +26,15 @@ export const DEFAULT_CONFIG: AppConfig = {
     defaultDailyLimitMinutes: 30,
     defaultMode: 'group',
     resetPolicy: { maxResets: 1, period: 'month' },
+    bedtime: { enabledByDefault: false, startMinutes: 22 * 60 + 30, endMinutes: 7 * 60 },
+    mindfulPauseSeconds: 5,
   },
   pricing: {
     revenueCatOfferingId: 'default',
     entitlementId: 'pro',
     trialDays: 7,
     plans: [
-      { id: 'days90', label: '90 days', revenueCatPackageId: '$rc_three_month', displayPrice: { amount: 9.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: false },
+      { id: 'days90', label: '3 months', revenueCatPackageId: '$rc_three_month', displayPrice: { amount: 9.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: false },
       { id: 'annual', label: '1 year', revenueCatPackageId: '$rc_annual', displayPrice: { amount: 4.99, currency: 'EUR' }, priceUnit: 'per_month', hasTrial: true, highlighted: true },
       { id: 'lifetime', label: 'Lifetime', revenueCatPackageId: '$rc_lifetime', displayPrice: { amount: 99, currency: 'EUR' }, priceUnit: 'one_time', hasTrial: false, highlighted: false },
     ],
@@ -34,6 +43,7 @@ export const DEFAULT_CONFIG: AppConfig = {
       { minutes: 15, productId: 'toughlove_extra_15', displayPrice: { amount: 0.99, currency: 'EUR' } },
       { minutes: 30, productId: 'toughlove_extra_30', displayPrice: { amount: 1.99, currency: 'EUR' } },
     ],
+    maxExtraTimePurchasesPerDay: 2,
   },
   onboarding: {
     questionOrder: ['prior_attempts', 'what_broke', 'pay_to_pause', 'lockout_feel', 'hope_to_change', 'anything_else'],
@@ -49,7 +59,7 @@ export const DEFAULT_CONFIG: AppConfig = {
           { id: 'builtin', label: 'Screen Time or Digital Wellbeing', score: 1 },
           { id: 'other_app', label: 'Another app (e.g. Be Present)', score: 1 },
           { id: 'deleted', label: 'Deleting the app', score: 1 },
-          { id: 'nothing', label: 'Nothing yet', score: 0, next: 'pay_to_pause' },
+          { id: 'nothing', label: 'Nothing yet', score: 0, next: 'pay_to_pause', exclusive: true },
         ],
       },
       {
@@ -100,7 +110,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         id: 'anything_else',
         kind: 'free_text',
         prompt: 'Anything else you want us to know?',
-        helper: 'Optional. Read by a human, never analysed automatically.',
+        helper: 'Optional. Stays on your phone: it’s for you, not for us.',
         optional: true,
         options: [],
       },
@@ -125,11 +135,11 @@ export const DEFAULT_CONFIG: AppConfig = {
     goals: {
       maxSelections: 3,
       categories: [
-        { id: 'sleep', label: 'Sleep' },
-        { id: 'fitness', label: 'Fitness' },
-        { id: 'family', label: 'Family' },
-        { id: 'hobbies', label: 'Hobbies' },
-        { id: 'reading', label: 'Reading' },
+        { id: 'sleep', label: 'Sleep', suggestion: 'Put the phone on its charger, away from the bed.' },
+        { id: 'fitness', label: 'Fitness', suggestion: 'A ten-minute walk. Shoes on, phone in your pocket.' },
+        { id: 'family', label: 'Family', suggestion: 'Message or call someone you’ve been meaning to.' },
+        { id: 'hobbies', label: 'Hobbies', suggestion: 'Pick up the thing you put down last time.' },
+        { id: 'reading', label: 'Reading', suggestion: 'Read ten pages. That’s all.' },
       ],
       freeTextPrompt: 'Anything else you’d do with the time?',
     },
@@ -141,10 +151,12 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   legal: {
     minimumAge: 18,
-    privacyUrl: 'https://toughlove.app/privacy',
-    termsUrl: 'https://toughlove.app/terms',
-    supportUrl: 'https://toughlove.app/support',
+    // Live pages on the website. Switch to the custom domain once it exists (remote config, no rebuild).
+    privacyUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/privacy',
+    termsUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/terms',
+    supportUrl: 'https://toughlove.ric4rdo-da-silva.workers.dev/support',
     supportEmail: 'support@toughlove.app',
   },
+  auth: { reviewEmails: [] },
   baseline: { fallbackDailyMinutes: 90, baselineDays: 7 },
 };

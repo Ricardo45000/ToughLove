@@ -23,7 +23,8 @@ export default function AgeGateScreen() {
   const thisYear = new Date().getFullYear();
   const years = useMemo(() => Array.from({ length: 100 }, (_, i) => ({ value: thisYear - i, label: String(thisYear - i) })), [thisYear]);
   const months = useMemo(() => MONTHS.map((label, i) => ({ value: i + 1, label })), []);
-  const [year, setYear] = useState(thisYear - 25);
+  // Starts at the current year, not an adult one: people pick their own year rather than accept a passing default.
+  const [year, setYear] = useState(thisYear);
   const [month, setMonth] = useState(1);
 
   // A previous under-age declaration sticks; don't offer a retry.
@@ -34,7 +35,8 @@ export default function AgeGateScreen() {
     const passed = meetsMinimumAge(year, month, minimumAge);
     const record = { passed, minimumAge, at: new Date().toISOString() };
     await writeAgeGate(record);
-    track('age_gate_result', { passed });
+    // Nothing is recorded about people who don't pass.
+    if (passed) track('age_gate_result', { passed });
     setAgeGate(record);
     if (!passed) router.replace('/not-eligible');
   };
