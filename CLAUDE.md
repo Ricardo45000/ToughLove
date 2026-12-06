@@ -1,6 +1,6 @@
 # ToughLove — working notes for Claude
 
-- Product brief and milestone order: README.md. Open product decisions: docs/decisions.md.
+- Product brief and milestone order: README.md. Open product decisions: docs/decisions.md. The owner's own tasks (accounts, legal, money): docs/owner-todo.md; add to it when work needs something only they can do.
 - Mobile app: `apps/mobile` (Expo SDK 58, Expo Router, TypeScript). Install with `EXPO_OFFLINE=1 npx expo install …` when api.expo.dev is unreachable.
 - Before calling work done: `npm run check` (typecheck, lint, jest) and, for DB changes, `scripts/test-db.sh`.
 - Never commit secrets or literal credentials, including throwaway CI passwords. Use env vars.

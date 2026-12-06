@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { inBedtime } from '../src/experience/limits';
+import { bedtimeActive, inBedtime } from '../src/experience/limits';
 
 const w = { enabled: true, start: 22 * 60 + 30, end: 7 * 60 };
 
@@ -23,5 +23,21 @@ describe('inBedtime', () => {
   it('is off when disabled or empty', () => {
     expect(inBedtime({ ...w, enabled: false }, 0)).toBe(false);
     expect(inBedtime({ enabled: true, start: 600, end: 600 }, 600)).toBe(false);
+  });
+});
+
+describe('bedtimeActive', () => {
+  const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m);
+  it('applies from the next bedtime when turned on inside the window', () => {
+    const on = { ...w, since: at(6, 1).toISOString() }; // turned on at 01:00 on the 6th
+    expect(bedtimeActive(on, at(6, 1, 30))).toBe(false); // same night: no
+    expect(bedtimeActive(on, at(6, 23))).toBe(true); // next evening: yes
+    expect(bedtimeActive(on, at(7, 2))).toBe(true); // after midnight of that night
+  });
+  it('is on when turned on before the window starts', () => {
+    const on = { ...w, since: at(6, 20).toISOString() };
+    expect(bedtimeActive(on, at(6, 22, 30))).toBe(true);
+    expect(bedtimeActive(on, at(7, 6))).toBe(true);
+    expect(bedtimeActive(on, at(7, 8))).toBe(false);
   });
 });

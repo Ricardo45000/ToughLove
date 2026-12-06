@@ -168,7 +168,7 @@ export default function Blocked() {
         </Text>
         <Text muted>
           {locked
-            ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. It unlocks at midnight, in ${formatMinutes(minutesToMidnight)}.`
+            ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. ${names.length > 1 ? 'They unlock' : 'It unlocks'} at midnight, in ${formatMinutes(minutesToMidnight)}.`
             : status.state === 'unlocked'
               ? 'Unlocked for the rest of today with your free reset.'
               : extra > 0

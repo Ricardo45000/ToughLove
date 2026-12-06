@@ -160,6 +160,9 @@ export default function SettingsScreen() {
               unit=""
               valueText={formatClock}
             />
+            <Text variant="small" muted>
+              Changes start from the next bedtime, never the one under way.
+            </Text>
           </>
         ) : null}
         {config.limits.mindfulPauseSeconds > 0 ? (

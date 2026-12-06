@@ -264,3 +264,5 @@ device and sends nothing to Supabase. It doesn't exist in release builds.
 See [`docs/decisions.md`](docs/decisions.md) for assumptions and open
 decisions, and [`docs/ux-principles.md`](docs/ux-principles.md) for interaction
 rules.
+Tasks only the owner can do (company, store accounts, Supabase settings,
+secrets) are in [`docs/owner-todo.md`](docs/owner-todo.md).

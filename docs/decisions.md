@@ -26,11 +26,40 @@ or code.
   - Android: from the usage poller.
   - Limits of 5 minutes or less get no warning.
 
+- **Bedtime lock** (decided Dec 2026). Off by default; Settings > Evenings,
+  22:30–07:00 by default, 15-minute steps (`limits.bedtime` in remote config).
+  During bedtime the limited apps stay locked whatever is left of the daily
+  limit, with no extra time and no reset, and the window can't be changed
+  from inside it. Simulator now; native in M2 (iOS `DeviceActivitySchedule`)
+  and M3 (Android blocker). Add it to the Android Accessibility disclosure,
+  the Play declaration and its video when it ships.
+- **Mindful pause before opening** (decided Dec 2026). On by default, 5 s
+  (`limits.mindfulPauseSeconds`, 0 turns it off; users can switch it off in
+  Settings). "Not now" is the primary button. Only "opened or not" is
+  counted, with analytics consent. Simulator now; on a phone it needs the
+  shield/overlay (M2/M3).
+- **Trial-ending reminder** (decided Dec 2026). One local notification at
+  18:00, 2 days before a free trial converts. Notification permission is
+  asked on the paywall, right after starting the trial, with the reminder as
+  the reason. Cancelled on lifetime upgrade or Start over. With real billing
+  (M7), schedule it from the store's expiry date and cancel it if the user
+  cancels.
+- **Rating prompt** (decided Dec 2026). The system prompt only
+  (`expo-store-review`), requested once ever: subscribed, 7+ days in, time
+  reclaimed this week, nothing locked/warned/unlocked and no extra time bought
+  today. Never a custom "Do you like us?" screen first.
+- **Sharing** (decided Dec 2026). "Share this month" shares one plain-text
+  line ("2 h 10 min back from Instagram and TikTok this month, with
+  ToughLove."). No image, no referral link, no tracking beyond a consented
+  `reclaimed_card_shared` event.
+- **Motion** (decided Dec 2026). The lock screen breathes (5 s in, 5 s out),
+  numbers roll, chart bars grow once. All static with Reduce Motion. The lock
+  screen shows when it unlocks ("in 3 h 12 min"), refreshed each minute; no
+  ticking seconds.
+
 ## Open decisions (DECIDE)
-0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
-   22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
-   cheap on both platforms: iOS `DeviceActivitySchedule` and the Android
-   blocker. Not in the MVP unless approved.
+0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See
+   Decided below.
 1. ~~**"90 days" store duration.**~~ Decided (Dec 2026): the plan is called
    **"3 months"** everywhere, matching what the stores bill and show on
    receipts (App Store 2.3 accuracy). The internal id stays `days90`.
@@ -160,3 +189,11 @@ or code.
 - **The iOS shield's "buy extra time" takes two taps:** shield button →
   notification → in-app purchase sheet. A ShieldAction extension can't open the
   app.
+
+- **Syncing iOS per-app minutes** (store-compliance review, Dec 2026, medium
+  confidence). Allowed if the minutes come from our own `DeviceActivityMonitor`
+  thresholds (not `DeviceActivityReport`, whose data can't leave its
+  sandbox), are visible only to the user's account, are never used for
+  analytics, ads or profiling, and are declared in the privacy label as
+  approximate (5-minute steps). Safer fallback if Apple pushes back: sync
+  daily totals only, or make syncing opt-in.

@@ -267,8 +267,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   iconButton: { width: hit.minTarget, height: hit.minTarget, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm },
   tilesWrap: { gap: space.sm },
-  tiles: { flexDirection: 'row', gap: space.sm },
-  tile: { flex: 1 },
+  // Side by side; stacked when large text makes them too narrow.
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  tile: { flexGrow: 1, flexBasis: 150 },
   appName: { flex: 1 },
   sim: { marginTop: space.md },
   simRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

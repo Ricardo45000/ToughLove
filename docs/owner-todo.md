@@ -1,0 +1,104 @@
+# Owner to-do list
+
+Things only you (and your business partner) can do: accounts, money, legal,
+and decisions. Tick them off here; the code side is tracked in README.md
+milestones. Never paste passwords or API keys into chat: put them in the
+place each item names.
+
+Rough order: the company comes first, because both stores want the legal
+entity's name on the developer account.
+
+## 1. Company and legal (now)
+- [ ] Register the Irish LTD with the CRO (with your partner as director or
+      shareholder). Note the legal name, the registered address and the
+      company number.
+- [ ] Get a **D-U-N-S number** for the company (free from Dun & Bradstreet;
+      Apple needs it for an organisation account; it can take 1–2 weeks).
+- [ ] Open a business bank account (store payouts go to the company).
+- [ ] Register for Irish tax (Revenue: Corporation Tax; VAT later if needed;
+      the stores handle VAT on sales to EU consumers).
+- [ ] Buy the **domain** (e.g. toughlove.app if free) and tell me, so I can
+      update `legal.*Url`, the website and decision #8.
+- [ ] A real **support email** on that domain (replaces the placeholder
+      `support@toughlove.app`).
+- [ ] Send me the company legal name and address for the privacy policy,
+      terms and support pages (needed by GDPR and the EU DSA).
+
+## 2. Store accounts
+- [ ] **Apple Developer Program**, organisation account, $99/year, using the
+      D-U-N-S number.
+- [ ] **Google Play Console**, organisation account, $25 once. Complete
+      identity verification.
+- [ ] Both stores: the **EU Digital Services Act trader declaration** (you
+      are a trader: company name, address, email, phone are shown publicly).
+- [ ] Apple: sign the Paid Apps agreement, add bank and tax details.
+- [ ] Google: set up the payments profile.
+- [ ] Apple: request the **Family Controls (Distribution) entitlement** for
+      the app and the 3 extensions, using
+      `docs/apple-family-controls-entitlement.md`. This can take weeks:
+      ask as soon as the account exists.
+- [ ] Google Play new personal/organisation rules: you may need a closed test
+      with **12+ testers for 14 days** before production. Start collecting
+      testers (friends, family) now.
+
+## 3. Supabase (before inviting real users)
+- [ ] Dashboard > Authentication > **Confirm email: on** (matches
+      `supabase/config.toml`).
+- [ ] Authentication > URL configuration: **remove `exp://**`** before
+      release (keep only `toughlove://**` and the website callback).
+- [ ] Deploy the `delete-account` function and set its secrets (Dashboard >
+      Edge Functions > Secrets, never in the repo): `APPLE_TEAM_ID`,
+      `APPLE_KEY_ID`, `APPLE_CLIENT_ID`, `APPLE_PRIVATE_KEY`,
+      `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID` (see
+      `supabase/functions/.env.example`).
+- [ ] **Custom SMTP** for sign-in emails (e.g. Resend with your domain); the
+      built-in sender is rate-limited and lands in spam.
+- [ ] Create the **App Review account** (email + password) and add its email
+      to `auth.reviewEmails` in remote config. Give the password to Apple
+      and Google in the review notes only.
+- [ ] Free tier pauses after ~7 idle days: upgrade to Pro ($25/month) before
+      launch (decision #9).
+
+## 4. Analytics and monitoring
+- [ ] PostHog: create an **EU** project, sign the DPA, and put the key in EAS
+      env vars (`EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`).
+- [ ] Optional: a Sentry account for crash reports (tell me and I'll wire it
+      in, with consent like analytics).
+
+## 5. Builds
+- [ ] EAS: set the env vars for each profile (`EXPO_PUBLIC_SUPABASE_URL`,
+      `EXPO_PUBLIC_SUPABASE_ANON_KEY`, PostHog). Dashboard > Project >
+      Environment variables.
+- [ ] Cloudflare (website): `PUBLIC_ALLOW_EXPO_LINKS=true` only while testing
+      in Expo Go; **remove it before launch**.
+
+## 6. Store listing
+- [ ] Read `docs/store-listing.md` and pick the options (name A is
+      recommended). Copy is reviewed but **not submittable** until the real
+      lock and purchases are built.
+- [ ] Screenshots and the 25 s preview video, on a real phone, once M2/M3 are
+      in (see the storyboard in the listing file).
+- [ ] App Store Connect and Play Console: age rating 18+, review notes,
+      privacy label and Data safety form, Play declarations (see
+      "Submission checklist" at the end of `docs/store-listing.md`).
+- [ ] Create the products in both stores with the same IDs as
+      `src/config/defaults.ts` (3 months €29.97, 1 year €59.88, lifetime €99,
+      extra time €0.99 / €1.99), then RevenueCat (M7).
+
+## 7. Decisions waiting for you (docs/decisions.md)
+- [ ] #2 price phrasing (€29.97 every 3 months shown as €9.99/month).
+- [ ] #3 lifetime upgrade for annual subscribers.
+- [ ] #4 extra time for trial and lapsed users?
+- [ ] #5 meaning of "reset".
+- [ ] #6 what happens when a subscription lapses.
+- [ ] #7 who sends the "check back later" email.
+- [ ] #10 data region (EU, Frankfurt assumed).
+
+## Later (needs native work first, tracked in README milestones)
+- Real lock, heads-up, bedtime lock and mindful pause on phones (M2 iOS,
+  M3 Android). Everything is in the simulator today.
+- Home-screen widget ("1 h 12 min left").
+- Show last week's real Screen Time during onboarding.
+- Accountability partner (needs a privacy decision first).
+- Translations: French, German, Spanish, Portuguese.
+- End-to-end tests on real devices.

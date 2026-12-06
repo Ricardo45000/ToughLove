@@ -14,9 +14,8 @@ import {
   clampToAllowance,
   emptyDay,
   extraPurchasesLeft,
-  inBedtime,
+  bedtimeActive,
   isLoosening,
-  minuteOfDay,
   resetsRemaining,
   targetForApp,
   targetsFor,
@@ -220,7 +219,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
   const [bedtimeNow, setBedtimeNow] = useState(false);
   useEffect(() => {
     if (!window) return;
-    const check = () => setBedtimeNow(inBedtime(window, minuteOfDay(new Date())));
+    const check = () => setBedtimeNow(bedtimeActive(window, new Date()));
     check();
     const id = setInterval(check, 30_000);
     return () => clearInterval(id);
@@ -405,8 +404,9 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
       bedtimeNow,
 
       setBedtime: (next) => {
-        if (inBedtime(state.settings.bedtime, minuteOfDay(new Date()))) return false;
-        update((s) => ({ ...s, settings: { ...s.settings, bedtime: { ...s.settings.bedtime, ...next } } }));
+        if (bedtimeActive(state.settings.bedtime, new Date())) return false;
+        const since = next.enabled === false ? state.settings.bedtime.since : new Date().toISOString();
+        update((s) => ({ ...s, settings: { ...s.settings, bedtime: { ...s.settings.bedtime, ...next, since } } }));
         track('bedtime_changed', { enabled: next.enabled ?? state.settings.bedtime.enabled });
         return true;
       },

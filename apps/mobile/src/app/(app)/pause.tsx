@@ -71,7 +71,7 @@ export default function Pause() {
         <Breathe size={160}>
           <Icon name="unlock" size={36} color={p.ink} text={type.title} />
         </Breathe>
-        <Text muted style={styles.center} accessibilityLiveRegion="polite">
+        <Text muted style={styles.center} accessibilityLabel="Take a slow breath.">
           {reduce ? 'Take a slow breath.' : phase === 'in' ? 'Breathe in' : 'Breathe out'}
         </Text>
         <Text variant="title" accessibilityRole="header" style={styles.center}>

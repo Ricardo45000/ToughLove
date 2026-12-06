@@ -83,7 +83,13 @@ export function targetStatus(target: Target, day: DayState, warnMinutesBefore: n
   return { used, allowance, remaining, state: warn ? 'warning' : 'ok' };
 }
 
-export type BedtimeWindow = { enabled: boolean; start: number; end: number };
+export type BedtimeWindow = {
+  enabled: boolean;
+  start: number;
+  end: number;
+  /** When it was last turned on or moved (ISO). Changes apply from the next bedtime, never the one under way. */
+  since?: string | null;
+};
 
 /** Minutes after local midnight. */
 export function minuteOfDay(d: Date): number {
@@ -94,6 +100,17 @@ export function minuteOfDay(d: Date): number {
 export function inBedtime(w: BedtimeWindow, minute: number): boolean {
   if (!w.enabled || w.start === w.end) return false;
   return w.start < w.end ? minute >= w.start && minute < w.end : minute >= w.start || minute < w.end;
+}
+
+/** Bedtime is on now: inside the window, and that night's window started after the last change. */
+export function bedtimeActive(w: BedtimeWindow, now: Date): boolean {
+  const minute = minuteOfDay(now);
+  if (!inBedtime(w, minute)) return false;
+  if (!w.since) return true;
+  const started = new Date(now);
+  started.setHours(Math.floor(w.start / 60), w.start % 60, 0, 0);
+  if (minute < w.start) started.setDate(started.getDate() - 1); // after midnight: the window began yesterday evening
+  return started.getTime() >= new Date(w.since).getTime();
 }
 
 /** Free resets left in the current period (default: 1 per calendar month). */
