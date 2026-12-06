@@ -153,6 +153,7 @@ const es: Catalog = {
   "settings.privacy": "Idioma y privacidad",
   "settings.about": "Información",
   "settings.support": "Ayuda",
+  "settings.version": "Versión {version} · actualizada el {date}",
   "settings.account": "Cuenta",
   "settings.delete": "Eliminar cuenta",
   "settings.upgradeTitle": "¿Pasar a Lifetime?",

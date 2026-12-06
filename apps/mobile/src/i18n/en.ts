@@ -152,6 +152,7 @@ const ui = {
   "settings.privacy": "Language and privacy",
   "settings.about": "About",
   "settings.support": "Support",
+  "settings.version": "Version {version} · updated {date}",
   "settings.account": "Account",
   "settings.delete": "Delete account",
   "settings.upgradeTitle": "Upgrade to Lifetime?",

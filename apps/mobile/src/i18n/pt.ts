@@ -153,6 +153,7 @@ const pt: Catalog = {
   "settings.privacy": "Idioma e privacidade",
   "settings.about": "Sobre",
   "settings.support": "Ajuda",
+  "settings.version": "Versão {version} · atualizada a {date}",
   "settings.account": "Conta",
   "settings.delete": "Eliminar conta",
   "settings.upgradeTitle": "Mudar para Lifetime?",

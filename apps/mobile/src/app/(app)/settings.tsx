@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -209,6 +211,9 @@ export default function SettingsScreen() {
         <Button variant="secondary" label={t('signIn.privacy')} onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
         <Button variant="secondary" label={t('signIn.terms')} onPress={() => void Linking.openURL(config.legal.termsUrl)} />
         <Button variant="secondary" label={t('settings.support')} onPress={() => void Linking.openURL(config.legal.supportUrl)} />
+        <Text variant="small" muted>
+          {versionLine()}
+        </Text>
       </View>
 
       <View style={styles.section}>
@@ -261,3 +266,17 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   section: { gap: space.sm, marginBottom: space.md },
 });
+
+/**
+ * "Version 0.1.0 · updated 6 Dec, 07:51": tells testers which over-the-air
+ * update they're running (Expo Go keeps the old one until a full restart).
+ */
+function versionLine(): string {
+  const version = Constants.expoConfig?.version ?? '?';
+  const manifest = Constants.manifest2 as { createdAt?: string } | null | undefined;
+  const created = Updates.createdAt ?? (manifest?.createdAt ? new Date(manifest.createdAt) : null);
+  const date = created
+    ? created.toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : 'dev';
+  return t('settings.version', { version, date });
+}

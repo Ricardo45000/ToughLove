@@ -153,6 +153,7 @@ const de: Catalog = {
   "settings.privacy": "Sprache und Datenschutz",
   "settings.about": "Über",
   "settings.support": "Hilfe",
+  "settings.version": "Version {version} · aktualisiert am {date}",
   "settings.account": "Konto",
   "settings.delete": "Konto löschen",
   "settings.upgradeTitle": "Auf Lifetime wechseln?",

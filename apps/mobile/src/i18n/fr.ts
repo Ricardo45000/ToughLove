@@ -153,6 +153,7 @@ const fr: Catalog = {
   "settings.privacy": "Langue et confidentialité",
   "settings.about": "À propos",
   "settings.support": "Aide",
+  "settings.version": "Version {version} · mise à jour du {date}",
   "settings.account": "Compte",
   "settings.delete": "Supprimer le compte",
   "settings.upgradeTitle": "Passer à la formule À vie\u202f?",
