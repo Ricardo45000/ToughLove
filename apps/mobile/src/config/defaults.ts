@@ -8,9 +8,16 @@ import type { AppConfig } from './schema';
 export const DEFAULT_CONFIG: AppConfig = {
   schemaVersion: 1,
   apps: [
-    { id: 'instagram', displayName: 'Instagram', enabled: true, androidPackage: 'com.instagram.android', iosBundleId: 'com.burbn.instagram' },
-    { id: 'tiktok', displayName: 'TikTok', enabled: true, androidPackage: 'com.zhiliaoapp.musically', iosBundleId: 'com.zhiliaoapp.musically' },
-    { id: 'youtube', displayName: 'YouTube', enabled: false, androidPackage: 'com.google.android.youtube', iosBundleId: 'com.google.ios.youtube' },
+    // Instagram and TikTok first and ticked: the main promise. People can add any of the rest.
+    { id: 'instagram', displayName: 'Instagram', enabled: true, preselected: true, shareDetail: true, androidPackage: 'com.instagram.android', iosBundleId: 'com.burbn.instagram' },
+    { id: 'tiktok', displayName: 'TikTok', enabled: true, preselected: true, shareDetail: true, androidPackage: 'com.zhiliaoapp.musically', iosBundleId: 'com.zhiliaoapp.musically' },
+    { id: 'youtube', displayName: 'YouTube', enabled: true, preselected: false, shareDetail: true, androidPackage: 'com.google.android.youtube', iosBundleId: 'com.google.ios.youtube' },
+    { id: 'snapchat', displayName: 'Snapchat', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.snapchat.android', iosBundleId: 'com.toyopagroup.picaboo' },
+    { id: 'x', displayName: 'X', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.twitter.android', iosBundleId: 'com.atebits.Tweetie2' },
+    { id: 'facebook', displayName: 'Facebook', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.facebook.katana', iosBundleId: 'com.facebook.Facebook' },
+    { id: 'reddit', displayName: 'Reddit', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.reddit.frontpage', iosBundleId: 'com.reddit.Reddit' },
+    { id: 'threads', displayName: 'Threads', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.instagram.barcelona', iosBundleId: 'com.burbn.barcelona' },
+    { id: 'pinterest', displayName: 'Pinterest', enabled: true, preselected: false, shareDetail: false, androidPackage: 'com.pinterest', iosBundleId: 'pinterest' },
   ],
   limits: {
     stepMinutes: 5,

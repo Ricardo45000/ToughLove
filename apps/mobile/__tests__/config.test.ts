@@ -13,7 +13,8 @@ describe('config', () => {
     expect(DEFAULT_CONFIG.pricing.trialDays).toBe(7);
     expect(DEFAULT_CONFIG.pricing.plans.map((p) => p.label)).toEqual(['3 months', '1 year', 'Lifetime']);
     expect(DEFAULT_CONFIG.limits.resetPolicy).toEqual({ maxResets: 1, period: 'month' });
-    expect(DEFAULT_CONFIG.apps.find((a) => a.id === 'youtube')?.enabled).toBe(false);
+    // Any app can be chosen; Instagram and TikTok are ticked by default (decided Dec 2026).
+    expect(DEFAULT_CONFIG.apps.filter((a) => a.preselected).map((a) => a.id)).toEqual(['instagram', 'tiktok']);
     expect(DEFAULT_CONFIG.onboarding.goals.maxSelections).toBe(3);
     expect(DEFAULT_CONFIG.notifications.limitWarning).toEqual({ enabledByDefault: true, minutesBefore: 5 });
   });

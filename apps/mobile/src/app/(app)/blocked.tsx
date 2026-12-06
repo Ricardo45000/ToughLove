@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { appsLabel } from '@/experience/apps';
 import { nextPeriodStart, parseDate } from '@/experience/dates';
 import { formatClock, formatMinutes, formatMoney, pickSuggestion } from '@/experience/format';
 import { track } from '@/lib/analytics';
@@ -61,7 +62,7 @@ export default function Blocked() {
   }
 
   const names = target.appIds.map((id) => config.apps.find((a) => a.id === id)?.displayName ?? id);
-  const name = names.join(' and ');
+  const name = appsLabel(names);
 
   // Bedtime: a different, gentler lock. Nothing to buy and no reset until morning.
   if (bedtimeNow || reason === 'bedtime') {

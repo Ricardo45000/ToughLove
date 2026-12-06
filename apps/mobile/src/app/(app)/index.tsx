@@ -5,6 +5,7 @@ import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { appsLabel } from '@/experience/apps';
 import { daysBetween } from '@/experience/dates';
 import { formatMinutes } from '@/experience/format';
 import { track } from '@/lib/analytics';
@@ -27,7 +28,7 @@ export default function Today() {
   const exp = useExperience();
   const { state, targets, statusOf, simulated, today, baseline } = exp;
   const appName = (id: AppId) => config.apps.find((a) => a.id === id)?.displayName ?? id;
-  const targetName = (t: Target) => t.appIds.map(appName).join(' + ');
+  const targetName = (t: Target) => appsLabel(t.appIds.map(appName));
 
   const appIds = state.limits?.appIds ?? [];
   const cards = useMemo(
@@ -143,7 +144,7 @@ function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; ap
   const month = cards.find((c) => c.id === 'month');
   const share = async () => {
     if (!month) return;
-    const what = apps.length ? apps.join(' and ') : 'my phone';
+    const what = apps.length ? appsLabel(apps) : 'my phone';
     // Plain text: no image, no link tracking, no usage beyond this one number.
     const res = await Share.share({ message: `${formatMinutes(month.reclaimed)} back from ${what} this month, with ToughLove.` }).catch(() => null);
     if (res?.action === Share.sharedAction) track('reclaimed_card_shared', { period: 'month' });

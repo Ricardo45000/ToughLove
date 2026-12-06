@@ -28,6 +28,7 @@ import {
 } from './limits';
 import type { Answers } from './onboarding';
 import { sampleHistory } from './simulator';
+import { appName, appsLabel, serverAppId, serverUsage } from './apps';
 import { syncCheckBack, syncGoals, syncLimits, syncOnboarding, syncUsage } from './sync';
 
 /**
@@ -284,7 +285,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
       saveLimits: (settings) => {
         const current = state.limits;
         const loosening = !!current && !!state.subscription && isLoosening(current, settings);
-        for (const t of targetsFor(settings)) for (const app_id of t.appIds) track('limit_set', { app_id, minutes: t.limit, mode: settings.mode });
+        for (const t of targetsFor(settings)) for (const id of t.appIds) track('limit_set', { app_id: serverAppId(config, id), minutes: t.limit, mode: settings.mode });
         if (loosening) {
           update((s) => ({ ...s, pendingLimits: { settings, from: addDays(todayFor(s), 1) } }));
           return { appliesFrom: 'tomorrow' };
@@ -353,17 +354,17 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
             day = { ...day, warned: [...day.warned, target.key] };
             result.warned = target;
             // Simulator stand-in for the DeviceActivity / usage-poller warning (M2/M3).
-            const names = target.appIds.map((id) => config.apps.find((a) => a.id === id)?.displayName ?? id).join(' + ');
+            const names = appsLabel(target.appIds.map((id) => appName(config, id)));
             void notifyNow(`${after.remaining} minutes left`, `${after.remaining} minutes of ${names} left today. Then it locks until midnight.`);
           }
           if (after.state === 'blocked' && before?.state !== 'blocked') {
             result.blocked = target;
-            track('limit_reached', { app_id: appId });
+            track('limit_reached', { app_id: serverAppId(config, appId) });
             for (const id of target.appIds) void ScreenTime.shieldApp(id);
           }
         }
         setState({ ...s, today: day });
-        sync(syncUsage, day.date, day.used);
+        sync(syncUsage, day.date, serverUsage(config, day.used));
         return result;
       },
 
@@ -384,7 +385,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
         }));
         const t = targets.find((x) => x.key === targetKey);
         for (const id of t?.appIds ?? []) {
-          track('extra_time_purchased', { app_id: id, minutes });
+          track('extra_time_purchased', { app_id: serverAppId(config, id), minutes });
           void ScreenTime.grantExtraTime(id, minutes);
         }
         return true;

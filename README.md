@@ -1,7 +1,7 @@
 # ToughLove
 
 A deliberately simple screen-time app for adults (18+) who want to spend less
-time in Instagram and TikTok. YouTube can be switched on later in config. Users
+time in Instagram and TikTok, or any other apps they choose. Users
 set a daily limit and get locked out when they reach it. Extra time costs a
 small payment.
 

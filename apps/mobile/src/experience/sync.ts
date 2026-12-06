@@ -1,4 +1,5 @@
 import type { AppConfig } from '@/config/schema';
+import { serverAppId } from './apps';
 import { supabase } from '@/lib/supabase';
 import type { ISODate } from './dates';
 import type { LimitSettings } from './limits';
@@ -11,7 +12,9 @@ import type { Answers } from './onboarding';
  * change. Never called in demo mode.
  *
  * Typed text (free-text answers, the "other" goal) never leaves the phone:
- * only choices, limits and minutes per app per day are synced.
+ * only choices, limits and minutes per app per day are synced. Apps without
+ * `shareDetail` (anything beyond Instagram, TikTok and YouTube) are summed
+ * into one "other" row, so the server never learns which apps they are.
  */
 const quiet = async (p: PromiseLike<{ error: unknown }>) => {
   try {
@@ -43,20 +46,23 @@ export async function syncGoals(userId: string, categories: string[]) {
   if (rows.length) await quiet(supabase.from('goals').insert(rows));
 }
 
+/** Apps whose details stay private are stored as one "other" row (the highest of their limits). */
 export async function syncLimits(userId: string, settings: LimitSettings, config: AppConfig) {
-  const rows = targetsFor(settings).flatMap((t) =>
-    t.appIds.map((app_id) => ({
-      user_id: userId,
-      app_id,
-      daily_limit_minutes: t.limit,
-      group_key: t.key === GROUP_KEY ? GROUP_KEY : null,
-      reset_policy: config.limits.resetPolicy,
-    })),
-  );
-  await quiet(supabase.from('app_limits').delete().eq('user_id', userId).not('app_id', 'in', `(${settings.appIds.join(',') || 'none'})`));
+  const byId = new Map<string, { user_id: string; app_id: string; daily_limit_minutes: number; group_key: string | null; reset_policy: AppConfig['limits']['resetPolicy'] }>();
+  for (const t of targetsFor(settings)) {
+    for (const id of t.appIds) {
+      const app_id = serverAppId(config, id);
+      const prev = byId.get(app_id);
+      if (prev && prev.daily_limit_minutes >= t.limit) continue;
+      byId.set(app_id, { user_id: userId, app_id, daily_limit_minutes: t.limit, group_key: t.key === GROUP_KEY ? GROUP_KEY : null, reset_policy: config.limits.resetPolicy });
+    }
+  }
+  const rows = [...byId.values()];
+  await quiet(supabase.from('app_limits').delete().eq('user_id', userId).not('app_id', 'in', `(${[...byId.keys()].join(',') || 'none'})`));
   if (rows.length) await quiet(supabase.from('app_limits').upsert(rows, { onConflict: 'user_id,app_id' }));
 }
 
+/** `used` must already be summed per server id (see serverUsage): private apps only as "other". */
 export async function syncUsage(userId: string, date: ISODate, used: Record<string, number | undefined>) {
   const rows = Object.entries(used).map(([app_id, minutes]) => ({ user_id: userId, app_id, date, minutes_used: Math.min(1440, Math.round(minutes ?? 0)) }));
   if (rows.length) await quiet(supabase.from('usage_events').upsert(rows, { onConflict: 'user_id,app_id,date' }));

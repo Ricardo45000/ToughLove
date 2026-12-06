@@ -5,7 +5,8 @@ import { addDays, dateRange, daysBetween, startOfMonth, startOfWeek, type ISODat
  * Screen-time cards: today, this week, this month, with a per-app breakdown
  * and a comparison against the user's normal week ("time reclaimed").
  */
-export type DayUsage = Partial<Record<AppId, number>>;
+/** Minutes per app on one day (any app id). */
+export type DayUsage = { [appId: AppId]: number | undefined };
 export type UsageLookup = (date: ISODate) => DayUsage | undefined;
 
 export type Card = {
@@ -24,7 +25,7 @@ export type Card = {
   days: number;
 };
 
-const dayTotal = (u: DayUsage | undefined) => Object.values(u ?? {}).reduce((s, m) => s + (m ?? 0), 0);
+const dayTotal = (u: DayUsage | undefined) => Object.values(u ?? {}).reduce<number>((s, m) => s + (m ?? 0), 0);
 
 /**
  * Average daily minutes in the `days` days before `startedAt`. Falls back to

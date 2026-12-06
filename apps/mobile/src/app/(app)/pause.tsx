@@ -5,6 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { serverAppId } from '@/experience/apps';
 import { formatMinutes } from '@/experience/format';
 import { track } from '@/lib/analytics';
 import { BREATH_MS, Breathe } from '@/ui/Breathe';
@@ -47,11 +48,11 @@ export default function Pause() {
   const amount = Number(minutes) || 5;
 
   const notNow = () => {
-    track('mindful_pause_result', { app_id: app, opened: false });
+    track('mindful_pause_result', { app_id: serverAppId(config, app), opened: false });
     router.back();
   };
   const open = () => {
-    track('mindful_pause_result', { app_id: app, opened: true });
+    track('mindful_pause_result', { app_id: serverAppId(config, app), opened: true });
     const res = addUsage(app, amount);
     if (res.blocked) router.replace({ pathname: '/blocked', params: { target: res.blocked.key } });
     else router.back();

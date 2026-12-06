@@ -8,13 +8,29 @@ import { z } from 'zod';
  * merged result fails validation, the app falls back to bundled defaults.
  */
 
-export const AppIdSchema = z.enum(['instagram', 'tiktok', 'youtube']);
+/**
+ * Any app the user chooses. Same shape as the database check on app_id.
+ * On a real phone the list comes from the system picker (iOS
+ * FamilyActivityPicker, opaque tokens) or the installed apps (Android).
+ */
+export const AppIdSchema = z.string().regex(/^[a-z0-9_]{1,32}$/);
 export type AppId = z.infer<typeof AppIdSchema>;
+/** Server-side id that stands for every app whose minutes stay private. */
+export const PRIVATE_APP_ID = 'other';
 
 export const TrackedAppSchema = z.object({
   id: AppIdSchema,
   displayName: z.string(),
+  /** Offered in the app picker. */
   enabled: z.boolean(),
+  /** Ticked by default in onboarding. */
+  preselected: z.boolean().default(false),
+  /**
+   * Per-app minutes may go to the server and analytics under this id. False:
+   * they are summed into "other", so nothing reveals which app it was (a
+   * dating, health or betting app is nobody's business).
+   */
+  shareDetail: z.boolean().default(false),
   /** Android package name used by UsageStatsManager / AccessibilityService. */
   androidPackage: z.string(),
   /** iOS bundle ID — informational only; Screen Time uses opaque tokens chosen in FamilyActivityPicker. */

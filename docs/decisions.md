@@ -57,6 +57,17 @@ or code.
   screen shows when it unlocks ("in 3 h 12 min"), refreshed each minute; no
   ticking seconds.
 
+- **Any app can be limited** (decided Dec 2026). Instagram and TikTok stay
+  the main promise and are ticked by default; people can add others. The
+  simulator offers YouTube, Snapchat, X, Facebook, Reddit, Threads and
+  Pinterest (`apps` in remote config). On phones: Apple's FamilyActivityPicker
+  (any app or category, opaque tokens; Apple draws the names and icons) in M2,
+  installed apps with their system icons in M3. Privacy: only apps with
+  `shareDetail` (Instagram, TikTok, YouTube) are named on the server and in
+  analytics; every other app is summed into one `other` row, so the server
+  never learns which app it was. ToughLove never bundles other companies'
+  logos: real icons come from the phone itself.
+
 ## Open decisions (DECIDE)
 0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See
    Decided below.

@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { deleteAccount } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
+import { appsLabel } from '@/experience/apps';
 import { formatClock, formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experience/format';
 import { targetsFor } from '@/experience/limits';
 import { notificationPermission, openNotificationSettings, requestNotificationPermission, type NotificationPermission } from '@/lib/notifications';
@@ -64,7 +65,7 @@ export default function SettingsScreen() {
           {state.limits
             ? targetsFor(state.limits).map((t) => (
                 <Text key={t.key}>
-                  {t.appIds.map(appName).join(' + ')}: {formatMinutes(t.limit)} a day
+                  {appsLabel(t.appIds.map(appName))}: {formatMinutes(t.limit)} a day
                 </Text>
               ))
             : null}
@@ -124,7 +125,7 @@ export default function SettingsScreen() {
         <Text variant="heading">Evenings</Text>
         <SwitchRow
           label="Bedtime lock"
-          detail={`${listApps(state.limits?.appIds.map(appName) ?? [])} lock from ${formatClock(bed.start)} to ${formatClock(bed.end)}. No extra time then.`}
+          detail={`${appsLabel(state.limits?.appIds.map(appName) ?? [])} lock from ${formatClock(bed.start)} to ${formatClock(bed.end)}. No extra time then.`}
           value={bed.enabled}
           onChange={(enabled) => {
             if (!bedtimeNow) setBedtime({ enabled });
@@ -250,11 +251,6 @@ export default function SettingsScreen() {
       </Dialog>
     </Screen>
   );
-}
-
-function listApps(names: string[]): string {
-  if (names.length === 0) return 'Your apps';
-  return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 const styles = StyleSheet.create({
