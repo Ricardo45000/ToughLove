@@ -4,7 +4,8 @@ name: Publish test update
 # after the checks pass, so testers get it without anyone running a command:
 # - channel "expo-go": opened in Expo Go (iPhone and Android, no build needed);
 # - channel "preview": the internal Android APK (eas build --profile preview).
-# Skipped until the EXPO_TOKEN repository secret exists (see docs/owner-todo.md).
+# Skipped until the EXPO_TOKEN repository secret exists (see docs/owner-todo.md;
+# set up Dec 2026).
 #
 # Security:
 # - Push only (never pull_request), so code from forks can't reach the token.
