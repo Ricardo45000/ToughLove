@@ -144,6 +144,22 @@ That runs the migrations and RLS assertions against any Postgres. Use the DB
 URL printed by `npx supabase status` for the local stack. Keep credentials in
 your shell environment, not in files.
 
+## Updates without reinstalling (EAS Update)
+
+Builds from `eas build` listen on a channel named after their profile
+(`preview` for the Android APK we share internally). To ship a JS or design
+change to everyone on that build, from `apps/mobile`:
+
+```bash
+eas update --channel preview --environment preview --message "What changed"
+```
+
+The phone downloads it in the background on launch and runs it from the next
+launch (close the app fully and reopen). Changes to native code (a new native
+library, permissions, icon, splash, `app.config.ts` plugins) change the
+runtime fingerprint: those need a new `eas build`, and old builds simply don't
+receive the update.
+
 ## Configuration without a rebuild
 
 Prices, plan names, onboarding questions and flow length, limit defaults and
