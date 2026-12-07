@@ -27,7 +27,13 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   const target = allowed.test(requested) ? requested : 'toughlove://auth/callback';
   params.delete('to');
   const query = params.toString();
-  const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + location.hash;
+  // Session tokens in the #fragment come from the implicit flow, used only by
+  // Expo Go test builds. Never hand them to toughlove://, which any Android app
+  // can register: only the code or an error goes there.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (!(allowExpo && /^exps?:\/\//.test(target))) for (const k of ['access_token', 'refresh_token', 'provider_token', 'provider_refresh_token']) hash.delete(k);
+  const fragment = hash.toString();
+  const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + (fragment ? '#' + fragment : '');
 
   type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string; testAppTitle: string; testAppBody: string };
   const section = document.querySelector<HTMLElement>('[data-copy]');
@@ -55,7 +61,7 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
     if (title && copy) title.textContent = copy.testAppTitle;
     if (msg && copy) msg.textContent = copy.testAppBody;
     link?.remove();
-  } else if (params.has('code') || params.has('error') || params.has('error_code') || location.hash.length > 1) {
+  } else if (params.has('code') || params.has('error') || params.has('error_code') || fragment) {
     location.replace(url);
   } else {
     if (title && copy) title.textContent = copy.nothingTitle;
