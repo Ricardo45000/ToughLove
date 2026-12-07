@@ -8,12 +8,15 @@ import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { space } from '@/ui/theme';
+import { t, tc } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /**
  * A gentle "maybe not yet": free alternatives, an unticked opt-in to be
  * contacted later (GDPR consent), and the choice to continue anyway.
  */
 export default function NotReady() {
+  useLanguage();
   const { config } = useConfig();
   const { state, setCheckBack, continueAnyway } = useExperience();
   const nr = config.onboarding.notReady;
@@ -24,7 +27,7 @@ export default function NotReady() {
         <>
           <Button
             variant="secondary"
-            label="Continue anyway"
+            label={t('notReady.continue')}
             onPress={() => {
               continueAnyway();
               router.replace('/onboarding/permission');
@@ -34,29 +37,29 @@ export default function NotReady() {
       }
     >
       <Text variant="title" accessibilityRole="header">
-        {nr.title}
+        {tc('notReady.title', nr.title)}
       </Text>
-      <Text muted>{nr.body}</Text>
+      <Text muted>{tc('notReady.body', nr.body)}</Text>
 
       <View style={styles.list}>
-        {nr.freeAlternatives.map((a) => (
+        {nr.freeAlternatives.map((a, i) => (
           <Surface key={a.title}>
-            <Text variant="heading">{a.title}</Text>
-            <Text muted>{a.body}</Text>
+            <Text variant="heading">{tc(`notReady.alt${i}.title`, a.title)}</Text>
+            <Text muted>{tc(`notReady.alt${i}.body`, a.body)}</Text>
           </Surface>
         ))}
       </View>
 
       <OptionRow
         multi
-        label={nr.checkBackLabel}
-        detail="We’ll send one email. Nothing else, and you can say no."
+        label={tc('notReady.checkBack', nr.checkBackLabel)}
+        detail={t('notReady.oneEmail')}
         selected={state.onboarding.checkBack}
         onPress={() => setCheckBack(!state.onboarding.checkBack)}
       />
       {state.onboarding.checkBack ? (
         <Text variant="small" muted accessibilityLiveRegion="polite">
-          Thanks. We’ll check in once in about {Math.round(nr.checkBackAfterDays / 7)} weeks.
+          {t('notReady.thanks', { count: Math.round(nr.checkBackAfterDays / 7) })}
         </Text>
       ) : null}
     </Screen>

@@ -6,6 +6,7 @@ import { env } from '@/lib/env';
 import { keys, remove } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { authRedirectUrl } from './callback';
+import { t } from '@/i18n';
 
 /** Discriminated result so screens never need try/catch. */
 export type AuthResult = { ok: true } | { ok: false; cancelled: boolean; message: string };
@@ -22,16 +23,16 @@ export const isValidEmail = (email: string) => EMAIL_RE.test(email.trim());
  */
 export async function sendEmailCode(email: string): Promise<AuthResult> {
   const clean = email.trim().toLowerCase();
-  if (!isValidEmail(clean)) return fail('That email doesn’t look right.');
+  if (!isValidEmail(clean)) return fail(t('auth.badEmail'));
   track('sign_in_started', { method: 'email' });
   const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl() } });
   if (error) {
     track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
     if (error.code === 'over_email_send_rate_limit') {
       // Project-wide cap on Supabase's built-in email sender (a few per hour), not this user's fault.
-      return fail('We can’t send more sign-in emails right now. Please try again in an hour.');
+      return fail(t('auth.emailLimit'));
     }
-    return fail(error.status === 429 ? 'Too many attempts. Please wait a minute.' : 'Couldn’t send the link. Check your connection.');
+    return fail(error.status === 429 ? t('auth.tooMany') : t('auth.sendFailed'));
   }
   return { ok: true };
 }
@@ -42,7 +43,7 @@ export async function signInWithPassword(email: string, password: string): Promi
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   if (error) {
     track('sign_in_failed', { method: 'password', code: error.code ?? 'unknown' });
-    return fail(error.status === 400 ? 'That email and password don’t match.' : 'Couldn’t sign in. Check your connection.');
+    return fail(error.status === 400 ? t('auth.badPassword') : t('auth.signInFailed'));
   }
   track('sign_in_succeeded', { method: 'password' });
   return { ok: true };
@@ -53,7 +54,7 @@ export async function completeEmailLink(code: string): Promise<AuthResult> {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
-    return fail('That link didn’t work. Open it on the phone where you asked for it, or request a new one.');
+    return fail(t('auth.linkFailed'));
   }
   track('sign_in_succeeded', { method: 'email' });
   return { ok: true };
@@ -62,11 +63,11 @@ export async function completeEmailLink(code: string): Promise<AuthResult> {
 /** Step 2 of email sign-in, when the email shows a 6-digit code. */
 export async function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
   const token = code.replace(/\D/g, '');
-  if (token.length !== 6) return fail('Enter the 6-digit code.');
+  if (token.length !== 6) return fail(t('auth.codeLength'));
   const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'email' });
   if (error) {
     track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
-    return fail('That code didn’t work. It may have expired.');
+    return fail(t('auth.codeFailed'));
   }
   track('sign_in_succeeded', { method: 'email' });
   return { ok: true };
@@ -86,11 +87,11 @@ export async function signInWithApple(): Promise<AuthResult> {
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
       nonce: hashedNonce,
     });
-    if (!credential.identityToken) return fail('Apple didn’t return a sign-in token.');
+    if (!credential.identityToken) return fail(t('auth.appleNoToken'));
     const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce: rawNonce });
     if (error) {
       track('sign_in_failed', { method: 'apple', code: error.code ?? 'unknown' });
-      return fail('Sign in with Apple failed. Please try again.');
+      return fail(t('auth.appleFailed'));
     }
     track('sign_in_succeeded', { method: 'apple' });
     return { ok: true };
@@ -98,7 +99,7 @@ export async function signInWithApple(): Promise<AuthResult> {
     const code = (e as { code?: string }).code ?? 'unknown';
     if (code === 'ERR_REQUEST_CANCELED') return fail('', true);
     track('sign_in_failed', { method: 'apple', code });
-    return fail('Sign in with Apple failed. Please try again.');
+    return fail(t('auth.appleFailed'));
   }
 }
 
@@ -106,7 +107,7 @@ let googleConfigured = false;
 
 /** Native Google Sign-In → Supabase ID-token exchange. Lazy-loaded so Expo Go/web don't crash. */
 export async function signInWithGoogle(): Promise<AuthResult> {
-  if (!env.googleWebClientId) return fail('Google sign-in isn’t configured.');
+  if (!env.googleWebClientId) return fail(t('auth.googleMissing'));
   track('sign_in_started', { method: 'google' });
   try {
     const { GoogleSignin, isErrorWithCode, statusCodes } = await import('@react-native-google-signin/google-signin');
@@ -119,11 +120,11 @@ export async function signInWithGoogle(): Promise<AuthResult> {
       const response = await GoogleSignin.signIn();
       if (response.type !== 'success') return fail('', true);
       const idToken = response.data.idToken;
-      if (!idToken) return fail('Google didn’t return a sign-in token.');
+      if (!idToken) return fail(t('auth.googleNoToken'));
       const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
       if (error) {
         track('sign_in_failed', { method: 'google', code: error.code ?? 'unknown' });
-        return fail('Google sign-in failed. Please try again.');
+        return fail(t('auth.googleFailed'));
       }
       track('sign_in_succeeded', { method: 'google' });
       return { ok: true };
@@ -133,7 +134,7 @@ export async function signInWithGoogle(): Promise<AuthResult> {
     }
   } catch (e) {
     track('sign_in_failed', { method: 'google', code: (e as { code?: string }).code ?? 'unknown' });
-    return fail('Google sign-in failed. Please try again.');
+    return fail(t('auth.googleFailed'));
   }
 }
 
@@ -163,7 +164,7 @@ export async function deleteAccount(): Promise<AuthResult> {
   const userId = data.user?.id;
   const appleCode = await appleAuthorizationCode();
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', body: appleCode ? { appleAuthorizationCode: appleCode } : {} });
-  if (error) return fail('Couldn’t delete your account. Please try again or contact support.');
+  if (error) return fail(t('auth.deleteFailed'));
   if (userId) await remove(keys.experience(userId));
   resetAnalytics();
   await supabase.auth.signOut({ scope: 'local' });

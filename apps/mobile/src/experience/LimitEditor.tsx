@@ -14,11 +14,12 @@ import { space } from '@/ui/theme';
 import { appsLabel } from './apps';
 import { useExperience } from './ExperienceProvider';
 import type { LimitSettings } from './limits';
-
-const periodWord = { day: 'day', week: 'week', month: 'month' } as const;
+import { t, type TKey } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /** Choose apps, shared vs per-app, and minutes per day. Used in onboarding and Settings. */
 export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (appliesFrom: 'now' | 'tomorrow') => void }) {
+  useLanguage();
   const { config } = useConfig();
   // Only mention the notification prompt if the phone will actually show one.
   const [askNotifications, setAskNotifications] = useState(false);
@@ -52,35 +53,35 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
 
   const onSave = () => {
     const { appliesFrom } = saveLimits({ ...settings, mode });
-    if (appliesFrom === 'tomorrow') setNote('Saved. A higher limit starts tomorrow, so today’s stays as it was.');
+    if (appliesFrom === 'tomorrow') setNote(t('limits.savedTomorrow'));
     onSaved(appliesFrom);
     return true;
   };
 
   return (
-    <Screen footer={<Button label={editing ? 'Save limits' : 'Set my limit'} confirmLabel="Saved" onPress={onSave} disabled={settings.appIds.length === 0} />}>
+    <Screen footer={<Button label={editing ? t('limits.save') : t('limits.set')} confirmLabel={t('limits.saved')} onPress={onSave} disabled={settings.appIds.length === 0} />}>
       {!editing ? (
         <>
           <SetupProgress step="limits" />
           <Text variant="title" accessibilityRole="header">
-            Your daily limit
+            {t('limits.title')}
           </Text>
-          <Text muted>Pick a number you’d be glad to stick to. You can make it stricter any time.</Text>
+          <Text muted>{t('limits.body')}</Text>
         </>
       ) : null}
 
       <View style={styles.group}>
         <Text variant="small" muted>
-          Apps
+          {t('limits.apps')}
         </Text>
         {shown.map((a) => (
           <OptionRow key={a.id} multi label={a.displayName} selected={settings.appIds.includes(a.id)} onPress={() => toggleApp(a.id)} />
         ))}
-        {hidden > 0 ? <Button variant="quiet" label={`More apps (${hidden})`} onPress={() => setShowAll(true)} /> : null}
+        {hidden > 0 ? <Button variant="quiet" label={t('limits.moreApps', { count: hidden })} onPress={() => setShowAll(true)} /> : null}
         {showAll || hidden === 0 ? (
           <Text variant="small" muted>
-            Apart from Instagram, TikTok and YouTube, only a daily total leaves your phone, never which app it was.
-            {simulated ? ' On your phone you’ll be able to pick any app, or a whole category.' : ''}
+            {t('limits.privacy')}
+            {simulated ? ` ${t('limits.anyApp')}` : ''}
           </Text>
         ) : null}
       </View>
@@ -90,8 +91,8 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
           value={settings.mode}
           onChange={(m) => setSettings((s) => ({ ...s, mode: m }))}
           options={[
-            { value: 'group', label: 'One shared limit' },
-            { value: 'per_app', label: 'A limit per app' },
+            { value: 'group', label: t('limits.shared') },
+            { value: 'per_app', label: t('limits.perApp') },
           ]}
         />
       ) : null}
@@ -122,11 +123,12 @@ export function LimitEditor({ editing, onSaved }: { editing: boolean; onSaved: (
       ) : null}
 
       <Text variant="small" muted>
-        At your limit the app locks until midnight. You can buy extra time
-        {reset.maxResets > 0 ? `, and you get ${reset.maxResets === 1 ? 'one free reset' : `${reset.maxResets} free resets`} a ${periodWord[reset.period]}` : ''}.
-        {editing ? ' Lowering a limit applies now; raising it applies from tomorrow.' : ''}
+        {reset.maxResets > 0
+          ? t('limits.rulesReset', { count: reset.maxResets, period: t(`period.${reset.period}` as TKey) })
+          : t('limits.rules')}
+        {editing ? ` ${t('limits.editing')}` : ''}
         {!editing && config.notifications.limitWarning.enabledByDefault && askNotifications
-          ? ` We’ll send one heads-up ${config.notifications.limitWarning.minutesBefore} minutes before, so your phone will ask to allow notifications.`
+          ? ` ${t('limits.notifAsk', { count: config.notifications.limitWarning.minutesBefore })}`
           : ''}
       </Text>
       {note ? (

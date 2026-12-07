@@ -1,14 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, View } from 'react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppConfig, AppId, Plan } from '@/config/schema';
 import { track } from '@/lib/analytics';
-import { cancelTrialReminder, notifyNow } from '@/lib/notifications';
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { cancelTrialReminder, notifyNow, scheduleTrialReminder } from '@/lib/notifications';
 import { keys, readJson, writeJson } from '@/lib/storage';
 import { ScreenTime } from '@/screentime';
 import { usePalette } from '@/ui/theme';
 import { addDays, localDate, type ISODate } from './dates';
+import { planCharge } from './format';
 import { baselineDaily, type DayUsage } from './insights';
 import {
   clampToAllowance,
@@ -30,6 +32,7 @@ import type { Answers } from './onboarding';
 import { sampleHistory } from './simulator';
 import { appName, appsLabel, serverAppId, serverUsage } from './apps';
 import { syncCheckBack, syncGoals, syncLimits, syncOnboarding, syncUsage } from './sync';
+import { t } from '@/i18n';
 
 /**
  * Local-first app state for the core experience: onboarding, limits, today's
@@ -226,6 +229,21 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
     return () => clearInterval(id);
   }, [window]);
 
+  // The trial reminder's words are fixed when it's scheduled: re-word it in
+  // the new language when the language changes (same time, same plan).
+  const { locale } = useLanguage();
+  const lastLocale = useRef(locale);
+  const trialEndsAt = state?.subscription?.trialEndsAt;
+  const trialPlanId = state?.subscription?.planId;
+  useEffect(() => {
+    if (locale === lastLocale.current) return;
+    lastLocale.current = locale;
+    const plan = config.pricing.plans.find((x) => x.id === trialPlanId);
+    if (!trialEndsAt || !plan) return;
+    const charge = planCharge(plan);
+    void scheduleTrialReminder(trialEndsAt, `${charge.price} ${charge.cadence}`);
+  }, [locale, trialEndsAt, trialPlanId, config]);
+
   const update = useCallback((fn: (s: ExperienceState) => ExperienceState) => {
     setState((cur) => (cur ? fn(rollOver(cur)) : cur));
   }, [rollOver]);
@@ -355,7 +373,7 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
             result.warned = target;
             // Simulator stand-in for the DeviceActivity / usage-poller warning (M2/M3).
             const names = appsLabel(target.appIds.map((id) => appName(config, id)));
-            void notifyNow(`${after.remaining} minutes left`, `${after.remaining} minutes of ${names} left today. Then it locks until midnight.`);
+            void notifyNow(t('notif.warnTitle', { count: after.remaining }), t('notif.warnBody', { count: after.remaining, apps: names }));
           }
           if (after.state === 'blocked' && before?.state !== 'blocked') {
             result.blocked = target;

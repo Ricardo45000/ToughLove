@@ -14,6 +14,8 @@ import { Icon } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { space, type, usePalette } from '@/ui/theme';
+import { t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /**
  * Mindful open: a few seconds of breathing before a limited app opens.
@@ -22,6 +24,7 @@ import { space, type, usePalette } from '@/ui/theme';
  * whether the app was opened is counted (with analytics consent).
  */
 export default function Pause() {
+  useLanguage();
   const p = usePalette();
   const reduce = useReducedMotion();
   const { app, minutes } = useLocalSearchParams<{ app: AppId; minutes: string }>();
@@ -63,8 +66,8 @@ export default function Pause() {
       footer={
         <View style={styles.actions}>
           {/* Leaving is the easy, primary choice. */}
-          <Button label="Not now" onPress={notNow} />
-          <Button variant="quiet" disabled={left > 0} label={left > 0 ? `Open ${name} in ${left} s` : `Open ${name}`} onPress={open} />
+          <Button label={t('common.notNow')} onPress={notNow} />
+          <Button variant="quiet" disabled={left > 0} label={left > 0 ? t('pause.openIn', { app: name, count: left }) : t('pause.open', { app: name })} onPress={open} />
         </View>
       }
     >
@@ -72,15 +75,15 @@ export default function Pause() {
         <Breathe size={160}>
           <Icon name="unlock" size={36} color={p.ink} text={type.title} />
         </Breathe>
-        <Text muted style={styles.center} accessibilityLabel="Take a slow breath.">
-          {reduce ? 'Take a slow breath.' : phase === 'in' ? 'Breathe in' : 'Breathe out'}
+        <Text muted style={styles.center} accessibilityLabel={t('pause.slow')}>
+          {reduce ? t('pause.slow') : phase === 'in' ? t('pause.in') : t('pause.out')}
         </Text>
         <Text variant="title" accessibilityRole="header" style={styles.center}>
-          Why open {name} now?
+          {t('pause.why', { app: name })}
         </Text>
         {remaining !== null ? (
           <Text muted style={styles.center}>
-            {formatMinutes(remaining)} left today.
+            {t('pause.left', { time: formatMinutes(remaining) })}
           </Text>
         ) : null}
       </View>

@@ -11,9 +11,12 @@ import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { hit, radius, space } from '@/ui/theme';
+import { t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /** Three ways in, no more (Hick's law): Apple (iOS), Google, email code. */
 export default function SignInScreen() {
+  useLanguage();
   const { config } = useConfig();
   const { startDemo } = useAuth();
   const scheme = useColorScheme();
@@ -50,9 +53,9 @@ export default function SignInScreen() {
   return (
     <Screen>
       <Text variant="title" accessibilityRole="header">
-        Create your account
+        {t('signIn.title')}
       </Text>
-      <Text muted>Or sign back in. We use your email only for your account and, if you allow it, a rare check-in.</Text>
+      <Text muted>{t('signIn.body')}</Text>
 
       <View style={styles.group}>
         {appleAvailable ? (
@@ -66,12 +69,12 @@ export default function SignInScreen() {
             onPress={() => void onProvider(signInWithApple)}
           />
         ) : null}
-        {env.googleWebClientId ? <Button variant="secondary" label="Continue with Google" onPress={() => onProvider(signInWithGoogle)} /> : null}
+        {env.googleWebClientId ? <Button variant="secondary" label={t('signIn.google')} onPress={() => onProvider(signInWithGoogle)} /> : null}
       </View>
 
       <View style={styles.group}>
         <TextField
-          label="Email"
+          label={t('signIn.email')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -84,7 +87,7 @@ export default function SignInScreen() {
         />
         {review ? (
           <TextField
-            label="Password"
+            label={t('signIn.password')}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -97,26 +100,26 @@ export default function SignInScreen() {
           />
         ) : null}
         <Button
-          label={review ? 'Sign in' : 'Email me a sign-in link'}
+          label={review ? t('signIn.signIn') : t('signIn.sendLink')}
           onPress={onEmail}
           disabled={!isValidEmail(email) || (review && !password)}
         />
       </View>
 
       {__DEV__ ? (
-        <Button variant="quiet" label="Look around without an account (dev)" onPress={startDemo} accessibilityHint="Runs locally with simulated data. Nothing is saved to your account." />
+        <Button variant="quiet" label={t('signIn.demo')} onPress={startDemo} accessibilityHint={t('signIn.demoHint')} />
       ) : null}
 
       <Text variant="small" muted style={styles.legal}>
-        By continuing you agree to our{' '}
+        {t('signIn.legal1')}{' '}
         <Text variant="small" style={styles.link} onPress={() => void Linking.openURL(config.legal.termsUrl)}>
-          Terms
+          {t('signIn.terms')}
         </Text>{' '}
-        and{' '}
+        {t('signIn.and')}{' '}
         <Text variant="small" style={styles.link} onPress={() => void Linking.openURL(config.legal.privacyUrl)}>
-          Privacy Policy
+          {t('signIn.privacy')}
         </Text>
-        . Your account details are linked to you.
+        {t('signIn.legal2')}
       </Text>
     </Screen>
   );

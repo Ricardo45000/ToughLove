@@ -5,6 +5,7 @@
 - Before calling work done: `npm run check` (typecheck, lint, jest) and, for DB changes, `scripts/test-db.sh`.
 - Never commit secrets or literal credentials, including throwaway CI passwords. Use env vars.
 - One milestone = one branch + PR.
+- No hard-coded UI text: use `t('key')` from `src/i18n` and add the key to `en.ts` and every other catalog (`__tests__/i18n.test.ts` enforces it). Remote-config copy goes through `tc()`.
 
 ## Side agents (`.claude/agents/`)
 - `prompt-coach`: before starting a vague, broad, risky or decision-conflicting request, run it and put its questions to the owner (with a recommended default) instead of guessing.

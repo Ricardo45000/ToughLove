@@ -14,9 +14,12 @@ import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { space } from '@/ui/theme';
+import { t, tc } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /** Up to three goals (in the order picked = priority) plus one free-text line. */
 export default function Goals() {
+  useLanguage();
   const { config } = useConfig();
   const { state, saveGoals, baseline } = useExperience();
   const g = config.onboarding.goals;
@@ -33,21 +36,21 @@ export default function Goals() {
   };
 
   return (
-    <Screen footer={<Button label="Continue" onPress={onContinue} disabled={picked.length === 0 && !freeText.trim()} />}>
+    <Screen footer={<Button label={t('common.continue')} onPress={onContinue} disabled={picked.length === 0 && !freeText.trim()} />}>
       <SetupProgress step="goals" />
       <Text variant="title" accessibilityRole="header">
-        What’s the time for?
+        {t('goals.title')}
       </Text>
-      <Text muted>Pick up to {g.maxSelections}. We’ll remind you on the lock screen, nowhere else.</Text>
+      <Text muted>{t('goals.body', { count: g.maxSelections })}</Text>
 
       {weekly > 0 ? (
         <Surface>
           <Text variant="small" muted>
-            If you keep to your limit
+            {t('goals.ifKeep')}
           </Text>
-          <Text variant="heading">About {formatMinutes(weekly)} back each week</Text>
+          <Text variant="heading">{t('goals.back', { time: formatMinutes(weekly) })}</Text>
           <Text variant="small" muted>
-            Compared with a typical {formatMinutes(baseline)} a day on these apps.
+            {t('goals.compared', { time: formatMinutes(baseline) })}
           </Text>
         </Surface>
       ) : null}
@@ -59,8 +62,8 @@ export default function Goals() {
             <OptionRow
               key={c.id}
               multi
-              label={c.label}
-              detail={index >= 0 && picked.length > 1 ? `Priority ${index + 1}` : undefined}
+              label={tc(`goal.${c.id}`, c.label)}
+              detail={index >= 0 && picked.length > 1 ? t('goals.priority', { n: index + 1 }) : undefined}
               selected={index >= 0}
               disabled={index < 0 && picked.length >= g.maxSelections}
               onPress={() => toggle(c.id)}
@@ -69,7 +72,7 @@ export default function Goals() {
         })}
       </View>
 
-      <TextField label={`${g.freeTextPrompt} (optional)`} value={freeText} onChangeText={(t) => setFreeText(t.slice(0, 500))} maxLength={500} />
+      <TextField label={t('goals.freeText', { prompt: tc('goals.freeTextPrompt', g.freeTextPrompt) })} value={freeText} onChangeText={(t) => setFreeText(t.slice(0, 500))} maxLength={500} />
     </Screen>
   );
 }

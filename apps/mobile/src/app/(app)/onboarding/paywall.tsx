@@ -3,7 +3,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { useConfig } from '@/config/ConfigProvider';
 import type { Plan } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
-import { formatMinutes, planCharge, planHeadline } from '@/experience/format';
+import { formatMinutes, planCharge, planLabel, planHeadline } from '@/experience/format';
 import { potentialWeeklyReclaim } from '@/experience/insights';
 import { dailyAllowance } from '@/experience/limits';
 import { track } from '@/lib/analytics';
@@ -14,12 +14,15 @@ import { OptionRow } from '@/ui/OptionRow';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { space } from '@/ui/theme';
+import { t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /**
  * Plans from config (three at most: Hick's law). The store's localised
  * price replaces these in M7 (RevenueCat); until then purchases are simulated.
  */
 export default function Paywall() {
+  useLanguage();
   const { config } = useConfig();
   const { state, startPlan, baseline, simulated } = useExperience();
   const pricing = config.pricing;
@@ -49,22 +52,22 @@ export default function Paywall() {
         <>
           {/* The amount billed is the most prominent price on the screen (App Store 3.1.2). */}
           <Text variant="heading" style={styles.center}>
-            {trial ? `${charge.price} ${charge.cadence} after ${pricing.trialDays} days free` : `${charge.price}, paid once`}
+            {trial ? t('paywall.billedTrial', { price: charge.price, cadence: charge.cadence, count: pricing.trialDays }) : t('paywall.billedOnce', { price: charge.price })}
           </Text>
-          <Button label={trial ? 'Start free trial' : `Buy ${plan.label}`} confirmLabel="You’re in" onPress={onBuy} />
+          <Button label={trial ? t('paywall.startTrial') : t('paywall.buy', { plan: planLabel(plan) })} confirmLabel={t('paywall.youreIn')} onPress={onBuy} />
           <Text variant="small" muted style={styles.center}>
             {trial
-              ? 'Renews automatically. Cancel any time in your App Store or Google Play settings, at least 24 hours before the trial or a period ends. We’ll remind you 2 days before the trial ends.'
-              : 'No subscription.'}
+              ? t('paywall.renews')
+              : t('paywall.noSub')}
           </Text>
           <Button
             variant="quiet"
-            label="Restore purchases"
-            onPress={() => setNotice(simulated ? 'Simulator: nothing to restore.' : 'No previous purchase found for this account.')}
+            label={t('common.restore')}
+            onPress={() => setNotice(simulated ? t('common.restoreSim') : t('common.restoreNone'))}
           />
           <View style={styles.legal}>
-            <Button variant="quiet" label="Terms of Use" onPress={() => void Linking.openURL(config.legal.termsUrl)} />
-            <Button variant="quiet" label="Privacy Policy" onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
+            <Button variant="quiet" label={t('common.termsOfUse')} onPress={() => void Linking.openURL(config.legal.termsUrl)} />
+            <Button variant="quiet" label={t('signIn.privacy')} onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
           </View>
           {notice ? (
             <Text variant="small" muted style={styles.center} accessibilityLiveRegion="polite">
@@ -76,11 +79,11 @@ export default function Paywall() {
     >
       <SetupProgress step="paywall" />
       <Text variant="title" accessibilityRole="header">
-        Choose your plan
+        {t('paywall.title')}
       </Text>
       <Text muted>
-        {weekly > 0 ? `Your limit could give you about ${formatMinutes(weekly)} back each week. ` : ''}
-        Your plan includes limits, the lock, and the weekly comparison. Extra time is paid separately, only when you choose it.
+        {weekly > 0 ? `${t('paywall.couldGive', { time: formatMinutes(weekly) })} ` : ''}
+        {t('paywall.includes')}
       </Text>
 
       <View style={styles.plans} accessibilityRole="radiogroup">
@@ -90,8 +93,8 @@ export default function Paywall() {
             <OptionRow
               key={p.id}
               // The amount actually billed leads; the monthly equivalent is secondary (App Store 3.1.2).
-              label={`${p.label} · ${c.price}`}
-              detail={`${p.priceUnit === 'per_month' ? `${planHeadline(p)} equivalent · billed ${c.cadence}` : 'Pay once, keep it'}${p.highlighted ? ' · best value' : ''}`}
+              label={`${planLabel(p)} · ${c.price}`}
+              detail={`${p.priceUnit === 'per_month' ? t('paywall.equivalent', { price: planHeadline(p), cadence: c.cadence }) : t('paywall.payOnce')}${p.highlighted ? ` · ${t('paywall.bestValue')}` : ''}`}
               selected={p.id === selected}
               onPress={() => setSelected(p.id)}
             />
@@ -100,11 +103,11 @@ export default function Paywall() {
       </View>
 
       <Text variant="small" muted>
-        If the store takes a moment to confirm your payment, ToughLove keeps working in the meantime.
+        {t('paywall.pending')}
       </Text>
       {simulated ? (
         <Text variant="small" muted>
-          Simulator: no money is charged. Real purchases arrive with RevenueCat (Milestone 7).
+          {t('paywall.simulator')}
         </Text>
       ) : null}
     </Screen>
@@ -114,5 +117,5 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   plans: { gap: space.sm },
   center: { textAlign: 'center' },
-  legal: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: space.md },
 });

@@ -9,12 +9,15 @@ import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { space, usePalette } from '@/ui/theme';
+import { t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /**
  * Landing route for the email sign-in link (toughlove://auth/callback?code=…).
  * Lives outside the route guards so it works whether or not a session exists.
  */
 export default function AuthCallbackScreen() {
+  useLanguage();
   const p = usePalette();
   const { session } = useAuth();
   const params = useLocalSearchParams();
@@ -36,11 +39,11 @@ export default function AuthCallbackScreen() {
 
   if (error || result.kind === 'none') {
     return (
-      <Screen footer={<Button label="Back to sign-in" onPress={() => router.replace('/sign-in')} />}>
+      <Screen footer={<Button label={t('callback.back')} onPress={() => router.replace('/sign-in')} />}>
         <Text variant="title" accessibilityRole="header">
-          Couldn’t sign you in
+          {t('callback.title')}
         </Text>
-        <Text muted>{error ?? 'This link is incomplete. Ask for a new one from the app.'}</Text>
+        <Text muted>{error ?? t('callback.incomplete')}</Text>
       </Screen>
     );
   }

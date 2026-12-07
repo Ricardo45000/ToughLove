@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { motion, usePalette } from './theme';
+import { t } from '@/i18n';
 
 /** Thin, calm progress indicator (onboarding steps, minutes used). Uses `calm`. */
 export function ProgressBar({ step, total }: { step: number; total: number }) {
@@ -19,7 +20,7 @@ export function ProgressBar({ step, total }: { step: number; total: number }) {
     <View
       style={[styles.track, { backgroundColor: p.line }]}
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: total, now: step, text: `Step ${step} of ${total}` }}
+      accessibilityValue={{ min: 0, max: total, now: step, text: t('common.stepOf', { step, total }) }}
     >
       <Animated.View style={[styles.fill, { backgroundColor: p.calm }, fill]} />
     </View>

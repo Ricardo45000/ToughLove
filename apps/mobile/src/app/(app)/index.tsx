@@ -20,9 +20,12 @@ import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { hit, space, usePalette } from '@/ui/theme';
+import { t, tc } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 /** Today: what's left (limit card), the last 7 days (chart), time reclaimed (tiles). Each number once. */
 export default function Today() {
+  useLanguage();
   const p = usePalette();
   const { config } = useConfig();
   const exp = useExperience();
@@ -44,16 +47,16 @@ export default function Today() {
   );
   const warning = targets.find((t) => statusOf(t).state === 'warning');
   useReviewPrompt(cards);
-  const goalLabels = state.goals.categories.map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.label ?? id);
+  const goalLabels = state.goals.categories.map((id) => tc(`goal.${id}`, config.onboarding.goals.categories.find((c) => c.id === id)?.label ?? id));
 
   return (
     <Screen>
       <View style={styles.header}>
         <Text variant="title" accessibilityRole="header">
-          Today
+          {t('today.title')}
         </Text>
         <Link href="/settings" asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={styles.iconButton} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('settings.title')} style={styles.iconButton} hitSlop={8}>
             <Icon name="settings" color={p.muted} />
           </Pressable>
         </Link>
@@ -62,10 +65,10 @@ export default function Today() {
       {warning ? (
         <Surface raised>
           <Text>
-            {statusOf(warning).remaining} minutes left on {targetName(warning)}.
+            {t('today.warning', { count: statusOf(warning).remaining, apps: targetName(warning) })}
           </Text>
           <Text variant="small" muted>
-            Your one heads-up today, also sent as a notification if you allowed them.
+            {t('today.warningNote')}
           </Text>
         </Surface>
       ) : null}
@@ -75,7 +78,7 @@ export default function Today() {
       ))}
       {state.pendingLimits ? (
         <Text variant="small" muted>
-          Your new limits start tomorrow.
+          {t('today.pendingLimits')}
         </Text>
       ) : null}
 
@@ -90,12 +93,12 @@ export default function Today() {
       {goalLabels.length || state.goals.freeText ? (
         <Surface>
           <Text variant="small" muted>
-            Making time for
+            {t('today.makingTime')}
           </Text>
           <Text variant="heading">{[...goalLabels, state.goals.freeText.trim()].filter(Boolean).join(' · ')}</Text>
           {state.limits ? (
             <Text variant="small" muted>
-              Your limit leaves room for about {formatMinutes(potentialWeeklyReclaim(baseline, dailyAllowance(state.limits)))} a week.
+              {t('today.room', { time: formatMinutes(potentialWeeklyReclaim(baseline, dailyAllowance(state.limits))) })}
             </Text>
           ) : null}
         </Surface>
@@ -117,19 +120,19 @@ function LimitCard({ target, name }: { target: Target; name: string }) {
         {name}
       </Text>
       {s.state === 'blocked' ? (
-        <Text variant="title">Locked until tomorrow</Text>
+        <Text variant="title">{t('today.locked')}</Text>
       ) : s.state === 'unlocked' ? (
-        <Text variant="title">Unlocked for today</Text>
+        <Text variant="title">{t('today.unlocked')}</Text>
       ) : (
-        <RollingNumber variant="title" value={s.remaining} format={(n) => `${formatMinutes(n)} left`} />
+        <RollingNumber variant="title" value={s.remaining} format={(n) => t('today.left', { time: formatMinutes(n) })} />
       )}
       <ProgressBar step={Math.min(s.used, s.allowance)} total={s.allowance} />
       <Text variant="small" muted>
-        {formatMinutes(s.used)} of {formatMinutes(s.allowance)}
-        {extra ? ` (includes ${extra} min extra)` : ''}
+        {t('today.usedOf', { used: formatMinutes(s.used), allowance: formatMinutes(s.allowance) })}
+        {extra ? ` ${t('today.includesExtra', { time: formatMinutes(extra) })}` : ''}
       </Text>
       {s.state === 'blocked' ? (
-        <Button variant="secondary" label="Extra time" onPress={() => router.push({ pathname: '/blocked', params: { target: target.key } })} />
+        <Button variant="secondary" label={t('today.extraTime')} onPress={() => router.push({ pathname: '/blocked', params: { target: target.key } })} />
       ) : null}
     </Surface>
   );
@@ -144,9 +147,9 @@ function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; ap
   const month = cards.find((c) => c.id === 'month');
   const share = async () => {
     if (!month) return;
-    const what = apps.length ? appsLabel(apps) : 'my phone';
+    const what = apps.length ? appsLabel(apps) : t('today.myPhone');
     // Plain text: no image, no link tracking, no usage beyond this one number.
-    const res = await Share.share({ message: `${formatMinutes(month.reclaimed)} back from ${what} this month, with ToughLove.` }).catch(() => null);
+    const res = await Share.share({ message: t('today.shareText', { time: formatMinutes(month.reclaimed), apps: what }) }).catch(() => null);
     if (res?.action === Share.sharedAction) track('reclaimed_card_shared', { period: 'month' });
   };
   return (
@@ -155,34 +158,34 @@ function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; ap
         {cards.map((c) => (
           <Surface key={c.id} style={styles.tile}>
             <Text variant="small" muted>
-              {c.title}
+              {t(c.id === 'week' ? 'cards.week' : c.id === 'month' ? 'cards.month' : 'today.title')}
             </Text>
             {c.days > 0 ? (
               <>
                 {c.reclaimed > 0 ? (
                   <RollingNumber variant="heading" style={{ color: p.calm }} value={c.reclaimed} format={formatMinutes} />
                 ) : (
-                  <Text variant="heading">Not yet</Text>
+                  <Text variant="heading">{t('cards.notYet')}</Text>
                 )}
                 <Text variant="small" muted>
-                  reclaimed in {c.days} {c.days === 1 ? 'day' : 'days'}
+                  {t('cards.reclaimedIn', { count: c.days })}
                 </Text>
               </>
             ) : (
               <>
-                <Text variant="heading">Tomorrow</Text>
+                <Text variant="heading">{t('cards.tomorrow')}</Text>
                 <Text variant="small" muted>
-                  Counted once your first full day is done.
+                  {t('cards.firstDay')}
                 </Text>
               </>
             )}
           </Surface>
         ))}
       </View>
-      {month && month.reclaimed > 0 && !sample ? <Button variant="quiet" label="Share this month" onPress={() => void share()} /> : null}
+      {month && month.reclaimed > 0 && !sample ? <Button variant="quiet" label={t('cards.share')} onPress={() => void share()} /> : null}
       {sample ? (
         <Text variant="small" muted>
-          Sample history (simulator).
+          {t('cards.sample')}
         </Text>
       ) : null}
     </View>
@@ -240,26 +243,26 @@ function Simulator({ appName }: { appName: (id: AppId) => string }) {
 
   return (
     <Surface style={styles.sim}>
-      <Text variant="heading">Simulator</Text>
+      <Text variant="heading">{t('sim.title')}</Text>
       <Text variant="small" muted>
-        Pretend to use an app. The lock screen appears when you hit your limit, as it will on your phone.
+        {t('sim.body')}
       </Text>
       {(state.limits?.appIds ?? []).map((id) => (
         <View key={id} style={styles.simRow}>
           <Text style={styles.appName}>{appName(id)}</Text>
-          <Button variant="secondary" label="+5 min" onPress={() => use(id, 5)} style={styles.simBtn} />
-          <Button variant="secondary" label="+15 min" onPress={() => use(id, 15)} style={styles.simBtn} />
+          <Button variant="secondary" label={`+${formatMinutes(5)}`} onPress={() => use(id, 5)} style={styles.simBtn} />
+          <Button variant="secondary" label={`+${formatMinutes(15)}`} onPress={() => use(id, 15)} style={styles.simBtn} />
         </View>
       ))}
-      <Button variant="secondary" label="Jump to tomorrow" onPress={simulateNextDay} />
+      <Button variant="secondary" label={t('sim.tomorrow')} onPress={simulateNextDay} />
       {targets[0] ? (
         <Button
           variant="secondary"
-          label="Preview bedtime lock"
+          label={t('sim.bedtime')}
           onPress={() => router.push({ pathname: '/blocked', params: { target: targets[0]!.key, reason: 'bedtime' } })}
         />
       ) : null}
-      <Button variant="quiet" label="Start over" onPress={resetEverything} />
+      <Button variant="quiet" label={t('sim.startOver')} onPress={resetEverything} />
     </Surface>
   );
 }

@@ -9,6 +9,7 @@ import { motion, space, usePalette } from '@/ui/theme';
 import { parseDate, type ISODate } from './dates';
 import { formatMinutes } from './format';
 import type { ChartDay } from './insights';
+import { intlLocale, t } from '@/i18n';
 
 const CHART_HEIGHT = 112;
 
@@ -31,12 +32,12 @@ export function WeekChart({
   const [selected, setSelected] = useState<ISODate>(today);
   const max = Math.max(baseline, ...days.map((d) => d.total ?? 0), 1) * 1.1;
   const day = days.find((d) => d.date === selected) ?? days[days.length - 1];
-  const weekday = (date: ISODate, style: 'narrow' | 'long') => parseDate(date).toLocaleDateString(undefined, { weekday: style });
+  const weekday = (date: ISODate, style: 'narrow' | 'long') => parseDate(date).toLocaleDateString(intlLocale(), { weekday: style });
 
   return (
     <Surface>
       <Text variant="small" muted>
-        Last 7 days
+        {t('chart.title')}
       </Text>
 
       <View style={[styles.chart, { height: CHART_HEIGHT }]}>
@@ -59,7 +60,7 @@ export function WeekChart({
               }}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${weekday(d.date, 'long')}${d.date === today ? ', today' : ''}: ${d.total === null ? 'no data' : formatMinutes(d.total)}`}
+              accessibilityLabel={`${weekday(d.date, 'long')}${d.date === today ? `, ${t('chart.todayLower')}` : ''}: ${d.total === null ? t('chart.noData') : formatMinutes(d.total)}`}
             >
               <Bar height={h} index={i} color={p.calm} opacity={isSelected ? 1 : 0.4} />
             </Pressable>
@@ -77,8 +78,8 @@ export function WeekChart({
       {day ? (
         <View style={styles.detail} accessibilityLiveRegion="polite">
           <Text>
-            <Text style={styles.strong}>{day.date === today ? 'Today' : weekday(day.date, 'long')}</Text>
-            {day.total === null ? ' · no data yet' : ` · ${formatMinutes(day.total)}`}
+            <Text style={styles.strong}>{day.date === today ? t('today.title') : weekday(day.date, 'long')}</Text>
+            {day.total === null ? ` · ${t('chart.noDataYet')}` : ` · ${formatMinutes(day.total)}`}
           </Text>
           {day.perApp.map((a) => (
             <View key={a.appId} style={styles.row}>
@@ -89,7 +90,7 @@ export function WeekChart({
             </View>
           ))}
           <Text variant="small" muted>
-            Line: a usual day before your limit ({formatMinutes(baseline)})
+            {t('chart.line', { time: formatMinutes(baseline) })}
           </Text>
         </View>
       ) : null}

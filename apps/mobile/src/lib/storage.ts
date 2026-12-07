@@ -7,6 +7,8 @@ export const keys = {
   demo: 'tl.demo.v1',
   /** Per device: did the user agree to anonymous usage analytics? */
   analyticsConsent: 'tl.analyticsConsent.v1',
+  /** Per device: the language chosen in Settings ('system' or a locale). */
+  language: 'tl.language.v1',
   /** Per account (or 'demo'): onboarding, limits, today's usage, simulated purchases. */
   experience: (owner: string) => `tl.experience.v1.${owner}`,
 } as const;

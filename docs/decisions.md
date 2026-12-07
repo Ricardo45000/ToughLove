@@ -68,6 +68,20 @@ or code.
   never learns which app it was. ToughLove never bundles other companies'
   logos: real icons come from the phone itself.
 
+- **Languages** (decided Dec 2026, owner: "Phone + Settings"; "I draft,
+  natives check"). English, French, German, Spanish (Spain, "tú"),
+  Portuguese (Portugal) and Polish (informal "ty", added Dec 2026). The app follows the phone's language (English when
+  it isn't one of these) and Settings > Language and privacy can override it,
+  per device. Tone: informal "du"/"tú" in German and Spanish; "vous" in
+  French; "você"-free third person in Portuguese. Catalogs live in
+  `apps/mobile/src/i18n/`; a test checks that every language has every key
+  with the same placeholders. Onboarding copy in remote config is translated
+  by key and falls back to the remote English text, so a new question added
+  remotely shows in English until it's translated. Drafted by Claude; a
+  native speaker reviews each language before the store release
+  (docs/owner-todo.md). Store listings per language come later, with
+  `marketing-strategist` and `store-compliance-auditor`.
+
 ## Open decisions (DECIDE)
 0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See
    Decided below.

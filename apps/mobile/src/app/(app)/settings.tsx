@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -7,7 +9,7 @@ import { deleteAccount } from '@/auth/methods';
 import { useConfig } from '@/config/ConfigProvider';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { appsLabel } from '@/experience/apps';
-import { formatClock, formatMinutes, formatMoney, nextRenewal, planCharge } from '@/experience/format';
+import { formatClock, formatMinutes, formatMoney, nextRenewal, planCharge, planLabel } from '@/experience/format';
 import { targetsFor } from '@/experience/limits';
 import { notificationPermission, openNotificationSettings, requestNotificationPermission, type NotificationPermission } from '@/lib/notifications';
 import { manageSubscriptionUrl } from '@/lib/stores';
@@ -20,8 +22,12 @@ import { Text } from '@/ui/Text';
 import { Surface } from '@/ui/Surface';
 import { SwitchRow } from '@/ui/SwitchRow';
 import { space } from '@/ui/theme';
+import { intlLocale, t } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { LanguagePicker } from '@/ui/LanguagePicker';
 
 export default function SettingsScreen() {
+  useLanguage();
   const { signOut, setAgeGate } = useAuth();
   const { config, refresh, source, variant } = useConfig();
   const { state, setLimitWarning, upgradeToLifetime, resetEverything, simulated, bedtimeNow, setBedtime, setMindfulOpen } = useExperience();
@@ -33,7 +39,7 @@ export default function SettingsScreen() {
   const upgrade = config.pricing.lifetimeUpgradeForAnnual;
   const trialEnds = state.subscription?.trialEndsAt ? new Date(state.subscription.trialEndsAt) : null;
   const renews = state.subscription && plan ? nextRenewal(state.subscription, plan) : null;
-  const dateLabel = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const dateLabel = (d: Date) => d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
   const [error, setError] = useState<string | null>(null);
   const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>('undetermined');
@@ -60,56 +66,56 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <View style={styles.section}>
-        <Text variant="heading">Limits</Text>
+        <Text variant="heading">{t('settings.limits')}</Text>
         <Surface>
           {state.limits
-            ? targetsFor(state.limits).map((t) => (
-                <Text key={t.key}>
-                  {appsLabel(t.appIds.map(appName))}: {formatMinutes(t.limit)} a day
+            ? targetsFor(state.limits).map((target) => (
+                <Text key={target.key}>
+                  {t('settings.limitLine', { apps: appsLabel(target.appIds.map(appName)), time: formatMinutes(target.limit) })}
                 </Text>
               ))
             : null}
           {state.pendingLimits ? (
             <Text variant="small" muted>
-              New limits start tomorrow.
+              {t('today.pendingLimits')}
             </Text>
           ) : null}
         </Surface>
-        <Button variant="secondary" label="Change limits" onPress={() => router.push('/limits')} />
+        <Button variant="secondary" label={t('settings.changeLimits')} onPress={() => router.push('/limits')} />
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">Plan</Text>
+        <Text variant="heading">{t('settings.plan')}</Text>
         <Surface>
-          <Text>{plan ? plan.label : 'No plan'}</Text>
+          <Text>{plan ? planLabel(plan) : t('settings.noPlan')}</Text>
           {plan && trialEnds && trialEnds > new Date() ? (
             <Text variant="small" muted>
-              Free trial until {dateLabel(trialEnds)}, then {planCharge(plan).price} {planCharge(plan).cadence}.
+              {t('settings.trialUntil', { date: dateLabel(trialEnds), price: planCharge(plan).price, cadence: planCharge(plan).cadence })}
             </Text>
           ) : plan && renews ? (
             <Text variant="small" muted>
-              Renews on {dateLabel(renews)} · {planCharge(plan).price}
+              {t('settings.renewsOn', { date: dateLabel(renews), price: planCharge(plan).price })}
             </Text>
           ) : plan ? (
             <Text variant="small" muted>
-              Paid once. Yours to keep.
+              {t('settings.paidOnce')}
             </Text>
           ) : null}
         </Surface>
         {renews ? (
           <>
-            <Button variant="secondary" label="Manage or cancel subscription" onPress={() => void Linking.openURL(manageSubscriptionUrl())} />
+            <Button variant="secondary" label={t('settings.manage')} onPress={() => void Linking.openURL(manageSubscriptionUrl())} />
             {simulated ? (
               <Text variant="small" muted>
-                Simulator: the store page opens, but this simulated plan isn’t there.
+                {t('settings.manageSim')}
               </Text>
             ) : null}
           </>
         ) : null}
         <Button
           variant="quiet"
-          label="Restore purchases"
-          onPress={() => setRestoreNotice(simulated ? 'Simulator: nothing to restore.' : 'No previous purchase found for this account.')}
+          label={t('common.restore')}
+          onPress={() => setRestoreNotice(simulated ? t('common.restoreSim') : t('common.restoreNone'))}
         />
         {restoreNotice ? (
           <Text variant="small" muted accessibilityLiveRegion="polite">
@@ -117,15 +123,15 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
         {state.subscription?.planId === 'annual' && upgrade.enabled ? (
-          <Button variant="secondary" label={`Upgrade to Lifetime · ${formatMoney(upgrade.displayPrice)}`} onPress={() => setConfirmUpgrade(true)} />
+          <Button variant="secondary" label={t('settings.upgrade', { price: formatMoney(upgrade.displayPrice) })} onPress={() => setConfirmUpgrade(true)} />
         ) : null}
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">Evenings</Text>
+        <Text variant="heading">{t('settings.evenings')}</Text>
         <SwitchRow
-          label="Bedtime lock"
-          detail={`${appsLabel(state.limits?.appIds.map(appName) ?? [])} lock from ${formatClock(bed.start)} to ${formatClock(bed.end)}. No extra time then.`}
+          label={t('settings.bedtime')}
+          detail={t('settings.bedtimeDetail', { apps: appsLabel(state.limits?.appIds.map(appName) ?? []), start: formatClock(bed.start), end: formatClock(bed.end) })}
           value={bed.enabled}
           onChange={(enabled) => {
             if (!bedtimeNow) setBedtime({ enabled });
@@ -133,12 +139,12 @@ export default function SettingsScreen() {
         />
         {bedtimeNow ? (
           <Text variant="small" muted>
-            It’s bedtime now. You can change this after {formatClock(bed.end)}.
+            {t('settings.bedtimeNow', { end: formatClock(bed.end) })}
           </Text>
         ) : bed.enabled ? (
           <>
             <Stepper
-              label="Starts"
+              label={t('settings.starts')}
               value={bed.start}
               onChange={(start) => setBedtime({ start })}
               step={15}
@@ -150,7 +156,7 @@ export default function SettingsScreen() {
               valueText={formatClock}
             />
             <Stepper
-              label="Ends"
+              label={t('settings.ends')}
               value={bed.end}
               onChange={(end) => setBedtime({ end })}
               step={15}
@@ -162,14 +168,14 @@ export default function SettingsScreen() {
               valueText={formatClock}
             />
             <Text variant="small" muted>
-              Changes start from the next bedtime, never the one under way.
+              {t('settings.bedtimeChanges')}
             </Text>
           </>
         ) : null}
         {config.limits.mindfulPauseSeconds > 0 ? (
           <SwitchRow
-            label="Pause before opening"
-            detail={`${config.limits.mindfulPauseSeconds} seconds to breathe before a limited app opens.`}
+            label={t('settings.pause')}
+            detail={t('settings.pauseDetail', { count: config.limits.mindfulPauseSeconds })}
             value={state.settings.mindfulOpen}
             onChange={setMindfulOpen}
           />
@@ -177,39 +183,43 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">Notifications</Text>
+        <Text variant="heading">{t('settings.notifications')}</Text>
         <SwitchRow
-          label="Heads-up before a limit"
-          detail={`One notice ${config.notifications.limitWarning.minutesBefore} minutes before an app locks.`}
+          label={t('settings.headsUp')}
+          detail={t('settings.headsUpDetail', { count: config.notifications.limitWarning.minutesBefore })}
           value={state.settings.limitWarning}
           onChange={(on) => void onToggleWarning(on)}
         />
         {state.settings.limitWarning && notifPermission === 'denied' ? (
           <>
             <Text variant="small" muted>
-              Notifications are off for ToughLove in your phone’s settings, so the heads-up can’t arrive. Your limit still applies.
+              {t('settings.notifOff')}
             </Text>
-            <Button variant="quiet" label="Open phone settings" onPress={openNotificationSettings} />
+            <Button variant="quiet" label={t('settings.openPhoneSettings')} onPress={openNotificationSettings} />
           </>
         ) : null}
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">Privacy</Text>
+        <Text variant="heading">{t('settings.privacy')}</Text>
+        <LanguagePicker />
         <AnalyticsSwitch />
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">About</Text>
-        <Button variant="secondary" label="Privacy policy" onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
-        <Button variant="secondary" label="Terms" onPress={() => void Linking.openURL(config.legal.termsUrl)} />
-        <Button variant="secondary" label="Support" onPress={() => void Linking.openURL(config.legal.supportUrl)} />
+        <Text variant="heading">{t('settings.about')}</Text>
+        <Button variant="secondary" label={t('signIn.privacy')} onPress={() => void Linking.openURL(config.legal.privacyUrl)} />
+        <Button variant="secondary" label={t('signIn.terms')} onPress={() => void Linking.openURL(config.legal.termsUrl)} />
+        <Button variant="secondary" label={t('settings.support')} onPress={() => void Linking.openURL(config.legal.supportUrl)} />
+        <Text variant="small" muted>
+          {versionLine()}
+        </Text>
       </View>
 
       <View style={styles.section}>
-        <Text variant="heading">Account</Text>
-        <Button variant="secondary" label="Sign out" onPress={signOut} />
-        <Button variant="quiet" label="Delete account" onPress={() => setConfirmDelete(true)} />
+        <Text variant="heading">{t('settings.account')}</Text>
+        <Button variant="secondary" label={t('common.signOut')} onPress={signOut} />
+        <Button variant="quiet" label={t('settings.delete')} onPress={() => setConfirmDelete(true)} />
         {error ? <Text muted>{error}</Text> : null}
       </View>
 
@@ -226,28 +236,28 @@ export default function SettingsScreen() {
 
       <Dialog
         visible={confirmUpgrade}
-        title="Upgrade to Lifetime?"
-        body={`${formatMoney(upgrade.displayPrice)}, paid once. Afterwards, cancel your yearly plan in your App Store or Google Play settings: apps can’t cancel subscriptions for you, and it would keep renewing.${simulated ? ' Simulator: no money is charged.' : ''}`}
+        title={t('settings.upgradeTitle')}
+        body={`${t('settings.upgradeBody', { price: formatMoney(upgrade.displayPrice) })}${simulated ? ` ${t('common.simNoMoney')}` : ''}`}
         onDismiss={() => setConfirmUpgrade(false)}
       >
         <Button
-          label={`Pay ${formatMoney(upgrade.displayPrice)}`}
+          label={t('common.pay', { price: formatMoney(upgrade.displayPrice) })}
           onPress={() => {
             upgradeToLifetime(upgrade.productId);
             setConfirmUpgrade(false);
           }}
         />
-        <Button variant="quiet" label="Not now" onPress={() => setConfirmUpgrade(false)} />
+        <Button variant="quiet" label={t('common.notNow')} onPress={() => setConfirmUpgrade(false)} />
       </Dialog>
 
       <Dialog
         visible={confirmDelete}
-        title="Delete your account?"
-        body="This permanently deletes your account, limits, goals and history. If you have a subscription, cancel it in your App Store or Google Play settings first — deleting the account doesn’t stop store billing."
+        title={t('settings.deleteTitle')}
+        body={t('settings.deleteBody')}
         onDismiss={() => setConfirmDelete(false)}
       >
-        <Button label="Keep my account" onPress={() => setConfirmDelete(false)} />
-        <Button variant="quiet" label="Delete permanently" onPress={onDelete} />
+        <Button label={t('settings.keepAccount')} onPress={() => setConfirmDelete(false)} />
+        <Button variant="quiet" label={t('settings.deletePermanently')} onPress={onDelete} />
       </Dialog>
     </Screen>
   );
@@ -256,3 +266,17 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   section: { gap: space.sm, marginBottom: space.md },
 });
+
+/**
+ * "Version 0.1.0 · updated 6 Dec, 07:51": tells testers which over-the-air
+ * update they're running (Expo Go keeps the old one until a full restart).
+ */
+function versionLine(): string {
+  const version = Constants.expoConfig?.version ?? '?';
+  const manifest = Constants.manifest2 as { createdAt?: string } | null | undefined;
+  const created = Updates.createdAt ?? (manifest?.createdAt ? new Date(manifest.createdAt) : null);
+  const date = created
+    ? created.toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : 'dev';
+  return t('settings.version', { version, date });
+}

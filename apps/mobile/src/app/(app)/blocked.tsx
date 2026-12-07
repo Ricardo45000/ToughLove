@@ -16,6 +16,8 @@ import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
 import { space, type, usePalette } from '@/ui/theme';
+import { intlLocale, listAnd, lowerNoun, t, tc } from '@/i18n';
+import { useLanguage } from '@/i18n/LanguageProvider';
 
 type Product = { minutes: number; productId: string; displayPrice: { amount: number; currency: string } };
 
@@ -26,6 +28,7 @@ type Product = { minutes: number; productId: string; displayPrice: { amount: num
  * back to ToughLove, paying, or the monthly reset.
  */
 export default function Blocked() {
+  useLanguage();
   const p = usePalette();
   const { target: targetKey, reason } = useLocalSearchParams<{ target: string; reason?: 'bedtime' }>();
   const { config } = useConfig();
@@ -55,8 +58,8 @@ export default function Blocked() {
 
   if (!target) {
     return (
-      <Screen footer={<Button variant="secondary" label="Close" onPress={() => router.back()} />}>
-        <Text muted>No limit set.</Text>
+      <Screen footer={<Button variant="secondary" label={t('common.close')} onPress={() => router.back()} />}>
+        <Text muted>{t('lock.noLimit')}</Text>
       </Screen>
     );
   }
@@ -68,26 +71,24 @@ export default function Blocked() {
   if (bedtimeNow || reason === 'bedtime') {
     const end = formatClock(state.settings.bedtime.end);
     return (
-      <Screen footer={<Button variant="secondary" label="Close" onPress={() => router.back()} />}>
+      <Screen footer={<Button variant="secondary" label={t('common.close')} onPress={() => router.back()} />}>
         <View style={styles.hero}>
           <Breathe>
             <Icon name="lock" size={36} color={p.ink} text={type.title} />
           </Breathe>
           <Text variant="title" accessibilityRole="header">
-            Bedtime
+            {t('lock.bedtime')}
           </Text>
-          <Text muted>
-            {name} {names.length > 1 ? 'rest' : 'rests'} until {end}. No extra time tonight, so there’s nothing to decide.
-          </Text>
+          <Text muted>{t('lock.bedtimeBody', { apps: name, end, count: names.length })}</Text>
           <Surface>
             <Text variant="small" muted>
-              Instead, right now
+              {t('lock.instead')}
             </Text>
-            <Text variant="heading">Put the phone down and breathe with the circle.</Text>
+            <Text variant="heading">{t('lock.bedtimeSuggestion')}</Text>
           </Surface>
           {!bedtimeNow ? (
             <Text variant="small" muted>
-              Preview: this is what the bedtime lock looks like.
+              {t('lock.bedtimePreview')}
             </Text>
           ) : null}
         </View>
@@ -98,14 +99,20 @@ export default function Blocked() {
   const status = statusOf(target);
   const locked = status.state === 'blocked';
   const goals = state.goals.categories
-    .map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.label.toLowerCase())
+    .map((id) => {
+      const label = config.onboarding.goals.categories.find((c) => c.id === id)?.label;
+      return label ? lowerNoun(tc(`goal.${id}`, label)) : undefined;
+    })
     .filter(Boolean);
   const suggestion = pickSuggestion(
     [
       ...state.goals.categories
-        .map((id) => config.onboarding.goals.categories.find((c) => c.id === id)?.suggestion)
+        .map((id) => {
+          const s = config.onboarding.goals.categories.find((c) => c.id === id)?.suggestion;
+          return s ? tc(`goal.${id}.suggestion`, s) : undefined;
+        })
         .filter((x): x is string => !!x),
-      ...(state.goals.freeText.trim() ? [`Time for: ${state.goals.freeText.trim()}`] : []),
+      ...(state.goals.freeText.trim() ? [t('lock.timeFor', { text: state.goals.freeText.trim() })] : []),
     ],
     today,
   );
@@ -153,34 +160,34 @@ export default function Blocked() {
 
   return (
     // The lock screen uses no accent colour: nothing here should feel like an alarm or a sale.
-    <Screen footer={<Button variant="secondary" label={locked ? 'Close' : 'Back to ToughLove'} onPress={() => router.back()} />}>
+    <Screen footer={<Button variant="secondary" label={locked ? t('common.close') : t('lock.back')} onPress={() => router.back()} />}>
       <View style={styles.hero}>
         <Breathe>
           <Icon name={locked ? 'lock' : 'unlock'} size={36} color={p.ink} text={type.title} />
         </Breathe>
         <Text variant="title" accessibilityRole="header">
           {locked
-            ? `${name} ${names.length > 1 ? 'are' : 'is'} locked for today`
+            ? t('lock.lockedTitle', { apps: name, count: names.length })
             : status.state === 'unlocked'
-              ? `${name} ${names.length > 1 ? 'are' : 'is'} unlocked for today`
+              ? t('lock.unlockedTitle', { apps: name, count: names.length })
               : extra > 0
-                ? `${name} unlocked: +${extra} min`
-                : `${name}: ${formatMinutes(status.remaining)} left`}
+                ? t('lock.extraTitle', { apps: name, time: formatMinutes(extra) })
+                : t('lock.leftTitle', { apps: name, time: formatMinutes(status.remaining) })}
         </Text>
         <Text muted>
           {locked
-            ? `You used your ${formatMinutes(target.limit)}${status.allowance > target.limit ? ` plus ${status.allowance - target.limit} min extra` : ''}. ${names.length > 1 ? 'They unlock' : 'It unlocks'} at midnight, in ${formatMinutes(minutesToMidnight)}.`
+            ? `${status.allowance > target.limit ? t('lock.usedPlus', { limit: formatMinutes(target.limit), extra: formatMinutes(status.allowance - target.limit) }) : t('lock.used', { limit: formatMinutes(target.limit) })} ${t('lock.unlocksIn', { count: names.length, time: formatMinutes(minutesToMidnight) })}`
             : status.state === 'unlocked'
-              ? 'Unlocked for the rest of today with your free reset.'
+              ? t('lock.resetUsedToday')
               : extra > 0
-                ? `${formatMinutes(status.remaining)} left today. It locks again when that runs out.`
-                : 'You’re within your limit.'}
+                ? t('lock.extraLeft', { time: formatMinutes(status.remaining) })
+                : t('lock.within')}
         </Text>
-        {locked && goals.length ? <Text muted>You wanted this time for {listJoin(goals as string[])}.</Text> : null}
+        {locked && goals.length ? <Text muted>{t('lock.wanted', { goals: listAnd(goals as string[]) })}</Text> : null}
         {locked && suggestion ? (
           <Surface>
             <Text variant="small" muted>
-              Instead, right now
+              {t('lock.instead')}
             </Text>
             <Text variant="heading">{suggestion}</Text>
           </Surface>
@@ -191,33 +198,34 @@ export default function Blocked() {
         <View style={styles.actions}>
           {maxPurchases > 0 && extraPurchasesLeft > 0 && packs.length === 0 ? (
             <Text variant="small" muted style={styles.center}>
-              It’s nearly midnight: {name} {names.length > 1 ? 'unlock' : 'unlocks'} in {minutesToMidnight} min.
+              {t('lock.nearlyMidnight', { apps: name, count: names.length, time: formatMinutes(minutesToMidnight) })}
             </Text>
           ) : maxPurchases > 0 && extraPurchasesLeft > 0 ? (
             <>
               <Text variant="small" muted>
-                Need a little more?{boughtToday > 0 ? ` ${extraPurchasesLeft} more ${extraPurchasesLeft === 1 ? 'purchase' : 'purchases'} possible today.` : ''}
+                {t('lock.needMore')}
+                {boughtToday > 0 ? ` ${t('lock.purchasesLeft', { count: extraPurchasesLeft })}` : ''}
               </Text>
               {packs.map((x) => (
                 <Button
                   key={x.productId}
                   variant="secondary"
-                  label={`+${x.minutes} min · ${formatMoney(x.displayPrice)}`}
+                  label={`+${formatMinutes(x.minutes)} · ${formatMoney(x.displayPrice)}`}
                   onPress={() => openPurchase(x)}
                 />
               ))}
             </>
           ) : maxPurchases > 0 ? (
             <Text variant="small" muted style={styles.center}>
-              That’s all the extra time for today. {name} {names.length > 1 ? 'unlock' : 'unlocks'} at midnight.
+              {t('lock.allExtra', { apps: name, count: names.length })}
             </Text>
           ) : null}
           {policy.maxResets > 0 ? (
             resetsLeft > 0 ? (
-              <Button variant="quiet" label={`Use my free reset (${resetsLeft} left this ${policy.period})`} onPress={() => setConfirmReset(true)} />
+              <Button variant="quiet" label={t('lock.useReset', { count: resetsLeft, when: t(`periodThis.${policy.period}`) })} onPress={() => setConfirmReset(true)} />
             ) : (
               <Text variant="small" muted style={styles.center}>
-                Free reset used. Next one on {nextReset.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.
+                {t('lock.resetUsed', { date: nextReset.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' }) })}
               </Text>
             )
           ) : null}
@@ -226,15 +234,15 @@ export default function Blocked() {
 
       <Dialog
         visible={!!buying}
-        title={buying ? `Buy ${buying.minutes} more minutes?` : ''}
+        title={buying ? t('lock.buyTitle', { time: formatMinutes(buying.minutes) }) : ''}
         body={
           buying
             ? [
                 boughtToday > 0
-                  ? `You already bought extra time today.${goals.length ? ` You wanted this time for ${listJoin(goals as string[])}.` : ''}`
+                  ? `${t('lock.alreadyBought')}${goals.length ? ` ${t('lock.wanted', { goals: listAnd(goals as string[]) })}` : ''}`
                   : null,
-                `${formatMoney(buying.displayPrice)}, charged once. ${name} ${names.length > 1 ? 'unlock' : 'unlocks'} for ${buying.minutes} minutes today.`,
-                simulated ? 'Simulator: no money is charged.' : null,
+                t('lock.buyBody', { price: formatMoney(buying.displayPrice), apps: name, count: names.length, time: formatMinutes(buying.minutes) }),
+                simulated ? t('common.simNoMoney') : null,
               ]
                 .filter(Boolean)
                 .join(' ')
@@ -243,26 +251,26 @@ export default function Blocked() {
         onDismiss={closePurchase}
       >
         {/* "Not now" is the easy, primary choice; paying takes the deliberate one. */}
-        <Button label="Not now" onPress={closePurchase} />
+        <Button label={t('common.notNow')} onPress={closePurchase} />
         <Button
           variant="quiet"
           disabled={wait > 0}
-          label={!buying ? 'Pay' : wait > 0 ? `Pay in ${wait} s` : `Pay ${formatMoney(buying.displayPrice)}`}
-          confirmLabel="Unlocked"
+          label={!buying ? t('lock.payPlain') : wait > 0 ? t('lock.payIn', { count: wait }) : t('common.pay', { price: formatMoney(buying.displayPrice) })}
+          confirmLabel={t('lock.unlockedConfirm')}
           onPress={onBuy}
         />
       </Dialog>
 
       <Dialog
         visible={confirmReset}
-        title="Use your free reset?"
-        body={`${name} stay${names.length > 1 ? '' : 's'} unlocked for the rest of today. You get ${policy.maxResets === 1 ? 'one' : policy.maxResets} per ${policy.period}.`}
+        title={t('lock.resetTitle')}
+        body={t('lock.resetBody', { apps: name, count: names.length, n: policy.maxResets, period: t(`period.${policy.period}`) })}
         onDismiss={() => setConfirmReset(false)}
       >
-        <Button label="Keep it locked" onPress={() => setConfirmReset(false)} />
+        <Button label={t('lock.keepLocked')} onPress={() => setConfirmReset(false)} />
         <Button
           variant="quiet"
-          label="Use reset"
+          label={t('lock.useResetShort')}
           onPress={() => {
             applyReset(target.key);
             setConfirmReset(false);
@@ -282,10 +290,7 @@ function untilMidnight(): number {
   return Math.max(0, Math.ceil((midnight.getTime() - now.getTime()) / 60_000));
 }
 
-function listJoin(items: string[]): string {
-  if (items.length <= 1) return items[0] ?? '';
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
+
 
 const styles = StyleSheet.create({
   hero: { gap: space.md, marginTop: space.xl },

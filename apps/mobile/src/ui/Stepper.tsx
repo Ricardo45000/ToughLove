@@ -4,6 +4,7 @@ import { formatMinutes } from '@/experience/format';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { hit, innerRadius, radius, space, type, usePalette } from './theme';
+import { t } from '@/i18n';
 
 const PAD = 4;
 
@@ -16,7 +17,7 @@ export function Stepper({
   min,
   max,
   format = formatMinutes,
-  unit = 'a day',
+  unit = t('stepper.aDay'),
   valueText,
   wrap = false,
 }: {
@@ -51,7 +52,7 @@ export function Stepper({
         onPress={() => set(value + dir * step)}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={dir < 0 ? `${step} minutes less` : `${step} minutes more`}
+        accessibilityLabel={dir < 0 ? t('stepper.less', { time: formatMinutes(step) }) : t('stepper.more', { time: formatMinutes(step) })}
         style={({ pressed }) => [styles.btn, { backgroundColor: p.raised, opacity: disabled ? 0.35 : pressed ? 0.7 : 1 }]}
       >
         <Icon name={dir < 0 ? 'minus' : 'plus'} color={p.ink} text={type.heading} />
@@ -64,7 +65,7 @@ export function Stepper({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ text: valueText ? valueText(value) : `${value} minutes a day` }}
+      accessibilityValue={{ text: valueText ? valueText(value) : t('settings.limitLine', { apps: label, time: formatMinutes(value) }) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === 'increment' ? step : -step))}
     >

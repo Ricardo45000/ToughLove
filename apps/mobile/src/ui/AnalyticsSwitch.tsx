@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getAnalyticsConsent, setAnalyticsConsent } from '@/lib/analytics';
 import { SwitchRow } from './SwitchRow';
+import { t } from '@/i18n';
 
 /** Opt-in for anonymous usage analytics (GDPR consent). Off until the user turns it on. */
 export function AnalyticsSwitch() {
@@ -10,8 +11,8 @@ export function AnalyticsSwitch() {
   }, []);
   return (
     <SwitchRow
-      label="Share anonymous usage"
-      detail="Which screens you reach and which plan you pick, to improve ToughLove. Never your email, your answers or your minutes. Off unless you turn it on."
+      label={t('analytics.label')}
+      detail={t('analytics.detail')}
       value={share}
       onChange={(on) => {
         setShare(on);
