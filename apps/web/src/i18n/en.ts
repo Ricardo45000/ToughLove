@@ -299,6 +299,8 @@ export const en = {
     open: 'Open ToughLove',
     nothingTitle: 'Nothing to open',
     nothingBody: 'This page finishes sign-in from an email link. Ask the app for a new link.',
+    testAppTitle: 'Open this link in the test app',
+    testAppBody: 'This sign-in link is for Expo Go, and this website isn’t set up to forward test-app links. Sign in again once that’s switched on, or use the installed app.',
   },
   listAnd: (items: string[]) => (items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`),
 };

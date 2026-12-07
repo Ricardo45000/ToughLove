@@ -29,7 +29,7 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   const query = params.toString();
   const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + location.hash;
 
-  type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string };
+  type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string; testAppTitle: string; testAppBody: string };
   const section = document.querySelector<HTMLElement>('[data-copy]');
   const copies = JSON.parse(section?.dataset.copy ?? '{}') as Record<string, Copy>;
   const lang = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in copies) ?? 'en';
@@ -48,7 +48,14 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   if (link) link.href = url;
   history.replaceState(null, '', location.pathname); // keep the code out of history
 
-  if (params.has('code') || params.has('error') || params.has('error_code') || location.hash.length > 1) {
+  // An Expo Go link this build won't forward: say so, instead of sending the
+  // phone to toughlove:// (which only the installed app answers).
+  const blockedTestLink = /^exps?:\/\//.test(requested) && !allowExpo;
+  if (blockedTestLink) {
+    if (title && copy) title.textContent = copy.testAppTitle;
+    if (msg && copy) msg.textContent = copy.testAppBody;
+    link?.remove();
+  } else if (params.has('code') || params.has('error') || params.has('error_code') || location.hash.length > 1) {
     location.replace(url);
   } else {
     if (title && copy) title.textContent = copy.nothingTitle;

@@ -281,6 +281,8 @@ export const pt: Strings = {
     open: 'Abrir o ToughLove',
     nothingTitle: 'Nada para abrir',
     nothingBody: 'Esta página conclui o início de sessão a partir de um link por e-mail. Peça um novo link na app.',
+    testAppTitle: 'Abra este link na app de teste',
+    testAppBody: 'Este link de início de sessão é para o Expo Go e este site não está configurado para reencaminhar links da app de teste. Inicie sessão de novo quando isso estiver ativo, ou use a app instalada.',
   },
   listAnd: and,
 };

@@ -279,6 +279,8 @@ export const pl: Strings = {
     open: 'Otwórz ToughLove',
     nothingTitle: 'Nie ma czego otworzyć',
     nothingBody: 'Ta strona kończy logowanie z\u00a0linku w\u00a0e-mailu. Poproś aplikację o\u00a0nowy link.',
+    testAppTitle: 'Otwórz ten link w\u00a0aplikacji testowej',
+    testAppBody: 'Ten link logowania jest dla Expo Go, a\u00a0ta strona nie przekazuje jeszcze linków aplikacji testowej. Zaloguj się ponownie, gdy to zostanie włączone, albo użyj zainstalowanej aplikacji.',
   },
   listAnd: (items: string[]) => (items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} i\u00a0${items[items.length - 1]}`),
 };

@@ -277,6 +277,8 @@ export const es: Strings = {
     open: 'Abrir ToughLove',
     nothingTitle: 'Nada que abrir',
     nothingBody: 'Esta página completa el inicio de sesión desde un enlace del correo. Pide un enlace nuevo en la app.',
+    testAppTitle: 'Abre este enlace en la app de prueba',
+    testAppBody: 'Este enlace de inicio de sesión es para Expo Go y esta web no está configurada para reenviar enlaces de la app de prueba. Vuelve a iniciar sesión cuando se active, o usa la app instalada.',
   },
   // "y" becomes "e" before an "i" sound ("Facebook e Instagram"), not before a diphthong ("y hielo").
   listAnd: (items: string[]) => {

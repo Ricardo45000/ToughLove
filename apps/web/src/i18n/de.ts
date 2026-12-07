@@ -277,6 +277,8 @@ export const de: Strings = {
     open: 'ToughLove öffnen',
     nothingTitle: 'Nichts zu öffnen',
     nothingBody: 'Diese Seite schließt die Anmeldung über einen E-Mail-Link ab. Fordere in der App einen neuen Link an.',
+    testAppTitle: 'Öffne diesen Link in der Test-App',
+    testAppBody: 'Dieser Anmeldelink ist für Expo Go, aber diese Website leitet Links der Test-App noch nicht weiter. Melde dich erneut an, sobald das eingeschaltet ist, oder nutze die installierte App.',
   },
   listAnd: (items: string[]) => (items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} und ${items[items.length - 1]}`),
 };
