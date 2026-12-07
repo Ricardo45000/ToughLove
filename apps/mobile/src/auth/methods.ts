@@ -61,8 +61,9 @@ export async function completeEmailLink(code: string): Promise<AuthResult> {
 }
 
 /**
- * Completes sign-in from an implicit-flow email link (Expo Go only). setSession
- * checks the tokens with Supabase, so a crafted link can't fake a session.
+ * Completes sign-in from an implicit-flow email link (Expo Go only; the callback
+ * parser rejects tokens in store builds). setSession checks the tokens are real,
+ * not whose account they belong to, so never call it while signed in.
  */
 export async function completeEmailLinkTokens(accessToken: string, refreshToken: string): Promise<AuthResult> {
   const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });

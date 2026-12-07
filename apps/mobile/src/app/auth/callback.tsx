@@ -22,7 +22,10 @@ export default function AuthCallbackScreen() {
   const { session } = useAuth();
   const params = useLocalSearchParams();
   const url = Linking.useLinkingURL();
-  const result = parseAuthCallback(url, params);
+  const parsed = parseAuthCallback(url, params);
+  // Never swap an existing session for one carried in a link: that would be
+  // someone else's account. Sign out first to use a different one.
+  const result = session && parsed.kind === 'tokens' ? ({ kind: 'none' } as const) : parsed;
   const [error, setError] = useState<string | null>(result.kind === 'error' ? result.message : null);
   const started = useRef(false);
 
@@ -36,7 +39,7 @@ export default function AuthCallbackScreen() {
     });
   }, [result]);
 
-  if (session && result.kind !== 'code' && result.kind !== 'tokens') return <Redirect href="/" />;
+  if (session && result.kind !== 'code') return <Redirect href="/" />;
 
   if (error || result.kind === 'none') {
     return (

@@ -1,6 +1,7 @@
 import * as Linking from 'expo-linking';
 import { env } from '@/lib/env';
 import { t, type TKey } from '@/i18n';
+import { emailLinkFlow } from '@/lib/emailLinkFlow';
 
 /**
  * Email sign-in link support. Supabase's free plan won't let us edit email
@@ -39,8 +40,17 @@ const FRIENDLY: Record<string, TKey> = {
   access_denied: 'auth.linkInvalid',
 };
 
-/** Reads `code` or an error from the query string and/or the #fragment of the callback URL. */
-export function parseAuthCallback(url: string | null | undefined, routeParams: Record<string, string | string[] | undefined> = {}): CallbackResult {
+/**
+ * Reads `code` or an error from the query string and/or the #fragment of the callback URL.
+ * Session tokens in a link are only accepted when this build uses the implicit flow
+ * (Expo Go). Store builds use PKCE, so tokens there can only come from a crafted
+ * link that would sign the phone into someone else's account.
+ */
+export function parseAuthCallback(
+  url: string | null | undefined,
+  routeParams: Record<string, string | string[] | undefined> = {},
+  flow: 'pkce' | 'implicit' = emailLinkFlow(),
+): CallbackResult {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(routeParams)) {
     const value = Array.isArray(v) ? v[0] : v;
@@ -60,6 +70,6 @@ export function parseAuthCallback(url: string | null | undefined, routeParams: R
   if (code) return { kind: 'code', code };
   const accessToken = params.get('access_token');
   const refreshToken = params.get('refresh_token');
-  if (accessToken && refreshToken) return { kind: 'tokens', accessToken, refreshToken };
+  if (flow === 'implicit' && accessToken && refreshToken) return { kind: 'tokens', accessToken, refreshToken };
   return { kind: 'none' };
 }

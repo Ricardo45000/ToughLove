@@ -27,12 +27,18 @@ describe('email link callback', () => {
   });
 
   it('reads an implicit-flow session from the #fragment (Expo Go)', () => {
-    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at&expires_in=3600&refresh_token=rt&token_type=bearer&type=magiclink')).toEqual({
+    const link = 'exp://u.expo.dev/p/--/auth/callback#access_token=at&expires_in=3600&refresh_token=rt&token_type=bearer&type=magiclink';
+    expect(parseAuthCallback(link, {}, 'implicit')).toEqual({
       kind: 'tokens',
       accessToken: 'at',
       refreshToken: 'rt',
     });
-    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at')).toEqual({ kind: 'none' });
+    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at', {}, 'implicit')).toEqual({ kind: 'none' });
+  });
+
+  it('ignores session tokens in store builds (PKCE), so a crafted link cannot swap accounts', () => {
+    expect(parseAuthCallback('toughlove://auth/callback#access_token=at&refresh_token=rt', {}, 'pkce')).toEqual({ kind: 'none' });
+    expect(parseAuthCallback('toughlove://auth/callback#access_token=at&refresh_token=rt')).toEqual({ kind: 'none' });
   });
 
   it('reports a link with nothing in it', () => {
