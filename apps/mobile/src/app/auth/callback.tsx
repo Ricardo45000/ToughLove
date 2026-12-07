@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { parseAuthCallback } from '@/auth/callback';
-import { completeEmailLink } from '@/auth/methods';
+import { completeEmailLink, completeEmailLinkTokens } from '@/auth/methods';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -27,15 +27,16 @@ export default function AuthCallbackScreen() {
   const started = useRef(false);
 
   useEffect(() => {
-    if (result.kind !== 'code' || started.current) return;
+    if ((result.kind !== 'code' && result.kind !== 'tokens') || started.current) return;
     started.current = true;
-    completeEmailLink(result.code).then((res) => {
+    const done = result.kind === 'code' ? completeEmailLink(result.code) : completeEmailLinkTokens(result.accessToken, result.refreshToken);
+    void done.then((res) => {
       if (res.ok) router.replace('/');
       else setError(res.message);
     });
   }, [result]);
 
-  if (session && result.kind !== 'code') return <Redirect href="/" />;
+  if (session && result.kind !== 'code' && result.kind !== 'tokens') return <Redirect href="/" />;
 
   if (error || result.kind === 'none') {
     return (
@@ -51,7 +52,7 @@ export default function AuthCallbackScreen() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, backgroundColor: p.bg }} accessibilityLiveRegion="polite">
       <ActivityIndicator color={p.accent} />
-      <Text muted>Signing you in…</Text>
+      <Text muted>{t('callback.signingIn')}</Text>
     </View>
   );
 }

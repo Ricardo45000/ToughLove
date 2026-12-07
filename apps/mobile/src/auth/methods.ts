@@ -60,6 +60,20 @@ export async function completeEmailLink(code: string): Promise<AuthResult> {
   return { ok: true };
 }
 
+/**
+ * Completes sign-in from an implicit-flow email link (Expo Go only). setSession
+ * checks the tokens with Supabase, so a crafted link can't fake a session.
+ */
+export async function completeEmailLinkTokens(accessToken: string, refreshToken: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) {
+    track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
+    return fail(t('auth.linkFailed'));
+  }
+  track('sign_in_succeeded', { method: 'email' });
+  return { ok: true };
+}
+
 /** Step 2 of email sign-in, when the email shows a 6-digit code. */
 export async function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
   const token = code.replace(/\D/g, '');

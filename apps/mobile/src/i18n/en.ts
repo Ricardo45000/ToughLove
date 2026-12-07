@@ -256,6 +256,7 @@ const ui = {
   "callback.back": "Back to sign-in",
   "callback.title": "Couldn’t sign you in",
   "callback.incomplete": "This link is incomplete. Ask for a new one from the app.",
+  "callback.signingIn": "Signing you in…",
   "auth.linkExpired": "That link has expired. Ask for a new one.",
   "auth.linkInvalid": "That link is no longer valid. Ask for a new one.",
   "auth.failed": "Sign-in failed. Please try again.",

@@ -261,6 +261,7 @@ const pl: Catalog = {
   "callback.back": "Wróć do logowania",
   "callback.title": "Nie udało się zalogować",
   "callback.incomplete": "Ten link jest niepełny. Poproś o\u00a0nowy w\u00a0aplikacji.",
+  "callback.signingIn": "Logowanie…",
   "auth.linkExpired": "Ten link wygasł. Poproś o\u00a0nowy.",
   "auth.linkInvalid": "Ten link jest już nieważny. Poproś o\u00a0nowy.",
   "auth.failed": "Logowanie się nie udało. Spróbuj ponownie.",

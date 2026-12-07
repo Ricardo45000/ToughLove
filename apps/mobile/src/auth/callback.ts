@@ -27,7 +27,12 @@ export function buildAuthRedirect(pageUrl: string, deepLink: string): string {
   return `${pageUrl}${pageUrl.includes('?') ? '&' : '?'}to=${encodeURIComponent(deepLink)}`;
 }
 
-export type CallbackResult = { kind: 'code'; code: string } | { kind: 'error'; message: string } | { kind: 'none' };
+export type CallbackResult =
+  | { kind: 'code'; code: string }
+  /** Implicit flow (Expo Go only): the link carries the session itself. */
+  | { kind: 'tokens'; accessToken: string; refreshToken: string }
+  | { kind: 'error'; message: string }
+  | { kind: 'none' };
 
 const FRIENDLY: Record<string, TKey> = {
   otp_expired: 'auth.linkExpired',
@@ -52,5 +57,9 @@ export function parseAuthCallback(url: string | null | undefined, routeParams: R
     return { kind: 'error', message: t(FRIENDLY[errorCode] ?? 'auth.failed') };
   }
   const code = params.get('code');
-  return code ? { kind: 'code', code } : { kind: 'none' };
+  if (code) return { kind: 'code', code };
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+  if (accessToken && refreshToken) return { kind: 'tokens', accessToken, refreshToken };
+  return { kind: 'none' };
 }

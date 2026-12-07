@@ -257,6 +257,7 @@ const pt: Catalog = {
   "callback.back": "Voltar ao início de sessão",
   "callback.title": "Não foi possível iniciar sessão",
   "callback.incomplete": "Este link está incompleto. Peça um novo na app.",
+  "callback.signingIn": "A iniciar sessão…",
   "auth.linkExpired": "Este link expirou. Peça um novo.",
   "auth.linkInvalid": "Este link já não é válido. Peça um novo.",
   "auth.failed": "O início de sessão falhou. Tente outra vez.",

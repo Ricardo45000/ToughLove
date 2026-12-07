@@ -257,6 +257,7 @@ const de: Catalog = {
   "callback.back": "Zurück zur Anmeldung",
   "callback.title": "Anmeldung nicht möglich",
   "callback.incomplete": "Dieser Link ist unvollständig. Fordere in der App einen neuen an.",
+  "callback.signingIn": "Du wirst angemeldet…",
   "auth.linkExpired": "Dieser Link ist abgelaufen. Fordere einen neuen an.",
   "auth.linkInvalid": "Dieser Link gilt nicht mehr. Fordere einen neuen an.",
   "auth.failed": "Anmeldung fehlgeschlagen. Versuch es noch einmal.",

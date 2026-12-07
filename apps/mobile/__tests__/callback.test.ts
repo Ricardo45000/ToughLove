@@ -26,6 +26,15 @@ describe('email link callback', () => {
     expect(parseAuthCallback('toughlove://auth/callback?error=server_error&error_description=Boom')).toEqual({ kind: 'error', message: 'Sign-in failed. Please try again.' });
   });
 
+  it('reads an implicit-flow session from the #fragment (Expo Go)', () => {
+    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at&expires_in=3600&refresh_token=rt&token_type=bearer&type=magiclink')).toEqual({
+      kind: 'tokens',
+      accessToken: 'at',
+      refreshToken: 'rt',
+    });
+    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at')).toEqual({ kind: 'none' });
+  });
+
   it('reports a link with nothing in it', () => {
     expect(parseAuthCallback('toughlove://auth/callback')).toEqual({ kind: 'none' });
   });

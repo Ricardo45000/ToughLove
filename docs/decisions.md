@@ -98,6 +98,12 @@ or code.
   platforms. Tone stays calm ("Maybe not yet, and that's fine"); the edge
   belongs in marketing, not on the rejection screen. Analytics (opt-in
   only): `not_ready_done`, `not_ready_continued`, `not_ready_check_back`.
+- **Email links in Expo Go use the implicit flow** (Dec 2026). Store builds
+  keep PKCE. Supabase logs showed the link verified but no code exchange:
+  Expo Go opened it in a copy of the app without the saved PKCE key
+  ("code verifier missing"). In Expo Go only, the link now carries the session
+  in the #fragment (never sent to a server; the website page forwards it and
+  clears it from history), and the app checks it with `setSession`.
 - **Ideas from the 7 Dec review, not decided:** limits on how often an app
   is opened (Android can count opens; iOS Screen Time only reports time, so
   iOS would rely on the mindful pause); showing what extra time has cost

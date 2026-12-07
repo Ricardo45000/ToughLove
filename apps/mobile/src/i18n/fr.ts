@@ -257,6 +257,7 @@ const fr: Catalog = {
   "callback.back": "Retour à la connexion",
   "callback.title": "Connexion impossible",
   "callback.incomplete": "Ce lien est incomplet. Demandez-en un nouveau depuis l’app.",
+  "callback.signingIn": "Connexion en cours…",
   "auth.linkExpired": "Ce lien a expiré. Demandez-en un nouveau.",
   "auth.linkInvalid": "Ce lien n’est plus valide. Demandez-en un nouveau.",
   "auth.failed": "La connexion a échoué. Réessayez.",
