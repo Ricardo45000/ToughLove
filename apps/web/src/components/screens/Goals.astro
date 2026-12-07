@@ -1,29 +1,35 @@
 ---
 import Icon from '../Icon.astro';
-import { goals } from '../../lib/site';
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s, goals } = site(Astro.props.lang);
+const t = s.screens;
 const icons = { sleep: 'moon', fitness: 'leaf', family: 'people', hobbies: 'eye', reading: 'book' } as const;
 const selected = new Set(['sleep', 'family', 'reading']);
 ---
 
 <div class="s">
-  <div class="s-title">What will you do with it?</div>
-  <p class="s-small">Pick up to three.</p>
+  <div class="s-title">{t.goalsTitle}</div>
+  <p class="s-small">{t.goalsPick}</p>
   <div class="chips">
     {
       goals.map((g) => (
         <span class:list={['s-chip', { 's-chip--on': selected.has(g.id) }]}>
-          <Icon name={selected.has(g.id) ? 'check' : icons[g.id]} />
+          <Icon name={selected.has(g.id) ? 'check' : icons[g.id as keyof typeof icons]} />
           {g.label}
         </span>
       ))
     }
   </div>
   <div class="s-card">
-    <div class="s-small">At your new limit, that’s about</div>
-    <div class="s-big">5 h a week</div>
-    <div class="s-small">back for sleep, family and reading.</div>
+    <div class="s-small">{t.goalsAbout}</div>
+    <div class="s-big">{t.goalsWeek}</div>
+    <div class="s-small">{t.goalsFor}</div>
   </div>
-  <div class="s-foot"><div class="s-btn">Continue</div></div>
+  <div class="s-foot"><div class="s-btn">{t.continue}</div></div>
 </div>
 
 <style>

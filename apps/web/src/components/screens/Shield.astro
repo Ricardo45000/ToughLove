@@ -4,13 +4,17 @@
  * confirm and the lock icon swaps (blurred crossfade) to unlocked.
  */
 import Icon from '../Icon.astro';
-import { extraTime, reset, trackedApps } from '../../lib/site';
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
 interface Props {
+  lang: Locale;
   interactive?: boolean;
 }
-const { interactive } = Astro.props;
+const { lang, interactive } = Astro.props;
+const { s, ctx, extraTime } = site(lang);
+const t = s.screens;
 const first = extraTime[0]!;
-const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'week' ? 'this week' : 'today';
+const buy = `+${first.minutes}\u00a0${s.units.min} · ${first.price}`;
 ---
 
 <div class="s shield" data-shield={interactive ? '' : undefined}>
@@ -19,8 +23,8 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
       <span data-icon="lock"><Icon name="lock" /></span>
       <span data-icon="unlock" data-state="out"><Icon name="unlock" /></span>
     </span>
-    <div class="shield__title" data-shield-title>{trackedApps[0]} is resting</div>
-    <p class="muted" data-shield-body>You’ve used today’s 30 minutes. It opens again at midnight.</p>
+    <div class="shield__title" data-shield-title>{t.resting(ctx.firstApp)}</div>
+    <p class="muted" data-shield-body>{t.used}</p>
   </div>
   <div class="s-foot">
     {
@@ -29,25 +33,17 @@ const resetLabel = reset.period === 'month' ? 'this month' : reset.period === 'w
           <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12.5 9.5 17 19 7.5" />
           </svg>
-          <span data-buy-label>
-            +{first.minutes} min · {first.price}
-          </span>
+          <span data-buy-label>{buy}</span>
         </button>
       ) : (
-        <div class="s-btn">
-          +{first.minutes} min · {first.price}
-        </div>
+        <div class="s-btn">{buy}</div>
       )
     }
     {
       interactive ? (
-        <button type="button" class="s-btn s-btn--quiet" data-reset>
-          Use free reset ({reset.maxResets} left {resetLabel})
-        </button>
+        <button type="button" class="s-btn s-btn--quiet" data-reset>{t.useReset(ctx)}</button>
       ) : (
-        <div class="s-btn s-btn--quiet">
-          Use free reset ({reset.maxResets} left {resetLabel})
-        </div>
+        <div class="s-btn s-btn--quiet">{t.useReset(ctx)}</div>
       )
     }
   </div>

@@ -1,10 +1,16 @@
 ---
-import { plans } from '../../lib/site';
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s, ctx, plans } = site(Astro.props.lang);
+const t = s.screens;
 ---
 
 <div class="s">
-  <div class="s-title">Start with 7 days free</div>
-  <p class="s-small">Cancel any time in your store settings.</p>
+  <div class="s-title">{t.paywallTitle(ctx)}</div>
+  <p class="s-small">{t.paywallCancel}</p>
   {
     plans.map((p) => (
       <div class:list={['s-option', 'plan', { 's-option--on': p.highlighted }]}>
@@ -20,8 +26,8 @@ import { plans } from '../../lib/site';
     ))
   }
   <div class="s-foot">
-    <div class="s-btn">Start free trial</div>
-    <div class="s-btn s-btn--quiet">Restore purchases</div>
+    <div class="s-btn">{t.startTrial}</div>
+    <div class="s-btn s-btn--quiet">{t.restore}</div>
   </div>
 </div>
 

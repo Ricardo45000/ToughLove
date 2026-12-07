@@ -1,12 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { LOCALES, strings } from '../../i18n';
+const c = strings('en').callback;
+// Email links have no language in them, so the page follows the phone's.
+const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).callback])));
 ---
 
-<Base title="Signing in · ToughLove" description="Returning you to the ToughLove app.">
-  <section class="wrap cb">
-    <h1 data-title>Opening ToughLove…</h1>
-    <p class="lede" data-msg>If nothing happens, tap the button below. Open this link on the phone where you asked for it.</p>
-    <p><a class="btn" href="toughlove://auth/callback" data-open>Open ToughLove</a></p>
+<Base lang="en" path="/auth/callback" title={`${c.title} · ToughLove`} description={c.description} single noindex>
+  <section class="wrap cb" data-copy={all}>
+    <h1 data-title>{c.opening}</h1>
+    <p class="lede" data-msg>{c.hint}</p>
+    <p><a class="btn" href="toughlove://auth/callback" data-open>{c.open}</a></p>
   </section>
 </Base>
 
@@ -25,17 +29,30 @@ import Base from '../../layouts/Base.astro';
   const query = params.toString();
   const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + location.hash;
 
+  type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string };
+  const section = document.querySelector<HTMLElement>('[data-copy]');
+  const copies = JSON.parse(section?.dataset.copy ?? '{}') as Record<string, Copy>;
+  const lang = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in copies) ?? 'en';
+  const copy = copies[lang] ?? copies.en;
+  const title = document.querySelector('[data-title]');
+  const msg = document.querySelector('[data-msg]');
+  if (copy && lang !== 'en') {
+    document.documentElement.lang = lang;
+    document.title = `${copy.title} · ToughLove`;
+    if (title) title.textContent = copy.opening;
+    if (msg) msg.textContent = copy.hint;
+  }
+
   const link = document.querySelector<HTMLAnchorElement>('[data-open]');
+  if (link && copy && lang !== 'en') link.textContent = copy.open;
   if (link) link.href = url;
   history.replaceState(null, '', location.pathname); // keep the code out of history
 
   if (params.has('code') || params.has('error') || params.has('error_code') || location.hash.length > 1) {
     location.replace(url);
   } else {
-    const title = document.querySelector('[data-title]');
-    const msg = document.querySelector('[data-msg]');
-    if (title) title.textContent = 'Nothing to open';
-    if (msg) msg.textContent = 'This page finishes sign-in from an email link. Ask the app for a new link.';
+    if (title && copy) title.textContent = copy.nothingTitle;
+    if (msg && copy) msg.textContent = copy.nothingBody;
   }
 </script>
 

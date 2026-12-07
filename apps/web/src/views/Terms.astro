@@ -1,0 +1,14 @@
+---
+import Prose from '../layouts/Prose.astro';
+import type { Locale } from '../i18n';
+import { site } from '../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { s, ctx } = site(lang);
+---
+
+<Prose lang={lang} path="/terms" title={s.terms.title} description={s.terms.description} updated="2026-11-30" legalText>
+  <Fragment set:html={s.terms.body(ctx)} />
+</Prose>

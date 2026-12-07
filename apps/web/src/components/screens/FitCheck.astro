@@ -1,9 +1,19 @@
+---
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s } = site(Astro.props.lang);
+const t = s.screens;
+---
+
 <div class="s">
-  <div class="s-bar" style="height: 4px" role="img" aria-label="Question 3 of 6"><span style="width: 50%"></span></div>
-  <div class="s-small">Fit check · 3 of 6</div>
-  <div class="s-title" style="font-size: 21px">Would paying for extra time make you stop and think?</div>
-  <p class="s-small">ToughLove charges a small fee to unlock more time once you hit your limit.</p>
-  <div class="s-option s-option--on">Yes <span>●</span></div>
-  <div class="s-option">No <span class="muted">○</span></div>
-  <div class="s-foot"><div class="s-btn">Continue</div></div>
+  <div class="s-bar" style="height: 4px" role="img" aria-label={t.fitProgress}><span style="width: 50%"></span></div>
+  <div class="s-small">{t.fitStep}</div>
+  <div class="s-title" style="font-size: 21px">{t.fitQuestion}</div>
+  <p class="s-small">{t.fitHelper}</p>
+  <div class="s-option s-option--on">{t.yes} <span>●</span></div>
+  <div class="s-option">{t.no} <span class="muted">○</span></div>
+  <div class="s-foot"><div class="s-btn">{t.continue}</div></div>
 </div>

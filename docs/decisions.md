@@ -26,6 +26,18 @@ or code.
   - Android: from the usage poller.
   - Limits of 5 minutes or less get no warning.
 
+- **The website speaks the app's six languages** (decided Dec 2026, owner:
+  "get the language switch on the website"). English at `/`, the others at
+  `/fr`, `/de`, `/es`, `/pt`, `/pl`, with hreflang links for search engines.
+  A language menu in the header keeps you on the same page. First visit to an
+  English page: the browser's first language is followed if we have it; a
+  choice in the menu is remembered in localStorage (on the device only,
+  stated in the privacy policy; no cookie). Explicit language URLs and
+  sign-in links are never redirected; the sign-in page follows the phone's
+  language. Legal pages are translated too, with a note that the English
+  version applies; natives (and ideally a lawyer, for privacy and terms)
+  check them before launch. Copy: `apps/web/src/i18n/*.ts`.
+
 ## Open decisions (DECIDE)
 0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
    22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
