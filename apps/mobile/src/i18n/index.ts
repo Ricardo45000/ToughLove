@@ -3,6 +3,7 @@ import de from './de';
 import en, { type Catalog, type UIKey } from './en';
 import es from './es';
 import fr from './fr';
+import pl from './pl';
 import pt from './pt';
 
 /**
@@ -19,7 +20,7 @@ import pt from './pt';
  * there is one, else the config's own text. So a new question added in
  * remote config shows in English until it's translated here.
  */
-export const LOCALES = ['en', 'fr', 'de', 'es', 'pt'] as const;
+export const LOCALES = ['en', 'fr', 'de', 'es', 'pt', 'pl'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type TKey = UIKey;
 export type LanguageChoice = 'system' | Locale;
@@ -31,9 +32,10 @@ export const LANGUAGE_NAMES: Record<Locale, string> = {
   de: 'Deutsch',
   es: 'Español',
   pt: 'Português',
+  pl: 'Polski',
 };
 
-const catalogs: Record<Locale, Catalog> = { en, fr, de, es, pt };
+const catalogs: Record<Locale, Catalog> = { en, fr, de, es, pt, pl };
 
 const isLocale = (x: string | null | undefined): x is Locale => !!x && (LOCALES as readonly string[]).includes(x);
 
@@ -76,19 +78,32 @@ function interpolate(text: string, params?: Params): string {
 }
 
 /**
- * Plurals: a value written "one text|other text" picks by `count` with the
- * language's plural rules (Intl.PluralRules), e.g. "{count} day|{count} days".
+ * Plural forms each language writes, in order, separated by "|".
+ * English-like: "1 day|{count} days". Polish has three:
+ * "{count} minuta|{count} minuty|{count} minut" (1 / 2–4 / 5+, 12–14 too).
+ * The form is chosen with Intl.PluralRules, so the rules are the language's own.
  */
+export const PLURAL_FORMS: Record<Locale, readonly Intl.LDMLPluralRule[]> = {
+  en: ['one', 'other'],
+  fr: ['one', 'other'],
+  de: ['one', 'other'],
+  es: ['one', 'other'],
+  pt: ['one', 'other'],
+  pl: ['one', 'few', 'many'],
+};
+
 function pick(text: string, params?: Params): string {
   if (!text.includes('|') || params?.count === undefined) return text;
-  const [one, other] = text.split('|') as [string, string];
-  let rule = 'other';
+  const forms = text.split('|');
+  const n = Number(params.count);
+  let rule: Intl.LDMLPluralRule = n === 1 ? 'one' : 'other';
   try {
-    rule = new Intl.PluralRules(current).select(Number(params.count));
+    rule = new Intl.PluralRules(current).select(n);
   } catch {
-    rule = Number(params.count) === 1 ? 'one' : 'other';
+    // Old engine without PluralRules: the simple rule above.
   }
-  return rule === 'one' ? one : other;
+  const index = PLURAL_FORMS[current].indexOf(rule);
+  return forms[index === -1 ? forms.length - 1 : index] ?? forms[forms.length - 1]!;
 }
 
 export function t(key: TKey, params?: Params): string {

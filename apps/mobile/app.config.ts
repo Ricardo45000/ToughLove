@@ -80,7 +80,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // (an Arabic phone gets English text, not a mirrored English layout).
     [
       "expo-localization",
-      { supportedLocales: ["en", "fr", "de", "es", "pt"], supportsRTL: false },
+      { supportedLocales: ["en", "fr", "de", "es", "pt", "pl"], supportsRTL: false },
     ],
     "expo-apple-authentication",
     // Local notifications only: no push entitlement (aps-environment).

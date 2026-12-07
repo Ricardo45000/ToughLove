@@ -69,8 +69,8 @@ or code.
   logos: real icons come from the phone itself.
 
 - **Languages** (decided Dec 2026, owner: "Phone + Settings"; "I draft,
-  natives check"). English, French, German, Spanish (Spain, "tú") and
-  Portuguese (Portugal). The app follows the phone's language (English when
+  natives check"). English, French, German, Spanish (Spain, "tú"),
+  Portuguese (Portugal) and Polish (informal "ty", added Dec 2026). The app follows the phone's language (English when
   it isn't one of these) and Settings > Language and privacy can override it,
   per device. Tone: informal "du"/"tú" in German and Spanish; "vous" in
   French; "você"-free third person in Portuguese. Catalogs live in

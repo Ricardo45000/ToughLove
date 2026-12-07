@@ -119,8 +119,8 @@ Every push to GitHub then publishes the app by itself
 - [ ] **Translations review** before release: a native speaker reads each
       language in the app (Settings > Language and privacy switches it
       instantly) and sends corrections. French, German, Spanish (Spain),
-      Portuguese (Portugal). Files: `apps/mobile/src/i18n/fr.ts`, `de.ts`,
-      `es.ts`, `pt.ts` (only the text in quotes changes; keep `{words}`
+      Portuguese (Portugal), Polish. Files: `apps/mobile/src/i18n/fr.ts`, `de.ts`,
+      `es.ts`, `pt.ts`, `pl.ts` (only the text in quotes changes; keep `{words}`
       like `{time}` as they are; `docs/translation-guide.md` explains the
       deliberate choices). Want Brazilian Portuguese too? Tell me.
 

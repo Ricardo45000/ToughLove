@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { DEFAULT_CONFIG } from '../src/config/defaults';
-import { catalogs, listAnd, LOCALES, lowerNoun, setLocale, t, tc } from '../src/i18n';
+import { catalogs, listAnd, LOCALES, lowerNoun, PLURAL_FORMS, setLocale, t, tc } from '../src/i18n';
 
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 const { config: enConfig, ...enUi } = catalogs.en;
 
 /** Every remote-config string the app passes to tc(), with its key. */
@@ -45,7 +45,8 @@ describe('i18n catalogs', () => {
     for (const [key, en] of Object.entries({ ...enUi, ...enConfig })) {
       const text = (ui as Record<string, string>)[key] ?? config[key]!;
       expect([key, placeholders(text)]).toEqual([key, placeholders(en)]);
-      expect([key, text.split('|').length]).toEqual([key, en.split('|').length]);
+      const forms = en.includes('|') ? PLURAL_FORMS[locale].length : 1;
+      expect([key, text.split('|').length]).toEqual([key, forms]);
       expect([key, text.trim().length > 0]).toEqual([key, true]);
     }
   });
@@ -106,5 +107,20 @@ describe('t()', () => {
     expect(t('lock.useReset', { count: 1, when: t('periodThis.week') })).toBe('Usar mi reinicio gratis (queda 1 esta semana)');
     setLocale('fr');
     expect(t('lock.useReset', { count: 1, when: t('periodThis.week') })).toBe('Utiliser ma remise à zéro gratuite (encore 1 cette semaine)');
+  });
+
+  it('uses all three Polish plural forms, including 12–14 and 22', () => {
+    setLocale('pl');
+    expect(t('notif.warnTitle', { count: 1 })).toBe('Została 1 minuta');
+    expect(t('notif.warnTitle', { count: 2 })).toBe('Zostały 2 minuty');
+    expect(t('notif.warnTitle', { count: 5 })).toBe('Zostało 5 minut');
+    expect(t('notif.warnTitle', { count: 12 })).toBe('Zostało 12 minut');
+    expect(t('notif.warnTitle', { count: 22 })).toBe('Zostały 22 minuty');
+    expect(t('plan.everyMonths', { count: 3 })).toBe('co 3 miesiące');
+  });
+
+  it('keeps Polish one-letter words off the end of a line', () => {
+    setLocale('pl');
+    expect(listAnd(['Instagram', 'TikTok'])).toBe('Instagram i\u00a0TikTok');
   });
 });
