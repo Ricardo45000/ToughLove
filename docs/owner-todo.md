@@ -75,8 +75,13 @@ Every push to GitHub then publishes the app by itself
 ## 3. Supabase (before inviting real users)
 - [ ] Dashboard > Authentication > **Confirm email: on** (matches
       `supabase/config.toml`).
-- [ ] Authentication > URL configuration: **remove `exp://**`** before
-      release (keep only `toughlove://**` and the website callback).
+- [ ] Authentication > URL configuration: the app always sends the email
+      link through the website, so the only Redirect URL needed is the
+      website's `/auth/callback`. **Remove `exp://**`, the specific `exp://…`
+      entry and `toughlove://**`** (worth doing now: with `exp://**` allowed,
+      anyone can ask for a sign-in link that delivers a tester's session to
+      their own Expo Go project). Then sign in once in Expo Go to check it
+      still works.
 - [ ] Deploy the `delete-account` function and set its secrets (Dashboard >
       Edge Functions > Secrets, never in the repo): `APPLE_TEAM_ID`,
       `APPLE_KEY_ID`, `APPLE_CLIENT_ID`, `APPLE_PRIVATE_KEY`,
