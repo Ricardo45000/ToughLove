@@ -1,5 +1,10 @@
 // Cloudflare Workers static-assets deploy (used by Workers Builds: `npx wrangler deploy`).
 // public/_headers is copied into dist and applied by Cloudflare.
+// Build variable (Settings > Builds > Variables, read at build time):
+//   PUBLIC_ALLOW_EXPO_LINKS=true lets /auth/callback forward sign-in links to
+//   Expo Go (exp://). Testing only: delete it before launch.
+// Only website/landing (and later main) contains apps/web: builds of other
+// branches fail with "root directory not found", which is harmless.
 {
   "name": "toughlove",
   "compatibility_date": "2026-11-01",
