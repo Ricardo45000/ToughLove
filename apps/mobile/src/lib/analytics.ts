@@ -14,6 +14,9 @@ import { keys, readJson, writeJson } from './storage';
 export type AnalyticsEvent =
   | { name: 'onboarding_step_viewed'; props: { step: string; index: number; total: number } }
   | { name: 'onboarding_completed'; props: { outcome: 'ready' | 'not_ready'; score: number } }
+  | { name: 'not_ready_done'; props: { check_back: boolean } }
+  | { name: 'not_ready_continued'; props: { from: 'alternatives' | 'closed' } }
+  | { name: 'not_ready_check_back'; props: { on: boolean } }
   | { name: 'age_gate_result'; props: { passed: boolean } }
   | { name: 'sign_in_started'; props: { method: AuthMethod } }
   | { name: 'sign_in_succeeded'; props: { method: AuthMethod } }

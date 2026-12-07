@@ -165,8 +165,10 @@ export async function deleteAccount(): Promise<AuthResult> {
   const appleCode = await appleAuthorizationCode();
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', body: appleCode ? { appleAuthorizationCode: appleCode } : {} });
   if (error) return fail(t('auth.deleteFailed'));
-  if (userId) await remove(keys.experience(userId));
+  // Sign out first, so this account's store unmounts and can't write its data
+  // back after the removal.
   resetAnalytics();
   await supabase.auth.signOut({ scope: 'local' });
+  if (userId) await remove(keys.experience(userId));
   return { ok: true };
 }

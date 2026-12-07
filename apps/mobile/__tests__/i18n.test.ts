@@ -24,6 +24,8 @@ function configCopy(): Record<string, string> {
   o.notReady.freeAlternatives.forEach((a, i) => {
     out[`notReady.alt${i}.title`] = a.title;
     out[`notReady.alt${i}.body`] = a.body;
+    if (a.ios) out[`notReady.alt${i}.ios`] = a.ios;
+    if (a.android) out[`notReady.alt${i}.android`] = a.android;
   });
   for (const g of o.goals.categories) {
     out[`goal.${g.id}`] = g.label;

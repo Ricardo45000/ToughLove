@@ -87,6 +87,19 @@ Every push to GitHub then publishes the app by itself
 - [ ] Create the **App Review account** (email + password) and add its email
       to `auth.reviewEmails` in remote config. Give the password to Apple
       and Google in the review notes only.
+- [ ] Apply the new database migration
+      `supabase/migrations/20261207000000_contact_consent.sql` (server-stamped
+      consent time, clamped check-in date) to the live project: `supabase db
+      push`, or tell me and I'll apply it through the Supabase connector.
+- [ ] Before anyone can tick "Check back with me": the **check-in email**
+      sender (e.g. a scheduled Supabase function or your email tool) only
+      writes to people with `contact_consent = true` whose `check_back_at` has
+      passed, sends **one** email, and includes an unsubscribe link that sets
+      `contact_consent` to false. I can build the function once SMTP is set
+      up; tell me.
+- [ ] Privacy policy on the website: mention the optional check-in email
+      (what, when, how to unsubscribe) and the onboarding answers. I can
+      draft the text; tell me.
 - [ ] Free tier pauses after ~7 idle days: upgrade to Pro ($25/month) before
       launch (decision #9).
 
@@ -111,7 +124,8 @@ Every push to GitHub then publishes the app by itself
       in (see the storyboard in the listing file).
 - [ ] App Store Connect and Play Console: age rating 18+, review notes,
       privacy label and Data safety form, Play declarations (see
-      "Submission checklist" at the end of `docs/store-listing.md`).
+      "Submission checklist" at the end of `docs/store-listing.md`; the review
+      notes text is there ready to paste, also into Play > App access).
 - [ ] Create the products in both stores with the same IDs as
       `src/config/defaults.ts` (3 months €29.97, 1 year €59.88, lifetime €99,
       extra time €0.99 / €1.99), then RevenueCat (M7).

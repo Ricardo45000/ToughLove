@@ -126,7 +126,12 @@ export const DEFAULT_CONFIG: AppConfig = {
       body: 'From your answers, a strict lock might feel like too much right now. These free options are a gentler start.',
       freeAlternatives: [
         { title: 'Grayscale', body: 'Turn your screen grey in accessibility settings. Feeds lose a lot of their pull.' },
-        { title: 'Built-in timers', body: 'Screen Time (iPhone) or Digital Wellbeing (Android) can set soft daily limits.' },
+        {
+          title: 'Built-in timers',
+          body: 'Screen Time (iPhone) or Digital Wellbeing (Android) can set soft daily limits.',
+          ios: 'Screen Time, in Settings, can set soft daily limits.',
+          android: 'Digital Wellbeing, in Settings, can set soft daily limits.',
+        },
         { title: 'Move the apps', body: 'Put them in a folder off your home screen to add a moment of friction.' },
       ],
       checkBackLabel: 'Check back with me in a few weeks',

@@ -51,9 +51,13 @@ export default function SettingsScreen() {
     if (on) setNotifPermission(await requestNotificationPermission());
   };
 
+  const [deleting, setDeleting] = useState(false);
   const onDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
     setError(null);
     const res = await deleteAccount();
+    setDeleting(false);
     if (!res.ok) {
       setError(res.message);
       setConfirmDelete(false);
@@ -257,7 +261,7 @@ export default function SettingsScreen() {
         onDismiss={() => setConfirmDelete(false)}
       >
         <Button label={t('settings.keepAccount')} onPress={() => setConfirmDelete(false)} />
-        <Button variant="quiet" label={t('settings.deletePermanently')} onPress={onDelete} />
+        <Button variant="quiet" label={t('settings.deletePermanently')} disabled={deleting} onPress={() => void onDelete()} />
       </Dialog>
     </Screen>
   );
