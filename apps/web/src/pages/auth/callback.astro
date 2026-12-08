@@ -26,21 +26,21 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   const allowed = allowExpo ? /^(toughlove|exp|exps):\/\// : /^toughlove:\/\//;
   const target = allowed.test(requested) ? requested : 'toughlove://auth/callback';
   params.delete('to');
-  // Session tokens in the #fragment come from the implicit flow, used only by
-  // Expo Go test builds. Never hand them to toughlove://, which any Android app
-  // can register: only the code or an error goes there.
-  // Expo Go drops the #fragment when it opens a link, so for an Expo Go target
-  // the session moves into the query instead (test builds only).
-  const hash = new URLSearchParams(location.hash.slice(1));
+  // Supabase puts the result in the query (?code=…) or the #fragment
+  // (#access_token=… or #error=…). Some openers drop the fragment (Expo Go), so
+  // the page merges both and sends the result in both parts of the deep link;
+  // the app reads either. Session tokens (implicit flow, Expo Go test builds
+  // only) go only to an allowed exp:// target, never to toughlove://, which any
+  // Android app can register.
   const tokenKeys = ['access_token', 'refresh_token', 'provider_token', 'provider_refresh_token'];
-  if (allowExpo && /^exps?:\/\//.test(target)) {
-    hash.forEach((v, k) => params.set(k, v));
-    for (const k of [...hash.keys()]) hash.delete(k);
-  } else {
-    for (const k of tokenKeys) hash.delete(k);
-  }
-  const query = params.toString();
-  const fragment = hash.toString();
+  const tokensAllowed = allowExpo && /^exps?:\/\//.test(target);
+  const result = new URLSearchParams();
+  for (const part of [params, new URLSearchParams(location.hash.slice(1))])
+    part.forEach((v, k) => {
+      if (!result.has(k) && (tokensAllowed || !tokenKeys.includes(k))) result.set(k, v);
+    });
+  const query = result.toString();
+  const fragment = query;
   const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + (fragment ? '#' + fragment : '');
 
   type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string; testAppTitle: string; testAppBody: string };
@@ -69,7 +69,7 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
     if (title && copy) title.textContent = copy.testAppTitle;
     if (msg && copy) msg.textContent = copy.testAppBody;
     link?.remove();
-  } else if (['code', 'access_token', 'error', 'error_code'].some((k) => params.has(k)) || fragment) {
+  } else if (['code', 'access_token', 'error', 'error_code'].some((k) => result.has(k))) {
     location.replace(url);
   } else {
     if (title && copy) title.textContent = copy.nothingTitle;
