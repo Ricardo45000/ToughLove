@@ -23,8 +23,12 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   const allowExpo = import.meta.env.PUBLIC_ALLOW_EXPO_LINKS === 'true';
   const params = new URLSearchParams(location.search);
   const requested = params.get('to') ?? '';
-  const allowed = allowExpo ? /^(toughlove|exp|exps):\/\// : /^toughlove:\/\//;
-  const target = allowed.test(requested) ? requested : 'toughlove://auth/callback';
+  // Expo Go targets: only our own EAS project (published test updates) or a
+  // dev server on the local network, never someone else's Expo project.
+  const OUR_EXPO = /^exps?:\/\/u\.expo\.dev\/bef1dcbb-3539-466f-bb31-557725db1ce6\/--\//;
+  const LAN_EXPO = /^exps?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?\/--\//;
+  const isOurExpo = (u: string) => OUR_EXPO.test(u) || LAN_EXPO.test(u);
+  const target = /^toughlove:\/\//.test(requested) || (allowExpo && isOurExpo(requested)) ? requested : 'toughlove://auth/callback';
   params.delete('to');
   // Supabase puts the result in the query (?code=…) or the #fragment
   // (#access_token=… or #error=…). Some openers drop the fragment (Expo Go), so
@@ -33,7 +37,7 @@ const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).
   // only) go only to an allowed exp:// target, never to toughlove://, which any
   // Android app can register.
   const tokenKeys = ['access_token', 'refresh_token', 'provider_token', 'provider_refresh_token'];
-  const tokensAllowed = allowExpo && /^exps?:\/\//.test(target);
+  const tokensAllowed = allowExpo && isOurExpo(target);
   const result = new URLSearchParams();
   for (const part of [params, new URLSearchParams(location.hash.slice(1))])
     part.forEach((v, k) => {
