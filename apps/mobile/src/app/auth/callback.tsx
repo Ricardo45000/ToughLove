@@ -16,17 +16,32 @@ import { useLanguage } from '@/i18n/LanguageProvider';
  * Landing route for the email sign-in link (toughlove://auth/callback?code=…).
  * Lives outside the route guards so it works whether or not a session exists.
  */
+const LINK_GRACE_MS = 2000;
+
 export default function AuthCallbackScreen() {
   useLanguage();
   const p = usePalette();
   const { session } = useAuth();
   const params = useLocalSearchParams();
   const url = Linking.useLinkingURL();
-  const parsed = parseAuthCallback(url, params);
+  // Fallback for cold starts, where the link event can arrive before or after
+  // this screen mounts (seen on Android): also read the URL the app opened with.
+  const [initialUrl, setInitialUrl] = useState<string | null>(null);
+  useEffect(() => {
+    void Linking.getInitialURL().then(setInitialUrl, () => undefined);
+  }, []);
+  const parsed = useMemo(() => parseAuthCallback([url, initialUrl], params), [url, initialUrl, params]);
   // Never swap an existing session for one carried in a link: that would be
   // someone else's account. Sign out first to use a different one.
   const result = useMemo(() => (session && parsed.kind === 'tokens' ? ({ kind: 'none' } as const) : parsed), [session, parsed]);
-  const [error, setError] = useState<string | null>(result.kind === 'error' ? result.message : null);
+  const [error, setError] = useState<string | null>(null);
+  const shownError = error ?? (result.kind === 'error' ? result.message : null);
+  // Give a late link a moment to arrive before calling it incomplete.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), LINK_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const started = useRef(false);
 
   useEffect(() => {
@@ -41,13 +56,13 @@ export default function AuthCallbackScreen() {
 
   if (session && result.kind !== 'code') return <Redirect href="/" />;
 
-  if (error || result.kind === 'none') {
+  if (shownError || (result.kind === 'none' && waited)) {
     return (
       <Screen footer={<Button label={t('callback.back')} onPress={() => router.replace('/sign-in')} />}>
         <Text variant="title" accessibilityRole="header">
           {t('callback.title')}
         </Text>
-        <Text muted>{error ?? t('callback.incomplete')}</Text>
+        <Text muted>{shownError ?? t('callback.incomplete')}</Text>
       </Screen>
     );
   }

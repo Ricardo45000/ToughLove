@@ -47,6 +47,19 @@ describe('email link callback', () => {
     expect(parseAuthCallback('toughlove://auth/callback#access_token=at&refresh_token=rt')).toEqual({ kind: 'none' });
   });
 
+  it('falls back across URL sources and query/#fragment', () => {
+    // The live link event came empty, the launch URL had the session.
+    expect(parseAuthCallback(['exp://u.expo.dev/p/--/auth/callback', 'exp://u.expo.dev/p/--/auth/callback#access_token=at&refresh_token=rt'], {}, 'implicit')).toEqual({
+      kind: 'tokens',
+      accessToken: 'at',
+      refreshToken: 'rt',
+    });
+    // Code in one place, nothing elsewhere; empty router params don't hide it.
+    expect(parseAuthCallback([null, 'toughlove://auth/callback#code=c1'], { code: '' })).toEqual({ kind: 'code', code: 'c1' });
+    // Same value in both parts (the website mirrors them): read once.
+    expect(parseAuthCallback('toughlove://auth/callback?code=c2#code=c2')).toEqual({ kind: 'code', code: 'c2' });
+  });
+
   it('reports a link with nothing in it', () => {
     expect(parseAuthCallback('toughlove://auth/callback')).toEqual({ kind: 'none' });
   });
