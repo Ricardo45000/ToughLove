@@ -33,6 +33,12 @@ describe('email link callback', () => {
       accessToken: 'at',
       refreshToken: 'rt',
     });
+    // Expo Go drops the #fragment, so the website moves the session into the query.
+    expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback?access_token=at&refresh_token=rt', {}, 'implicit')).toEqual({
+      kind: 'tokens',
+      accessToken: 'at',
+      refreshToken: 'rt',
+    });
     expect(parseAuthCallback('exp://u.expo.dev/p/--/auth/callback#access_token=at', {}, 'implicit')).toEqual({ kind: 'none' });
   });
 

@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { parseAuthCallback } from '@/auth/callback';
@@ -25,7 +25,7 @@ export default function AuthCallbackScreen() {
   const parsed = parseAuthCallback(url, params);
   // Never swap an existing session for one carried in a link: that would be
   // someone else's account. Sign out first to use a different one.
-  const result = session && parsed.kind === 'tokens' ? ({ kind: 'none' } as const) : parsed;
+  const result = useMemo(() => (session && parsed.kind === 'tokens' ? ({ kind: 'none' } as const) : parsed), [session, parsed]);
   const [error, setError] = useState<string | null>(result.kind === 'error' ? result.message : null);
   const started = useRef(false);
 
