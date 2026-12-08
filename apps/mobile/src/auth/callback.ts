@@ -51,23 +51,39 @@ export function parseAuthCallback(
   routeParams: Record<string, string | string[] | undefined> = {},
   flow: 'pkce' | 'implicit' = emailLinkFlow(),
 ): CallbackResult {
-  const params = new URLSearchParams();
+  // Fallbacks: the same link can reach us several ways (a live link event, the
+  // URL the app was launched with, router params), and a value may sit in the
+  // query or the #fragment, since some openers (Expo Go) drop the fragment.
+  // Sources are tried in that order and the first one that holds a result is
+  // used whole: values from two different links are never mixed, so a stale
+  // launch URL can't override or block a fresh link.
+  const urls = (Array.isArray(url) ? url : [url]).filter((u): u is string => typeof u === 'string' && u.length > 0);
+  const sources = urls.map(paramsFromUrl);
+  const route = new URLSearchParams();
   for (const [k, v] of Object.entries(routeParams)) {
     const value = Array.isArray(v) ? v[0] : v;
-    if (typeof value === 'string' && value) params.set(k, value);
+    if (typeof value === 'string' && value) route.set(k, value);
   }
-  // Fallbacks: the same link can reach us several ways (the URL the app was
-  // opened with, a later link event, router params), and a value may sit in the
-  // query or the #fragment, since some openers (Expo Go) drop the fragment.
-  // Everything is merged; the first value found for a key wins.
-  const urls = (Array.isArray(url) ? url : [url]).filter((u): u is string => typeof u === 'string' && u.length > 0);
-  for (const u of urls) {
-    const [beforeHash, hash] = u.split('#', 2);
-    const query = beforeHash?.includes('?') ? beforeHash.slice(beforeHash.indexOf('?') + 1) : '';
-    for (const part of [query, hash ?? '']) new URLSearchParams(part).forEach((v, k) => {
-      if (!params.has(k)) params.set(k, v);
-    });
+  sources.splice(Math.min(1, sources.length), 0, route); // live URL, router params, then the rest
+  for (const params of sources) {
+    const result = resultFrom(params, flow);
+    if (result.kind !== 'none') return result;
   }
+  return { kind: 'none' };
+}
+
+/** Query and #fragment of one URL; the query wins when both hold a key. */
+function paramsFromUrl(u: string): URLSearchParams {
+  const params = new URLSearchParams();
+  const [beforeHash, hash] = u.split('#', 2);
+  const query = beforeHash?.includes('?') ? beforeHash.slice(beforeHash.indexOf('?') + 1) : '';
+  for (const part of [query, hash ?? '']) new URLSearchParams(part).forEach((v, k) => {
+    if (!params.has(k)) params.set(k, v);
+  });
+  return params;
+}
+
+function resultFrom(params: URLSearchParams, flow: 'pkce' | 'implicit'): CallbackResult {
   const errorCode = params.get('error_code') ?? params.get('error');
   if (errorCode) {
     // Never show text taken from the link itself: anyone can craft one.

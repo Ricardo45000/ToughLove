@@ -21,7 +21,7 @@ const LINK_GRACE_MS = 2000;
 export default function AuthCallbackScreen() {
   useLanguage();
   const p = usePalette();
-  const { session } = useAuth();
+  const { session, loading } = useAuth();
   const params = useLocalSearchParams();
   const url = Linking.useLinkingURL();
   // Fallback for cold starts, where the link event can arrive before or after
@@ -42,21 +42,27 @@ export default function AuthCallbackScreen() {
     const timer = setTimeout(() => setWaited(true), LINK_GRACE_MS);
     return () => clearTimeout(timer);
   }, []);
-  const started = useRef(false);
+  // The link last acted on; a different link that arrives later gets its own try.
+  const started = useRef<string | null>(null);
 
   useEffect(() => {
-    if ((result.kind !== 'code' && result.kind !== 'tokens') || started.current) return;
-    started.current = true;
+    // Wait until the saved session has loaded, so a link can't slip in before
+    // we know whether someone is already signed in.
+    if (loading || (result.kind !== 'code' && result.kind !== 'tokens')) return;
+    const key = result.kind === 'code' ? result.code : result.refreshToken;
+    if (started.current === key) return;
+    started.current = key;
+    setError(null);
     const done = result.kind === 'code' ? completeEmailLink(result.code) : completeEmailLinkTokens(result.accessToken, result.refreshToken);
     void done.then((res) => {
       if (res.ok) router.replace('/');
       else setError(res.message);
     });
-  }, [result]);
+  }, [result, loading]);
 
-  if (session && result.kind !== 'code') return <Redirect href="/" />;
+  if (!loading && session && result.kind !== 'code') return <Redirect href="/" />;
 
-  if (shownError || (result.kind === 'none' && waited)) {
+  if (shownError || (result.kind === 'none' && waited && !loading)) {
     return (
       <Screen footer={<Button label={t('callback.back')} onPress={() => router.replace('/sign-in')} />}>
         <Text variant="title" accessibilityRole="header">

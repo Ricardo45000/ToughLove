@@ -60,6 +60,14 @@ describe('email link callback', () => {
     expect(parseAuthCallback('toughlove://auth/callback?code=c2#code=c2')).toEqual({ kind: 'code', code: 'c2' });
   });
 
+  it('uses one link whole: a stale launch URL never overrides or mixes with the live one', () => {
+    const live = 'toughlove://auth/callback?code=fresh';
+    const stale = 'toughlove://auth/callback#error=access_denied&error_code=otp_expired';
+    expect(parseAuthCallback([live, stale])).toEqual({ kind: 'code', code: 'fresh' });
+    // Tokens split across two links are not combined.
+    expect(parseAuthCallback(['exp://x/--/auth/callback?access_token=a', 'exp://x/--/auth/callback?refresh_token=r'], {}, 'implicit')).toEqual({ kind: 'none' });
+  });
+
   it('reports a link with nothing in it', () => {
     expect(parseAuthCallback('toughlove://auth/callback')).toEqual({ kind: 'none' });
   });
