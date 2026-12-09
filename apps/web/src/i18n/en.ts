@@ -206,6 +206,8 @@ export const en = {
     removing: 'Removing…',
     removedTitle: 'Removed',
     removedBody: 'Your email is off the list.',
+    removeGoneTitle: 'Nothing to remove',
+    removeGoneBody: 'This address is no longer on the list.',
     failed: 'That didn’t go through. Check your connection and try again.',
     missingTitle: 'Nothing to confirm',
     missingBody: 'Open this page from the link in your email.',
@@ -320,7 +322,7 @@ export const en = {
 <tr><td>Purchases (product, date, store transaction reference)</td><td>To unlock your plan and extra time, and for accounting</td><td>Contract, legal obligation</td></tr>
 <tr><td>Product analytics events (e.g. “limit set”, “paywall viewed”, “bedtime lock turned on”), <strong>only if you turn on “Share anonymous usage”</strong></td><td>To improve onboarding and pricing. Tied to a random account ID, never your email. No location (GeoIP is disabled). Off by default; you can turn it off any time in Settings</td><td>Consent</td></tr>
 <tr><td>A check-back email, only if you ask for one</td><td>See “Contact about later check-ins” below</td><td>Consent</td></tr>
-<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email. Sign-ups not confirmed within 7 days are deleted</td><td>Consent</td></tr>
+<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email. Sign-ups not confirmed within 7 days are deleted. To stop abuse of the form, a hashed form of your IP address is kept for 24 hours</td><td>Consent</td></tr>
 </tbody>
 </table>
 </div>

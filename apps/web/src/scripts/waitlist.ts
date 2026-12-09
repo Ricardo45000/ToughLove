@@ -40,7 +40,7 @@ function init(root: HTMLElement, d: { copy: Copy; url: string; key: string }) {
       if (!res.ok) throw new Error(String(res.status));
       const { ok } = (await res.json()) as { ok: boolean };
       button.hidden = true;
-      if (removing) set(c.removedTitle!, c.removedBody!); // also when already gone
+      if (removing) set(ok ? c.removedTitle! : c.removeGoneTitle!, ok ? c.removedBody! : c.removeGoneBody!);
       else if (ok) set(c.confirmedTitle!, c.confirmedBody!);
       else set(c.expiredTitle!, c.expiredBody!);
     } catch {

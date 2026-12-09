@@ -6,7 +6,9 @@
 // (supabase/config.toml) and the function trusts nothing in the body: the
 // database functions it calls are service-role only and do the checks.
 // Secrets (Edge Functions > Secrets): RESEND_API_KEY, WAITLIST_FROM, SITE_URL.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 const SITE = (Deno.env.get('SITE_URL') ?? 'https://toughlove.ric4rdo-da-silva.workers.dev').replace(/\/$/, '');
 // Resend's shared test sender only delivers to the Resend account's own email.
@@ -14,9 +16,11 @@ const FROM = Deno.env.get('WAITLIST_FROM') ?? 'ToughLove <onboarding@resend.dev>
 const LANGS = ['en', 'fr', 'de', 'es', 'pt', 'pl'] as const;
 type Lang = (typeof LANGS)[number];
 
+// Local testing only: set WAITLIST_ALLOW_LOCALHOST=true in a dev project.
+const ALLOW_LOCALHOST = Deno.env.get('WAITLIST_ALLOW_LOCALHOST') === 'true';
 const cors = (origin: string | null) => ({
   // Only our own site may call this from a browser.
-  'Access-Control-Allow-Origin': origin === SITE || origin?.startsWith('http://localhost:') ? origin : SITE,
+  'Access-Control-Allow-Origin': origin === SITE || (ALLOW_LOCALHOST && origin?.startsWith('http://localhost:')) ? origin : SITE,
   'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   Vary: 'Origin',
@@ -130,29 +134,41 @@ Deno.serve(async (req) => {
 
   const token = randomToken();
   const hash = await sha256(token);
-  const { data: send, error } = await db.rpc('waitlist_join', { p_email: address, p_lang: lang, p_consent: true, p_token_hash: hash });
-  if (error) return reply({ error: error.code === '54000' ? 'busy' : 'failed' }, error.code === '54000' ? 429 : 500);
-  // Same answer whether the address was new, pending or confirmed: no probing.
-  if (!send) return reply({ ok: true });
-
-  const mail = email(lang, token);
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY') ?? ''}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: FROM,
-      to: [address.toLowerCase()],
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-      headers: { 'List-Unsubscribe': `<${mail.remove}>` },
-    }),
+  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const { data: send, error } = await db.rpc('waitlist_join', {
+    p_email: address,
+    p_lang: lang,
+    p_consent: true,
+    p_token_hash: hash,
+    p_ip_hash: await sha256(`waitlist-ip:${ip}`),
   });
-  if (!res.ok) {
-    // Don't keep a sign-up whose email never left; they can try again at once.
-    await db.rpc('waitlist_remove', { p_token_hash: hash });
-    console.error('resend failed', res.status);
-    return reply({ error: 'email_failed' }, 502);
-  }
+  if (error) return reply({ error: error.code === '54000' ? 'busy' : 'failed' }, error.code === '54000' ? 429 : 500);
+  // Same answer, at the same speed, whether the address was new, pending or
+  // confirmed: the email goes out after the reply, so timing reveals nothing.
+  if (send) EdgeRuntime.waitUntil(sendConfirmation(db, address, lang, token, hash));
   return reply({ ok: true });
 });
+
+async function sendConfirmation(db: SupabaseClient, address: string, lang: Lang, token: string, hash: string) {
+  const mail = email(lang, token);
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY') ?? ''}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: FROM,
+        to: [address.toLowerCase()],
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        headers: { 'List-Unsubscribe': `<${mail.remove}>` },
+      }),
+    });
+    if (res.ok) return;
+    console.error('resend failed', res.status);
+  } catch (e) {
+    console.error('resend failed', e instanceof Error ? e.message : 'unknown');
+  }
+  // The email never left: forget that link (the address stays) and allow a retry.
+  await db.rpc('waitlist_send_failed', { p_token_hash: hash });
+}

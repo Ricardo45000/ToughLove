@@ -186,6 +186,8 @@ export const pt: Strings = {
     removing: 'A retirar…',
     removedTitle: 'Feito',
     removedBody: 'O seu e-mail já não está na lista.',
+    removeGoneTitle: 'Nada para retirar',
+    removeGoneBody: 'Este endereço já não está na lista.',
     failed: 'Não foi possível concluir. Verifique a ligação e tente outra vez.',
     missingTitle: 'Nada para confirmar',
     missingBody: 'Abra esta página a partir da ligação no seu e-mail.',
@@ -300,7 +302,7 @@ export const pt: Strings = {
 <tr><td>Compras (produto, data, referência da transação na loja)</td><td>Para ativar o seu plano e o tempo extra, e para a contabilidade</td><td>Contrato, obrigação legal</td></tr>
 <tr><td>Eventos de estatísticas de utilização (p.\u00a0ex. «limite definido», «planos vistos», «bloqueio noturno ligado»), <strong>só se ativar «Partilhar estatísticas anónimas»</strong></td><td>Para melhorar o início e os preços. Ligados a um ID de conta aleatório, nunca ao seu e-mail. Sem localização (GeoIP desativado). Desligado por predefinição; pode desligá-lo a qualquer momento nas Definições</td><td>Consentimento</td></tr>
 <tr><td>Um e-mail de acompanhamento, só se o pedir</td><td>Ver «Contacto mais tarde» abaixo</td><td>Consentimento</td></tr>
-<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail. As inscrições não confirmadas em 7 dias são apagadas</td><td>Consentimento</td></tr>
+<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail. As inscrições não confirmadas em 7 dias são apagadas. Para evitar abusos do formulário, guardamos um hash do seu endereço IP durante 24 horas</td><td>Consentimento</td></tr>
 </tbody>
 </table>
 </div>
