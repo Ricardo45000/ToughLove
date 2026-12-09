@@ -26,6 +26,18 @@ or code.
   - Android: from the usage poller.
   - Limits of 5 minutes or less get no warning.
 
+- **The website speaks the app's six languages** (decided Dec 2026, owner:
+  "get the language switch on the website"). English at `/`, the others at
+  `/fr`, `/de`, `/es`, `/pt`, `/pl`, with hreflang links for search engines.
+  A language menu in the header keeps you on the same page. First visit to an
+  English page: the browser's first language is followed if we have it; a
+  choice in the menu is remembered in localStorage (on the device only,
+  stated in the privacy policy; no cookie). Explicit language URLs and
+  sign-in links are never redirected; the sign-in page follows the phone's
+  language. Legal pages are translated too, with a note that the English
+  version applies; natives (and ideally a lawyer, for privacy and terms)
+  check them before launch. Copy: `apps/web/src/i18n/*.ts`.
+
 ## Open decisions (DECIDE)
 0. **Bedtime lock** (owner to review). Lock the limited apps overnight (e.g.
    22:30–07:00) regardless of the daily limit, tied to the Sleep goal. This is
@@ -106,3 +118,11 @@ or code.
 - **The iOS shield's "buy extra time" takes two taps:** shield button →
   notification → in-app purchase sheet. A ShieldAction extension can't open the
   app.
+
+## Pre-launch plan and waitlist on the website (9 Dec)
+- **Decision:** the bottom of the home page has a three-question plan (apps, minutes a day, goals) that shows the time won back each week, next to a waitlist form. The app keeps its own onboarding: permissions, app picking and the paywall must happen in the app.
+- **Launch line:** "Opens 15 February 2027". The day count ("Opens in 12 days") turns on only when both stores have that release date set (`apps/web/src/lib/launch.ts`, `storeDateSet`). Never a countdown to the second: it adds pressure, which the product is meant to remove, and breaks trust if review runs late.
+- **Privacy:** answers stay in the browser. The waitlist stores only the email, its language and the consent time, through `join_waitlist()` (table unreadable through the API). Deleted within 30 days of the launch email. Explicit consent box; double opt-in comes with the email service.
+- **Double opt-in (10 Dec):** sign-ups go through the `waitlist` edge function, which emails a confirmation link through Resend. Only confirmed addresses get the launch email; unconfirmed ones are deleted after 7 days. The `/waitlist` page confirms or removes only on a tap, so mail scanners can't confirm anyone. The database functions are service-role only.
+- **Waitlist abuse limits (10 Dec):** at most 5 attempts an hour per (hashed) IP, 3 confirmation emails per address ever, one per 10 minutes, 300 new sign-ups an hour site-wide. The reply goes out before the email is sent, so response time reveals nothing. Every link sent stays valid for "remove". The launch email itself will need RFC 8058 one-click unsubscribe.
+- **No sending domain yet (11 Dec):** until `WAITLIST_FROM` (a sender on a domain verified in Resend) is set, the edge function adds sign-ups directly through `waitlist_add()` with the same consent and abuse limits, and the page says "You're on the list". Setting the secret switches double opt-in on with no redeploy. Before the launch email, a domain is required anyway, and addresses added without confirmation are asked to confirm first; only confirmed ones get the launch email.

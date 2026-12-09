@@ -1,0 +1,46 @@
+---
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s, ctx, plans } = site(Astro.props.lang);
+const t = s.screens;
+---
+
+<div class="s">
+  <div class="s-title">{t.paywallTitle(ctx)}</div>
+  <p class="s-small">{t.paywallCancel}</p>
+  {
+    plans.map((p) => (
+      <div class:list={['s-option', 'plan', { 's-option--on': p.highlighted }]}>
+        <span>
+          <strong>{p.label}</strong>
+          <span class="s-small plan__note">{p.note}</span>
+        </span>
+        <span class="plan__price">
+          {p.price}
+          <span class="s-small"> {p.unit}</span>
+        </span>
+      </div>
+    ))
+  }
+  <div class="s-foot">
+    <div class="s-btn">{t.startTrial}</div>
+    <div class="s-btn s-btn--quiet">{t.restore}</div>
+  </div>
+</div>
+
+<style>
+  .plan {
+    min-height: 58px;
+  }
+  .plan__note {
+    display: block;
+    font-weight: 400;
+  }
+  .plan__price {
+    font-weight: 650;
+    white-space: nowrap;
+  }
+</style>
