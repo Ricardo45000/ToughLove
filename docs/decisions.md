@@ -113,6 +113,11 @@ or code.
   holding the unlock feeds the accountability-partner design; the logo
   reads wrong to at least one tester, so alternatives come before the store
   icon is final.
+- **Logo (9 Dec):** "Way out", a ring with an opening and a dot that has
+  stepped out through it (`apps/mobile/assets/brand/mark.js`; render the
+  assets with `node render.cjs` in that folder). Chosen over a padlock because
+  ToughLove promotes freedom, not something being locked. Same mark on the
+  website (favicon and header).
 
 ## Open decisions (DECIDE)
 0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See

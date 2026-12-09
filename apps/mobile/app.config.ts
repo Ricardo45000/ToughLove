@@ -62,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        // The heart-lock mark on the app's background colours (theme.ts bg, light and dark).
+        // The "Way out" mark (assets/brand/mark.js) on the app's background colours (theme.ts bg, light and dark).
         image: "./assets/splash-icon.png",
         imageWidth: 140,
         backgroundColor: SPLASH_LIGHT,
