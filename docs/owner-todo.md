@@ -39,6 +39,24 @@ Every push to GitHub then publishes the app by itself
 - [ ] **iPhone app** instead of Expo Go: needs the Apple Developer account
       (section 2), then a TestFlight build. Needed for the real lock (M2).
 
+## 0b. Website waitlist (before sharing the site)
+- [ ] Supabase > SQL editor: run `supabase/migrations/20261209000000_waitlist.sql`
+      (on the `website/landing` branch). It adds the waitlist table and the
+      `join_waitlist` function.
+- [ ] Cloudflare > Workers > toughlove > Settings > Builds > Variables: add
+      `PUBLIC_SUPABASE_URL` = `https://mylngepwwhuxvhcoooau.supabase.co` and
+      `PUBLIC_SUPABASE_ANON_KEY` = the **publishable** key (Supabase > Project
+      Settings > API Keys). Never the secret / service_role key. Then rebuild.
+      Until both are set, the form shows the contact email instead.
+- [ ] Pick an email service for the launch email (Resend or Buttondown, both
+      free at this size) so sign-ups get a confirmation link and an
+      unsubscribe link. Until then, removals are by email request.
+- [ ] Once Apple and Google both have 15 February set as the release date
+      (App Store pre-order, Play pre-registration), ask Claude to switch the
+      site to the day count.
+- [ ] After the launch email: delete the waitlist rows within 30 days (the
+      privacy policy promises this).
+
 ## 1. Company and legal (now)
 - [ ] Register the Irish LTD with the CRO (with your partner as director or
       shareholder). Note the legal name, the registered address and the
