@@ -41,19 +41,18 @@ Every push to GitHub then publishes the app by itself
 
 ## 0b. Website waitlist (before sharing the site)
 - [x] Supabase: first waitlist SQL applied (9 Dec).
-- [ ] Supabase > Edge Functions > Secrets: `RESEND_API_KEY` (your Resend key)
-      and `SITE_URL` (the website address). Never paste the key in chat.
-- [ ] Resend > Domains: verify a domain you own, then add the secret
-      `WAITLIST_FROM` = `ToughLove <hello@yourdomain>`. Until then Resend only
-      delivers to your own Resend account email (enough to test).
+- [x] Supabase secrets `RESEND_API_KEY` and `SITE_URL` set; Cloudflare
+      variables set (Dec).
+- [x] Waitlist SQL and edge function live, in no-domain mode: sign-ups are
+      added directly, no confirmation email (11 Dec).
+- [ ] Test a sign-up on the live site: it should say "You're on the list".
+      Then tell Claude, who applies `20261212000000_waitlist_drop_v1.sql`.
+- [ ] Before February: buy a domain, verify it in Resend > Domains, then add
+      the secret `WAITLIST_FROM` = `ToughLove <hello@yourdomain>`. That turns on
+      the confirmation email for new sign-ups with no redeploy. Ask Claude to
+      email earlier sign-ups a confirmation link before the launch email.
 - [ ] Resend > Settings: set a usage/spend alert.
-- [ ] Rollout, in this order (Claude can do 1 and 2 with your OK):
-      1. SQL `20261210000000_waitlist_confirm.sql`
-      2. deploy the `waitlist` edge function
-      3. Cloudflare variables `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`
-         set, rebuild the website, test a sign-up end to end
-      4. SQL `20261211000000_waitlist_drop_v1.sql`
-- [ ] Launch email (February): send only to confirmed rows, with one-click
+- [ ] Launch email (February): send only to confirmed rows (needs the domain), with one-click
       unsubscribe (RFC 8058), and set `notified_at` on each row sent. Rows are
       deleted 30 days later automatically.
 - [ ] When both stores have 15 February set as the release date, ask Claude to
