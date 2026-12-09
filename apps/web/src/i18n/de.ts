@@ -161,9 +161,31 @@ export const de: Strings = {
     badEmail: 'Diese E-Mail-Adresse sieht nicht richtig aus.',
     needConsent: 'Setz das Häkchen, damit wir dir einmal schreiben dürfen.',
     failed: 'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
-    doneTitle: 'Du stehst auf der Liste',
-    doneBody: 'Wir schreiben dir einmal, wenn ToughLove startet. Um von der Liste genommen zu werden, schreib uns.',
+    doneTitle: 'Schau in dein Postfach',
+    doneBody: 'Wir haben dir einen Bestätigungslink geschickt. Erst wenn du ihn antippst, stehst du auf der Liste. Nichts da? Schau im Spam nach oder schreib uns.',
     noScript: 'Dieser Teil braucht JavaScript. Wenn du zum Start benachrichtigt werden willst, schreib uns:',
+  },
+  waitlist: {
+    title: 'Warteliste',
+    description: 'Bestätige oder entferne deinen Platz auf der ToughLove-Warteliste.',
+    confirmTitle: 'Bestätige deinen Platz',
+    confirmBody: 'Eine einzige E-Mail zum Start von ToughLove am {date}. Sonst nichts.',
+    confirm: 'Bestätigen',
+    confirming: 'Wird bestätigt…',
+    confirmedTitle: 'Du stehst auf der Liste',
+    confirmedBody: 'Wir schreiben dir einmal, am {date}. Um von der Liste genommen zu werden, nutz den Link in der E-Mail.',
+    expiredTitle: 'Dieser Link ist abgelaufen',
+    expiredBody: 'Trag dich unten auf der Startseite neu ein, dann schicken wir dir einen neuen.',
+    removeTitle: 'E-Mail entfernen?',
+    removeBody: 'Deine Adresse wird von der Warteliste gelöscht. Wir schreiben dir nicht.',
+    remove: 'Mich entfernen',
+    removing: 'Wird entfernt…',
+    removedTitle: 'Entfernt',
+    removedBody: 'Deine E-Mail steht nicht mehr auf der Liste.',
+    failed: 'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    missingTitle: 'Nichts zu bestätigen',
+    missingBody: 'Öffne diese Seite über den Link in deiner E-Mail.',
+    home: 'Zur Startseite',
   },
   screens: {
     fitProgress: 'Frage 3 von 6',
@@ -274,7 +296,7 @@ export const de: Strings = {
 <tr><td>Käufe (Produkt, Datum, Transaktionsreferenz des Stores)</td><td>Um deinen Plan und extra Zeit freizuschalten, und für die Buchhaltung</td><td>Vertrag, rechtliche Verpflichtung</td></tr>
 <tr><td>Nutzungsstatistik-Ereignisse (z.\u00a0B. „Limit gesetzt“, „Pläne angesehen“, „Schlafenszeit-Sperre eingeschaltet“), <strong>nur wenn du „Anonyme Nutzungsstatistik teilen“ einschaltest</strong></td><td>Um Einstieg und Preise zu verbessern. Verknüpft mit einer zufälligen Konto-ID, nie mit deiner E-Mail-Adresse. Kein Standort (GeoIP ist deaktiviert). Standardmäßig aus; du kannst es jederzeit in den Einstellungen ausschalten</td><td>Einwilligung</td></tr>
 <tr><td>Eine Nachfrage-E-Mail, nur wenn du darum bittest</td><td>Siehe „Spätere Kontaktaufnahme“ unten</td><td>Einwilligung</td></tr>
-<tr><td>E-Mail und Sprache für die Warteliste (Website), nur wenn du dich einträgst</td><td>Um eine einzige E-Mail zum Start von ToughLove zu senden. Gespeichert mit dem Zeitpunkt deiner Einwilligung und spätestens 30 Tage nach dieser E-Mail gelöscht</td><td>Einwilligung</td></tr>
+<tr><td>E-Mail und Sprache für die Warteliste (Website), nur wenn du dich einträgst</td><td>Um eine einzige E-Mail zum Start von ToughLove zu senden. Gespeichert mit dem Zeitpunkt deiner Einwilligung und spätestens 30 Tage nach dieser E-Mail gelöscht. Nicht innerhalb von 7 Tagen bestätigte Einträge werden gelöscht</td><td>Einwilligung</td></tr>
 </tbody>
 </table>
 </div>
@@ -288,6 +310,7 @@ export const de: Strings = {
 <h2>Wer Daten für uns verarbeitet</h2>
 <ul>
   <li><strong>Supabase</strong>: Konto, Datenbank und Anmeldung, gehostet in der EU</li>
+  <li><strong>Resend</strong>: versendet die Bestätigungs- und Start-E-Mails der Warteliste. Kann Daten in den USA verarbeiten, auf Grundlage des EU-US-Datenschutzrahmens oder von Standardvertragsklauseln</li>
   <li><strong>PostHog</strong>: Nutzungsstatistik (nur mit deiner Einwilligung), EU-Cloud</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> und <strong>Google</strong>: Käufe und Abos</li>
   <li><strong>Apple</strong> / <strong>Google</strong>: optionale Anmeldung</li>

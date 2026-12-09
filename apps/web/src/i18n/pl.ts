@@ -163,9 +163,31 @@ export const pl: Strings = {
     badEmail: 'Ten adres e-mail wygląda na niepoprawny.',
     needConsent: 'Zaznacz pole, żebyśmy mogli napisać do ciebie raz.',
     failed: 'Nie udało się. Sprawdź połączenie i\u00a0spróbuj ponownie.',
-    doneTitle: 'Jesteś na liście',
-    doneBody: 'Napiszemy raz, gdy ToughLove będzie dostępny. Aby zniknąć z\u00a0listy, napisz do nas.',
+    doneTitle: 'Sprawdź skrzynkę',
+    doneBody: 'Wysłaliśmy ci link do potwierdzenia. Dopóki go nie klikniesz, nie jesteś na liście. Nic nie przyszło? Sprawdź spam albo napisz do nas.',
     noScript: 'Ta część wymaga JavaScriptu. Aby dowiedzieć się o\u00a0premierze, napisz do nas:',
+  },
+  waitlist: {
+    title: 'Lista oczekujących',
+    description: 'Potwierdź lub usuń swoje miejsce na liście oczekujących ToughLove.',
+    confirmTitle: 'Potwierdź swoje miejsce',
+    confirmBody: 'Jeden e-mail w\u00a0dniu premiery ToughLove, {date}. Nic więcej.',
+    confirm: 'Potwierdź',
+    confirming: 'Potwierdzanie…',
+    confirmedTitle: 'Jesteś na liście',
+    confirmedBody: 'Napiszemy raz, {date}. Aby zniknąć z\u00a0listy, użyj linku z\u00a0e-maila.',
+    expiredTitle: 'Ten link wygasł',
+    expiredBody: 'Zapisz się ponownie na dole strony głównej, a\u00a0wyślemy nowy.',
+    removeTitle: 'Usunąć twój e-mail?',
+    removeBody: 'Twój adres zostanie usunięty z\u00a0listy oczekujących. Nie napiszemy.',
+    remove: 'Usuń mnie',
+    removing: 'Usuwanie…',
+    removedTitle: 'Usunięto',
+    removedBody: 'Twojego e-maila nie ma już na liście.',
+    failed: 'Nie udało się. Sprawdź połączenie i\u00a0spróbuj ponownie.',
+    missingTitle: 'Nie ma czego potwierdzać',
+    missingBody: 'Otwórz tę stronę z\u00a0linku w\u00a0e-mailu.',
+    home: 'Wróć na stronę główną',
   },
   screens: {
     fitProgress: 'Pytanie 3 z\u00a06',
@@ -276,7 +298,7 @@ export const pl: Strings = {
 <tr><td>Zakupy (produkt, data, numer transakcji w\u00a0sklepie)</td><td>Do odblokowania planu i\u00a0dodatkowego czasu oraz do księgowości</td><td>Umowa, obowiązek prawny</td></tr>
 <tr><td>Zdarzenia statystyk użycia (np. „ustawiono limit”, „wyświetlono plany”, „włączono blokadę na noc”), <strong>tylko jeśli włączysz „Udostępniaj anonimowe statystyki”</strong></td><td>Do ulepszania pierwszych kroków i\u00a0cen. Powiązane z\u00a0losowym identyfikatorem konta, nigdy z\u00a0e-mailem. Bez lokalizacji (GeoIP wyłączone). Domyślnie wyłączone; możesz to wyłączyć w\u00a0każdej chwili w\u00a0Ustawieniach</td><td>Zgoda</td></tr>
 <tr><td>E-mail z\u00a0przypomnieniem, tylko jeśli o\u00a0niego poprosisz</td><td>Zob. „Kontakt w\u00a0późniejszym terminie” poniżej</td><td>Zgoda</td></tr>
-<tr><td>E-mail i\u00a0język z\u00a0listy oczekujących (strona), tylko jeśli się zapiszesz</td><td>Aby wysłać jeden e-mail, gdy ToughLove będzie dostępny. Przechowywane z\u00a0datą zgody i\u00a0usuwane w\u00a0ciągu 30 dni od tego e-maila</td><td>Zgoda</td></tr>
+<tr><td>E-mail i\u00a0język z\u00a0listy oczekujących (strona), tylko jeśli się zapiszesz</td><td>Aby wysłać jeden e-mail, gdy ToughLove będzie dostępny. Przechowywane z\u00a0datą zgody i\u00a0usuwane w\u00a0ciągu 30 dni od tego e-maila. Zapisy niepotwierdzone w\u00a0ciągu 7 dni są usuwane</td><td>Zgoda</td></tr>
 </tbody>
 </table>
 </div>
@@ -290,6 +312,7 @@ export const pl: Strings = {
 <h2>Kto przetwarza dane w\u00a0naszym imieniu</h2>
 <ul>
   <li><strong>Supabase</strong>: konto, baza danych i\u00a0logowanie, serwery w\u00a0UE</li>
+  <li><strong>Resend</strong>: wysyła e-maile z\u00a0potwierdzeniem i\u00a0o\u00a0premierze z\u00a0listy oczekujących. Może przetwarzać dane w\u00a0USA na podstawie Ram ochrony danych UE-USA lub standardowych klauzul umownych</li>
   <li><strong>PostHog</strong>: statystyki użycia (tylko za twoją zgodą), chmura w\u00a0UE</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> i\u00a0<strong>Google</strong>: zakupy i\u00a0subskrypcje</li>
   <li><strong>Apple</strong> / <strong>Google</strong>: opcjonalne logowanie</li>

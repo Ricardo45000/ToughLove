@@ -185,9 +185,31 @@ export const en = {
     badEmail: 'That email doesn’t look right.',
     needConsent: 'Tick the box so we can email you once.',
     failed: 'That didn’t go through. Check your connection and try again.',
-    doneTitle: 'You’re on the list',
-    doneBody: 'We’ll write once, when ToughLove opens. To be taken off the list, write to us.',
+    doneTitle: 'Check your inbox',
+    doneBody: 'We sent you a link to confirm. Until you tap it, you’re not on the list. Nothing there? Check spam, or write to us.',
     noScript: 'This part needs JavaScript. To hear when ToughLove opens, write to us:',
+  },
+  waitlist: {
+    title: 'Waitlist',
+    description: 'Confirm or remove your place on the ToughLove waitlist.',
+    confirmTitle: 'Confirm your place',
+    confirmBody: 'One email when ToughLove opens on {date}. Nothing else.',
+    confirm: 'Confirm',
+    confirming: 'Confirming…',
+    confirmedTitle: 'You’re on the list',
+    confirmedBody: 'We’ll write once, on {date}. To be taken off the list, use the link in the email.',
+    expiredTitle: 'This link has expired',
+    expiredBody: 'Join again at the bottom of the home page and we’ll send a new one.',
+    removeTitle: 'Remove your email?',
+    removeBody: 'Your address will be deleted from the waitlist. We won’t write.',
+    remove: 'Remove me',
+    removing: 'Removing…',
+    removedTitle: 'Removed',
+    removedBody: 'Your email is off the list.',
+    failed: 'That didn’t go through. Check your connection and try again.',
+    missingTitle: 'Nothing to confirm',
+    missingBody: 'Open this page from the link in your email.',
+    home: 'Back to the home page',
   },
   screens: {
     fitProgress: 'Question 3 of 6',
@@ -298,7 +320,7 @@ export const en = {
 <tr><td>Purchases (product, date, store transaction reference)</td><td>To unlock your plan and extra time, and for accounting</td><td>Contract, legal obligation</td></tr>
 <tr><td>Product analytics events (e.g. “limit set”, “paywall viewed”, “bedtime lock turned on”), <strong>only if you turn on “Share anonymous usage”</strong></td><td>To improve onboarding and pricing. Tied to a random account ID, never your email. No location (GeoIP is disabled). Off by default; you can turn it off any time in Settings</td><td>Consent</td></tr>
 <tr><td>A check-back email, only if you ask for one</td><td>See “Contact about later check-ins” below</td><td>Consent</td></tr>
-<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email</td><td>Consent</td></tr>
+<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email. Sign-ups not confirmed within 7 days are deleted</td><td>Consent</td></tr>
 </tbody>
 </table>
 </div>
@@ -312,6 +334,7 @@ export const en = {
 <h2>Who processes data for us</h2>
 <ul>
   <li><strong>Supabase</strong>: account, database and authentication, hosted in the EU</li>
+  <li><strong>Resend</strong>: sends the waitlist confirmation and launch emails. It may process data in the United States, under the EU–US Data Privacy Framework or standard contractual clauses</li>
   <li><strong>PostHog</strong>: product analytics (only with your consent), EU cloud</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> and <strong>Google</strong>: purchases and subscriptions</li>
   <li><strong>Apple</strong> / <strong>Google</strong>: optional sign-in</li>

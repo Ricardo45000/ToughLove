@@ -138,10 +138,10 @@ function init(root: HTMLElement, d: Data) {
       const headers: Record<string, string> = { 'Content-Type': 'application/json', apikey: sb.key };
       // Legacy anon keys are JWTs and also go in Authorization; publishable keys must not.
       if (!sb.key.startsWith('sb_')) headers.Authorization = `Bearer ${sb.key}`;
-      const res = await fetch(`${sb.url}/rest/v1/rpc/join_waitlist`, {
+      const res = await fetch(`${sb.url}/functions/v1/waitlist`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ p_email: email, p_lang: d.lang, p_consent: true }),
+        body: JSON.stringify({ action: 'join', email, lang: d.lang, consent: true }),
       });
       if (!res.ok) throw new Error(String(res.status));
       form.hidden = true;
@@ -167,3 +167,5 @@ function launchLine(root: HTMLElement, d: Data) {
   const el = root.querySelector('[data-launch]');
   if (el) el.textContent = d.copy.opensIn!.replace('{when}', when);
 }
+
+export {};

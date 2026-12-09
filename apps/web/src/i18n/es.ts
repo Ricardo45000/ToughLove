@@ -161,9 +161,31 @@ export const es: Strings = {
     badEmail: 'Ese correo no parece correcto.',
     needConsent: 'Marca la casilla para que podamos escribirte una vez.',
     failed: 'No se ha podido completar. Revisa tu conexión y vuelve a intentarlo.',
-    doneTitle: 'Ya estás en la lista',
-    doneBody: 'Te escribiremos una vez, cuando ToughLove esté disponible. Para salir de la lista, escríbenos.',
+    doneTitle: 'Revisa tu correo',
+    doneBody: 'Te hemos enviado un enlace de confirmación. Hasta que lo toques, no estás en la lista. ¿No llega? Mira en spam o escríbenos.',
     noScript: 'Esta parte necesita JavaScript. Para saber cuándo sale ToughLove, escríbenos:',
+  },
+  waitlist: {
+    title: 'Lista de espera',
+    description: 'Confirma o retira tu plaza en la lista de espera de ToughLove.',
+    confirmTitle: 'Confirma tu plaza',
+    confirmBody: 'Un solo correo cuando ToughLove esté disponible, el {date}. Nada más.',
+    confirm: 'Confirmar',
+    confirming: 'Confirmando…',
+    confirmedTitle: 'Ya estás en la lista',
+    confirmedBody: 'Te escribiremos una vez, el {date}. Para salir de la lista, usa el enlace del correo.',
+    expiredTitle: 'Este enlace ha caducado',
+    expiredBody: 'Apúntate de nuevo al final de la página de inicio y te enviaremos otro.',
+    removeTitle: '¿Quitar tu correo?',
+    removeBody: 'Tu dirección se borrará de la lista de espera. No te escribiremos.',
+    remove: 'Quitarme',
+    removing: 'Quitando…',
+    removedTitle: 'Hecho',
+    removedBody: 'Tu correo ya no está en la lista.',
+    failed: 'No se ha podido completar. Revisa tu conexión y vuelve a intentarlo.',
+    missingTitle: 'Nada que confirmar',
+    missingBody: 'Abre esta página desde el enlace de tu correo.',
+    home: 'Volver al inicio',
   },
   screens: {
     fitProgress: 'Pregunta 3 de 6',
@@ -274,7 +296,7 @@ export const es: Strings = {
 <tr><td>Compras (producto, fecha, referencia de la transacción en la tienda)</td><td>Para activar tu plan y el tiempo extra, y para la contabilidad</td><td>Contrato, obligación legal</td></tr>
 <tr><td>Eventos de estadísticas de uso (p.\u00a0ej. «límite puesto», «planes vistos», «bloqueo nocturno activado»), <strong>solo si activas «Compartir estadísticas anónimas»</strong></td><td>Para mejorar el inicio y los precios. Ligados a un ID de cuenta aleatorio, nunca a tu correo. Sin ubicación (GeoIP desactivado). Desactivado por defecto; puedes desactivarlo cuando quieras en Ajustes</td><td>Consentimiento</td></tr>
 <tr><td>Un correo de seguimiento, solo si lo pides</td><td>Ver «Contacto más adelante» abajo</td><td>Consentimiento</td></tr>
-<tr><td>Correo e idioma de la lista de espera (web), solo si te apuntas</td><td>Para enviar un solo correo cuando ToughLove esté disponible. Se guardan con la fecha de tu consentimiento y se borran en los 30 días siguientes a ese correo</td><td>Consentimiento</td></tr>
+<tr><td>Correo e idioma de la lista de espera (web), solo si te apuntas</td><td>Para enviar un solo correo cuando ToughLove esté disponible. Se guardan con la fecha de tu consentimiento y se borran en los 30 días siguientes a ese correo. Las inscripciones no confirmadas en 7 días se borran</td><td>Consentimiento</td></tr>
 </tbody>
 </table>
 </div>
@@ -288,6 +310,7 @@ export const es: Strings = {
 <h2>Quién trata datos por nosotros</h2>
 <ul>
   <li><strong>Supabase</strong>: cuenta, base de datos y autenticación, alojados en la UE</li>
+  <li><strong>Resend</strong>: envía los correos de confirmación y de lanzamiento de la lista de espera. Puede tratar datos en Estados Unidos, con el Marco de Privacidad de Datos UE-EE.\u00a0UU. o cláusulas contractuales tipo</li>
   <li><strong>PostHog</strong>: estadísticas de uso (solo con tu consentimiento), nube de la UE</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> y <strong>Google</strong>: compras y suscripciones</li>
   <li><strong>Apple</strong> / <strong>Google</strong>: inicio de sesión opcional</li>

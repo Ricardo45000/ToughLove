@@ -161,9 +161,31 @@ export const fr: Strings = {
     badEmail: 'Cette adresse e-mail ne semble pas correcte.',
     needConsent: 'Cochez la case pour que nous puissions vous écrire une fois.',
     failed: 'L’inscription n’a pas abouti. Vérifiez votre connexion et réessayez.',
-    doneTitle: 'Vous êtes inscrit',
-    doneBody: 'Nous vous écrirons une fois, à l’ouverture de ToughLove. Pour être retiré de la liste, écrivez-nous.',
+    doneTitle: 'Consultez votre boîte mail',
+    doneBody: 'Nous vous avons envoyé un lien de confirmation. Tant que vous ne l’avez pas touché, vous n’êtes pas inscrit. Rien reçu\u00a0? Regardez dans les spams ou écrivez-nous.',
     noScript: 'Cette partie nécessite JavaScript. Pour être prévenu de l’ouverture, écrivez-nous\u00a0:',
+  },
+  waitlist: {
+    title: 'Liste d’attente',
+    description: 'Confirmez ou retirez votre inscription à la liste d’attente de ToughLove.',
+    confirmTitle: 'Confirmez votre inscription',
+    confirmBody: 'Un seul e-mail à l’ouverture de ToughLove, le {date}. Rien d’autre.',
+    confirm: 'Confirmer',
+    confirming: 'Confirmation…',
+    confirmedTitle: 'Vous êtes inscrit',
+    confirmedBody: 'Nous vous écrirons une fois, le {date}. Pour être retiré de la liste, utilisez le lien de l’e-mail.',
+    expiredTitle: 'Ce lien a expiré',
+    expiredBody: 'Inscrivez-vous à nouveau en bas de la page d’accueil et nous vous en enverrons un autre.',
+    removeTitle: 'Retirer votre e-mail\u202f?',
+    removeBody: 'Votre adresse sera supprimée de la liste d’attente. Nous ne vous écrirons pas.',
+    remove: 'Me retirer',
+    removing: 'Suppression…',
+    removedTitle: 'C’est fait',
+    removedBody: 'Votre e-mail a été retiré de la liste.',
+    failed: 'Cela n’a pas abouti. Vérifiez votre connexion et réessayez.',
+    missingTitle: 'Rien à confirmer',
+    missingBody: 'Ouvrez cette page depuis le lien de votre e-mail.',
+    home: 'Retour à l’accueil',
   },
   screens: {
     fitProgress: 'Question 3 sur 6',
@@ -274,7 +296,7 @@ export const fr: Strings = {
 <tr><td>Achats (produit, date, référence de transaction du store)</td><td>Pour débloquer votre formule et le temps en plus, et pour la comptabilité</td><td>Contrat, obligation légale</td></tr>
 <tr><td>Événements de statistiques produit (ex. «\u00a0limite fixée\u00a0», «\u00a0écran des formules vu\u00a0», «\u00a0verrou du coucher activé\u00a0»), <strong>uniquement si vous activez «\u00a0Partager des statistiques anonymes\u00a0»</strong></td><td>Pour améliorer la prise en main et les tarifs. Liés à un identifiant de compte aléatoire, jamais à votre e-mail. Aucune position (GeoIP désactivé). Désactivé par défaut\u00a0; vous pouvez l’arrêter à tout moment dans Réglages</td><td>Consentement</td></tr>
 <tr><td>Un e-mail de suivi, seulement si vous le demandez</td><td>Voir «\u00a0Prise de contact plus tard\u00a0» ci-dessous</td><td>Consentement</td></tr>
-<tr><td>E-mail et langue pour la liste d’attente (site web), seulement si vous vous inscrivez</td><td>Pour envoyer un seul e-mail à l’ouverture de ToughLove. Conservés avec la date de votre accord et supprimés dans les 30 jours suivant cet e-mail</td><td>Consentement</td></tr>
+<tr><td>E-mail et langue pour la liste d’attente (site web), seulement si vous vous inscrivez</td><td>Pour envoyer un seul e-mail à l’ouverture de ToughLove. Conservés avec la date de votre accord et supprimés dans les 30 jours suivant cet e-mail. Les inscriptions non confirmées sous 7 jours sont supprimées</td><td>Consentement</td></tr>
 </tbody>
 </table>
 </div>
@@ -288,6 +310,7 @@ export const fr: Strings = {
 <h2>Qui traite les données pour nous</h2>
 <ul>
   <li><strong>Supabase</strong>\u00a0: compte, base de données et authentification, hébergés dans l’UE</li>
+  <li><strong>Resend</strong>\u00a0: envoie les e-mails de confirmation et de lancement de la liste d’attente. Peut traiter des données aux États-Unis, dans le cadre du Data Privacy Framework UE–États-Unis ou de clauses contractuelles types</li>
   <li><strong>PostHog</strong>\u00a0: statistiques produit (seulement avec votre consentement), cloud UE</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> et <strong>Google</strong>\u00a0: achats et abonnements</li>
   <li><strong>Apple</strong> / <strong>Google</strong>\u00a0: connexion facultative</li>

@@ -46,6 +46,11 @@ skip_nonce_check = true
 [functions.delete-account]
 verify_jwt = true
 
+# Called from the website with the public key; the function's database calls are
+# service-role only and check everything themselves.
+[functions.waitlist]
+verify_jwt = false
+
 # Email code (OTP) template — both new and returning users receive a code.
 [auth.email.template.magic_link]
 subject = "Your ToughLove code"

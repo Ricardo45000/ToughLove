@@ -2,7 +2,7 @@
 /**
  * Pre-launch section at the bottom of the home page: a three-question plan
  * (worked out in the browser, never sent) and the launch waitlist.
- * The waitlist writes to Supabase through join_waitlist() when the build has
+ * The waitlist goes through the `waitlist` edge function (double opt-in) when the build has
  * PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY; without them it offers the
  * contact email instead.
  */
@@ -138,7 +138,7 @@ const opens = p.opens(date(`${LAUNCH.date}T00:00:00Z`));
         )
       }
       <div class="done" data-done hidden>
-        <p class="done__title"><Icon name="check" /> {p.doneTitle}</p>
+        <p class="done__title"><Icon name="mail" /> {p.doneTitle}</p>
         <p class="muted">{p.doneBody} <a href={ctx.mailto()}>{ctx.email}</a></p>
       </div>
       <noscript><p class="muted">{p.noScript} <a href={ctx.mailto(s.home.notifySubject)}>{ctx.email}</a></p></noscript>

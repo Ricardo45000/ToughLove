@@ -165,9 +165,31 @@ export const pt: Strings = {
     badEmail: 'Esse e-mail não parece estar certo.',
     needConsent: 'Marque a caixa para lhe podermos escrever uma vez.',
     failed: 'Não foi possível concluir. Verifique a ligação e tente outra vez.',
-    doneTitle: 'Está na lista',
-    doneBody: 'Vamos escrever-lhe uma vez, quando o ToughLove estiver disponível. Para sair da lista, escreva-nos.',
+    doneTitle: 'Veja o seu e-mail',
+    doneBody: 'Enviámos-lhe uma ligação para confirmar. Até lhe tocar, não está na lista. Não chegou? Veja no spam ou escreva-nos.',
     noScript: 'Esta parte precisa de JavaScript. Para saber quando o ToughLove sai, escreva-nos:',
+  },
+  waitlist: {
+    title: 'Lista de espera',
+    description: 'Confirme ou retire o seu lugar na lista de espera do ToughLove.',
+    confirmTitle: 'Confirme o seu lugar',
+    confirmBody: 'Um só e-mail quando o ToughLove estiver disponível, a {date}. Mais nada.',
+    confirm: 'Confirmar',
+    confirming: 'A confirmar…',
+    confirmedTitle: 'Está na lista',
+    confirmedBody: 'Vamos escrever-lhe uma vez, a {date}. Para sair da lista, use a ligação do e-mail.',
+    expiredTitle: 'Esta ligação expirou',
+    expiredBody: 'Inscreva-se de novo no fim da página inicial e enviamos-lhe outra.',
+    removeTitle: 'Retirar o seu e-mail?',
+    removeBody: 'O seu endereço será apagado da lista de espera. Não lhe vamos escrever.',
+    remove: 'Retirar-me',
+    removing: 'A retirar…',
+    removedTitle: 'Feito',
+    removedBody: 'O seu e-mail já não está na lista.',
+    failed: 'Não foi possível concluir. Verifique a ligação e tente outra vez.',
+    missingTitle: 'Nada para confirmar',
+    missingBody: 'Abra esta página a partir da ligação no seu e-mail.',
+    home: 'Voltar ao início',
   },
   screens: {
     fitProgress: 'Pergunta 3 de 6',
@@ -278,7 +300,7 @@ export const pt: Strings = {
 <tr><td>Compras (produto, data, referência da transação na loja)</td><td>Para ativar o seu plano e o tempo extra, e para a contabilidade</td><td>Contrato, obrigação legal</td></tr>
 <tr><td>Eventos de estatísticas de utilização (p.\u00a0ex. «limite definido», «planos vistos», «bloqueio noturno ligado»), <strong>só se ativar «Partilhar estatísticas anónimas»</strong></td><td>Para melhorar o início e os preços. Ligados a um ID de conta aleatório, nunca ao seu e-mail. Sem localização (GeoIP desativado). Desligado por predefinição; pode desligá-lo a qualquer momento nas Definições</td><td>Consentimento</td></tr>
 <tr><td>Um e-mail de acompanhamento, só se o pedir</td><td>Ver «Contacto mais tarde» abaixo</td><td>Consentimento</td></tr>
-<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail</td><td>Consentimento</td></tr>
+<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail. As inscrições não confirmadas em 7 dias são apagadas</td><td>Consentimento</td></tr>
 </tbody>
 </table>
 </div>
@@ -292,6 +314,7 @@ export const pt: Strings = {
 <h2>Quem trata dados por nós</h2>
 <ul>
   <li><strong>Supabase</strong>: conta, base de dados e autenticação, alojados na UE</li>
+  <li><strong>Resend</strong>: envia os e-mails de confirmação e de lançamento da lista de espera. Pode tratar dados nos Estados Unidos, ao abrigo do Quadro de Privacidade de Dados UE-EUA ou de cláusulas contratuais-tipo</li>
   <li><strong>PostHog</strong>: estatísticas de utilização (só com o seu consentimento), nuvem da UE</li>
   <li><strong>RevenueCat</strong>, <strong>Apple</strong> e <strong>Google</strong>: compras e subscrições</li>
   <li><strong>Apple</strong> / <strong>Google</strong>: início de sessão opcional</li>
