@@ -165,6 +165,8 @@ export const pl: Strings = {
     failed: 'Nie udało się. Sprawdź połączenie i\u00a0spróbuj ponownie.',
     doneTitle: 'Sprawdź skrzynkę',
     doneBody: 'Wysłaliśmy ci link do potwierdzenia. Dopóki go nie klikniesz, nie jesteś na liście. Nic nie przyszło? Sprawdź spam albo napisz do nas.',
+    listedTitle: 'Jesteś na liście',
+    listedBody: 'Napiszemy raz, gdy ToughLove będzie dostępny. Aby zniknąć z\u00a0listy, napisz do nas.',
     noScript: 'Ta część wymaga JavaScriptu. Aby dowiedzieć się o\u00a0premierze, napisz do nas:',
   },
   waitlist: {
@@ -300,7 +302,7 @@ export const pl: Strings = {
 <tr><td>Zakupy (produkt, data, numer transakcji w\u00a0sklepie)</td><td>Do odblokowania planu i\u00a0dodatkowego czasu oraz do księgowości</td><td>Umowa, obowiązek prawny</td></tr>
 <tr><td>Zdarzenia statystyk użycia (np. „ustawiono limit”, „wyświetlono plany”, „włączono blokadę na noc”), <strong>tylko jeśli włączysz „Udostępniaj anonimowe statystyki”</strong></td><td>Do ulepszania pierwszych kroków i\u00a0cen. Powiązane z\u00a0losowym identyfikatorem konta, nigdy z\u00a0e-mailem. Bez lokalizacji (GeoIP wyłączone). Domyślnie wyłączone; możesz to wyłączyć w\u00a0każdej chwili w\u00a0Ustawieniach</td><td>Zgoda</td></tr>
 <tr><td>E-mail z\u00a0przypomnieniem, tylko jeśli o\u00a0niego poprosisz</td><td>Zob. „Kontakt w\u00a0późniejszym terminie” poniżej</td><td>Zgoda</td></tr>
-<tr><td>E-mail i\u00a0język z\u00a0listy oczekujących (strona), tylko jeśli się zapiszesz</td><td>Aby wysłać jeden e-mail, gdy ToughLove będzie dostępny. Przechowywane z\u00a0datą zgody i\u00a0usuwane w\u00a0ciągu 30 dni od tego e-maila. Zapisy niepotwierdzone w\u00a0ciągu 7 dni są usuwane. Aby zapobiec nadużyciom formularza, skrót (hash) twojego adresu IP przechowujemy przez 24 godziny</td><td>Zgoda</td></tr>
+<tr><td>E-mail i\u00a0język z\u00a0listy oczekujących (strona), tylko jeśli się zapiszesz</td><td>Aby wysłać jeden e-mail, gdy ToughLove będzie dostępny. Przechowywane z\u00a0datą zgody i\u00a0usuwane w\u00a0ciągu 30 dni od tego e-maila. Jeśli wyślemy ci link potwierdzający, a\u00a0nie potwierdzisz w\u00a0ciągu 7 dni, twój zapis zostanie usunięty. Aby zapobiec nadużyciom formularza, skrót (hash) twojego adresu IP przechowujemy przez 24 godziny</td><td>Zgoda</td></tr>
 </tbody>
 </table>
 </div>

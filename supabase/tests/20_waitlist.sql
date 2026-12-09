@@ -83,14 +83,23 @@ select pg_temp.check(public.waitlist_remove('hf2'), 'remove works with an old li
 select pg_temp.check(not public.waitlist_remove('hf'), 'remove reports nothing left');
 reset role;
 
--- Purge: unconfirmed 7 days after the first sign-up; refreshing doesn't extend it.
-update public.waitlist set consent_at = now() - interval '8 days', last_sent_at = now() where email = 'x1@example.com';
+-- Purge: emailed but unconfirmed after 7 days; added without email: kept.
+update public.waitlist set last_sent_at = now() - interval '8 days' where email = 'x1@example.com';
+update public.waitlist_tokens set sent_at = now() - interval '8 days' where waitlist_id = (select id from public.waitlist where email = 'x1@example.com');
 update public.waitlist set notified_at = now() - interval '31 days' where email = 'someone@example.com';
 update public.waitlist_attempts set at = now() - interval '2 days' where ip_hash = 'ip1';
+set role service_role;
+select public.waitlist_add('nodomain@example.com', 'de', true, 'ipn');
+select pg_temp.blocked($$select public.waitlist_add('nc@example.com', 'en', false, 'ipn')$$, 'add needs consent');
+reset role;
+update public.waitlist set consent_at = now() - interval '30 days' where email = 'nodomain@example.com';
 select public.purge_waitlist();
 select pg_temp.check(not exists (select 1 from public.waitlist where email in ('x1@example.com', 'someone@example.com')), 'purge removes stale rows');
-select pg_temp.check((select count(*) from public.waitlist) = 4, 'purge keeps current rows');
+select pg_temp.check(exists (select 1 from public.waitlist where email = 'nodomain@example.com' and confirmed_at is null and send_count = 0), 'sign-ups added without email are kept');
 select pg_temp.check(not exists (select 1 from public.waitlist_attempts where ip_hash = 'ip1'), 'old attempts purged');
+set role anon;
+select pg_temp.blocked($$select public.waitlist_add('a@example.com', 'en', true, 'ip')$$, 'anon cannot add directly');
+reset role;
 
 -- Site-wide cap on new sign-ups.
 insert into public.waitlist (email, consent_version) select 'f' || g || '@example.com', 'test' from generate_series(1, 300) g;

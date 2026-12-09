@@ -138,8 +138,8 @@ const opens = p.opens(date(`${LAUNCH.date}T00:00:00Z`));
         )
       }
       <div class="done" data-done hidden>
-        <p class="done__title"><Icon name="mail" /> {p.doneTitle}</p>
-        <p class="muted">{p.doneBody} <a href={ctx.mailto()}>{ctx.email}</a></p>
+        <p class="done__title"><Icon name="mail" /> <span data-done-title>{p.doneTitle}</span></p>
+        <p class="muted"><span data-done-body>{p.doneBody}</span> <a href={ctx.mailto()}>{ctx.email}</a></p>
       </div>
       <noscript><p class="muted">{p.noScript} <a href={ctx.mailto(s.home.notifySubject)}>{ctx.email}</a></p></noscript>
     </div>

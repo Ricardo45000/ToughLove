@@ -3,7 +3,7 @@
 -- email. Tokens are random, sent only by email, and stored as SHA-256 hashes.
 -- Every link ever sent for an address keeps working for "remove".
 -- join_waitlist() from the first migration stays until the website uses the
--- edge function; 20261211000000_waitlist_drop_v1.sql removes it.
+-- edge function; 20261212000000_waitlist_drop_v1.sql removes it.
 alter table public.waitlist
   add column confirmed_at timestamptz,
   add column send_count int not null default 0,

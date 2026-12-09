@@ -11,8 +11,10 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 const SITE = (Deno.env.get('SITE_URL') ?? 'https://toughlove.ric4rdo-da-silva.workers.dev').replace(/\/$/, '');
-// Resend's shared test sender only delivers to the Resend account's own email.
-const FROM = Deno.env.get('WAITLIST_FROM') ?? 'ToughLove <onboarding@resend.dev>';
+// A sender on a domain verified in Resend. Without one, Resend can't email
+// strangers, so sign-ups are added without a confirmation email until it's set.
+const FROM = Deno.env.get('WAITLIST_FROM') ?? '';
+const CONFIRM_BY_EMAIL = FROM !== '' && Boolean(Deno.env.get('RESEND_API_KEY'));
 const LANGS = ['en', 'fr', 'de', 'es', 'pt', 'pl'] as const;
 type Lang = (typeof LANGS)[number];
 
@@ -132,9 +134,15 @@ Deno.serve(async (req) => {
   if (body.consent !== true) return reply({ error: 'consent_required' }, 400);
   if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return reply({ error: 'bad_email' }, 400);
 
+  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  if (!CONFIRM_BY_EMAIL) {
+    const { error } = await db.rpc('waitlist_add', { p_email: address, p_lang: lang, p_consent: true, p_ip_hash: await sha256(`waitlist-ip:${ip}`) });
+    if (error) return reply({ error: error.code === '54000' ? 'busy' : 'failed' }, error.code === '54000' ? 429 : 500);
+    return reply({ ok: true, confirm: false });
+  }
+
   const token = randomToken();
   const hash = await sha256(token);
-  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const { data: send, error } = await db.rpc('waitlist_join', {
     p_email: address,
     p_lang: lang,
@@ -146,7 +154,7 @@ Deno.serve(async (req) => {
   // Same answer, at the same speed, whether the address was new, pending or
   // confirmed: the email goes out after the reply, so timing reveals nothing.
   if (send) EdgeRuntime.waitUntil(sendConfirmation(db, address, lang, token, hash));
-  return reply({ ok: true });
+  return reply({ ok: true, confirm: true });
 });
 
 async function sendConfirmation(db: SupabaseClient, address: string, lang: Lang, token: string, hash: string) {

@@ -163,6 +163,8 @@ export const fr: Strings = {
     failed: 'L’inscription n’a pas abouti. Vérifiez votre connexion et réessayez.',
     doneTitle: 'Consultez votre boîte mail',
     doneBody: 'Nous vous avons envoyé un lien de confirmation. Tant que vous ne l’avez pas touché, vous n’êtes pas inscrit. Rien reçu\u00a0? Regardez dans les spams ou écrivez-nous.',
+    listedTitle: 'Vous êtes inscrit',
+    listedBody: 'Nous vous écrirons une fois, à l’ouverture de ToughLove. Pour être retiré de la liste, écrivez-nous.',
     noScript: 'Cette partie nécessite JavaScript. Pour être prévenu de l’ouverture, écrivez-nous\u00a0:',
   },
   waitlist: {
@@ -298,7 +300,7 @@ export const fr: Strings = {
 <tr><td>Achats (produit, date, référence de transaction du store)</td><td>Pour débloquer votre formule et le temps en plus, et pour la comptabilité</td><td>Contrat, obligation légale</td></tr>
 <tr><td>Événements de statistiques produit (ex. «\u00a0limite fixée\u00a0», «\u00a0écran des formules vu\u00a0», «\u00a0verrou du coucher activé\u00a0»), <strong>uniquement si vous activez «\u00a0Partager des statistiques anonymes\u00a0»</strong></td><td>Pour améliorer la prise en main et les tarifs. Liés à un identifiant de compte aléatoire, jamais à votre e-mail. Aucune position (GeoIP désactivé). Désactivé par défaut\u00a0; vous pouvez l’arrêter à tout moment dans Réglages</td><td>Consentement</td></tr>
 <tr><td>Un e-mail de suivi, seulement si vous le demandez</td><td>Voir «\u00a0Prise de contact plus tard\u00a0» ci-dessous</td><td>Consentement</td></tr>
-<tr><td>E-mail et langue pour la liste d’attente (site web), seulement si vous vous inscrivez</td><td>Pour envoyer un seul e-mail à l’ouverture de ToughLove. Conservés avec la date de votre accord et supprimés dans les 30 jours suivant cet e-mail. Les inscriptions non confirmées sous 7 jours sont supprimées. Pour éviter les abus, une empreinte (hachage) de votre adresse IP est conservée 24 heures</td><td>Consentement</td></tr>
+<tr><td>E-mail et langue pour la liste d’attente (site web), seulement si vous vous inscrivez</td><td>Pour envoyer un seul e-mail à l’ouverture de ToughLove. Conservés avec la date de votre accord et supprimés dans les 30 jours suivant cet e-mail. Si nous vous envoyons un lien de confirmation et que vous ne confirmez pas sous 7 jours, votre inscription est supprimée. Pour éviter les abus, une empreinte (hachage) de votre adresse IP est conservée 24 heures</td><td>Consentement</td></tr>
 </tbody>
 </table>
 </div>

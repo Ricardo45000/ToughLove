@@ -163,6 +163,8 @@ export const de: Strings = {
     failed: 'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
     doneTitle: 'Schau in dein Postfach',
     doneBody: 'Wir haben dir einen Bestätigungslink geschickt. Erst wenn du ihn antippst, stehst du auf der Liste. Nichts da? Schau im Spam nach oder schreib uns.',
+    listedTitle: 'Du stehst auf der Liste',
+    listedBody: 'Wir schreiben dir einmal, wenn ToughLove startet. Um von der Liste genommen zu werden, schreib uns.',
     noScript: 'Dieser Teil braucht JavaScript. Wenn du zum Start benachrichtigt werden willst, schreib uns:',
   },
   waitlist: {
@@ -298,7 +300,7 @@ export const de: Strings = {
 <tr><td>Käufe (Produkt, Datum, Transaktionsreferenz des Stores)</td><td>Um deinen Plan und extra Zeit freizuschalten, und für die Buchhaltung</td><td>Vertrag, rechtliche Verpflichtung</td></tr>
 <tr><td>Nutzungsstatistik-Ereignisse (z.\u00a0B. „Limit gesetzt“, „Pläne angesehen“, „Schlafenszeit-Sperre eingeschaltet“), <strong>nur wenn du „Anonyme Nutzungsstatistik teilen“ einschaltest</strong></td><td>Um Einstieg und Preise zu verbessern. Verknüpft mit einer zufälligen Konto-ID, nie mit deiner E-Mail-Adresse. Kein Standort (GeoIP ist deaktiviert). Standardmäßig aus; du kannst es jederzeit in den Einstellungen ausschalten</td><td>Einwilligung</td></tr>
 <tr><td>Eine Nachfrage-E-Mail, nur wenn du darum bittest</td><td>Siehe „Spätere Kontaktaufnahme“ unten</td><td>Einwilligung</td></tr>
-<tr><td>E-Mail und Sprache für die Warteliste (Website), nur wenn du dich einträgst</td><td>Um eine einzige E-Mail zum Start von ToughLove zu senden. Gespeichert mit dem Zeitpunkt deiner Einwilligung und spätestens 30 Tage nach dieser E-Mail gelöscht. Nicht innerhalb von 7 Tagen bestätigte Einträge werden gelöscht. Gegen Missbrauch des Formulars wird ein Hash deiner IP-Adresse 24 Stunden gespeichert</td><td>Einwilligung</td></tr>
+<tr><td>E-Mail und Sprache für die Warteliste (Website), nur wenn du dich einträgst</td><td>Um eine einzige E-Mail zum Start von ToughLove zu senden. Gespeichert mit dem Zeitpunkt deiner Einwilligung und spätestens 30 Tage nach dieser E-Mail gelöscht. Wenn wir dir einen Bestätigungslink schicken und du nicht innerhalb von 7 Tagen bestätigst, wird dein Eintrag gelöscht. Gegen Missbrauch des Formulars wird ein Hash deiner IP-Adresse 24 Stunden gespeichert</td><td>Einwilligung</td></tr>
 </tbody>
 </table>
 </div>

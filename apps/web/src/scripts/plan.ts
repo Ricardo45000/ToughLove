@@ -144,6 +144,13 @@ function init(root: HTMLElement, d: Data) {
         body: JSON.stringify({ action: 'join', email, lang: d.lang, consent: true }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      // Without a sending domain the server adds the address without a
+      // confirmation email, so there's nothing to check in the inbox.
+      const { confirm } = (await res.json()) as { confirm?: boolean };
+      if (confirm === false) {
+        done.querySelector('[data-done-title]')!.textContent = c.listedTitle!;
+        done.querySelector('[data-done-body]')!.textContent = c.listedBody!;
+      }
       form.hidden = true;
       done.hidden = false;
     } catch {

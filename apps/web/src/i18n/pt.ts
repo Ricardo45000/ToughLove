@@ -167,6 +167,8 @@ export const pt: Strings = {
     failed: 'Não foi possível concluir. Verifique a ligação e tente outra vez.',
     doneTitle: 'Veja o seu e-mail',
     doneBody: 'Enviámos-lhe uma ligação para confirmar. Até lhe tocar, não está na lista. Não chegou? Veja no spam ou escreva-nos.',
+    listedTitle: 'Está na lista',
+    listedBody: 'Vamos escrever-lhe uma vez, quando o ToughLove estiver disponível. Para sair da lista, escreva-nos.',
     noScript: 'Esta parte precisa de JavaScript. Para saber quando o ToughLove sai, escreva-nos:',
   },
   waitlist: {
@@ -302,7 +304,7 @@ export const pt: Strings = {
 <tr><td>Compras (produto, data, referência da transação na loja)</td><td>Para ativar o seu plano e o tempo extra, e para a contabilidade</td><td>Contrato, obrigação legal</td></tr>
 <tr><td>Eventos de estatísticas de utilização (p.\u00a0ex. «limite definido», «planos vistos», «bloqueio noturno ligado»), <strong>só se ativar «Partilhar estatísticas anónimas»</strong></td><td>Para melhorar o início e os preços. Ligados a um ID de conta aleatório, nunca ao seu e-mail. Sem localização (GeoIP desativado). Desligado por predefinição; pode desligá-lo a qualquer momento nas Definições</td><td>Consentimento</td></tr>
 <tr><td>Um e-mail de acompanhamento, só se o pedir</td><td>Ver «Contacto mais tarde» abaixo</td><td>Consentimento</td></tr>
-<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail. As inscrições não confirmadas em 7 dias são apagadas. Para evitar abusos do formulário, guardamos um hash do seu endereço IP durante 24 horas</td><td>Consentimento</td></tr>
+<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail. Se lhe enviarmos uma ligação de confirmação e não confirmar em 7 dias, a sua inscrição é apagada. Para evitar abusos do formulário, guardamos um hash do seu endereço IP durante 24 horas</td><td>Consentimento</td></tr>
 </tbody>
 </table>
 </div>

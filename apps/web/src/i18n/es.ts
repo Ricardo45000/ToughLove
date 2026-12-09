@@ -163,6 +163,8 @@ export const es: Strings = {
     failed: 'No se ha podido completar. Revisa tu conexión y vuelve a intentarlo.',
     doneTitle: 'Revisa tu correo',
     doneBody: 'Te hemos enviado un enlace de confirmación. Hasta que lo toques, no estás en la lista. ¿No llega? Mira en spam o escríbenos.',
+    listedTitle: 'Ya estás en la lista',
+    listedBody: 'Te escribiremos una vez, cuando ToughLove esté disponible. Para salir de la lista, escríbenos.',
     noScript: 'Esta parte necesita JavaScript. Para saber cuándo sale ToughLove, escríbenos:',
   },
   waitlist: {
@@ -298,7 +300,7 @@ export const es: Strings = {
 <tr><td>Compras (producto, fecha, referencia de la transacción en la tienda)</td><td>Para activar tu plan y el tiempo extra, y para la contabilidad</td><td>Contrato, obligación legal</td></tr>
 <tr><td>Eventos de estadísticas de uso (p.\u00a0ej. «límite puesto», «planes vistos», «bloqueo nocturno activado»), <strong>solo si activas «Compartir estadísticas anónimas»</strong></td><td>Para mejorar el inicio y los precios. Ligados a un ID de cuenta aleatorio, nunca a tu correo. Sin ubicación (GeoIP desactivado). Desactivado por defecto; puedes desactivarlo cuando quieras en Ajustes</td><td>Consentimiento</td></tr>
 <tr><td>Un correo de seguimiento, solo si lo pides</td><td>Ver «Contacto más adelante» abajo</td><td>Consentimiento</td></tr>
-<tr><td>Correo e idioma de la lista de espera (web), solo si te apuntas</td><td>Para enviar un solo correo cuando ToughLove esté disponible. Se guardan con la fecha de tu consentimiento y se borran en los 30 días siguientes a ese correo. Las inscripciones no confirmadas en 7 días se borran. Para evitar abusos del formulario, guardamos un hash de tu dirección IP durante 24 horas</td><td>Consentimiento</td></tr>
+<tr><td>Correo e idioma de la lista de espera (web), solo si te apuntas</td><td>Para enviar un solo correo cuando ToughLove esté disponible. Se guardan con la fecha de tu consentimiento y se borran en los 30 días siguientes a ese correo. Si te enviamos un enlace de confirmación y no confirmas en 7 días, tu inscripción se borra. Para evitar abusos del formulario, guardamos un hash de tu dirección IP durante 24 horas</td><td>Consentimiento</td></tr>
 </tbody>
 </table>
 </div>

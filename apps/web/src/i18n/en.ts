@@ -187,6 +187,8 @@ export const en = {
     failed: 'That didn’t go through. Check your connection and try again.',
     doneTitle: 'Check your inbox',
     doneBody: 'We sent you a link to confirm. Until you tap it, you’re not on the list. Nothing there? Check spam, or write to us.',
+    listedTitle: 'You’re on the list',
+    listedBody: 'We’ll write once, when ToughLove opens. To be taken off the list, write to us.',
     noScript: 'This part needs JavaScript. To hear when ToughLove opens, write to us:',
   },
   waitlist: {
@@ -322,7 +324,7 @@ export const en = {
 <tr><td>Purchases (product, date, store transaction reference)</td><td>To unlock your plan and extra time, and for accounting</td><td>Contract, legal obligation</td></tr>
 <tr><td>Product analytics events (e.g. “limit set”, “paywall viewed”, “bedtime lock turned on”), <strong>only if you turn on “Share anonymous usage”</strong></td><td>To improve onboarding and pricing. Tied to a random account ID, never your email. No location (GeoIP is disabled). Off by default; you can turn it off any time in Settings</td><td>Consent</td></tr>
 <tr><td>A check-back email, only if you ask for one</td><td>See “Contact about later check-ins” below</td><td>Consent</td></tr>
-<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email. Sign-ups not confirmed within 7 days are deleted. To stop abuse of the form, a hashed form of your IP address is kept for 24 hours</td><td>Consent</td></tr>
+<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email. If we send you a confirmation link and you don’t confirm within 7 days, your sign-up is deleted. To stop abuse of the form, a hashed form of your IP address is kept for 24 hours</td><td>Consent</td></tr>
 </tbody>
 </table>
 </div>
