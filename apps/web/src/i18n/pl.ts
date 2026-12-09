@@ -156,7 +156,7 @@ export const pl: Strings = {
     emailLabel: 'E-mail',
     emailPlaceholder: 'ty@przyklad.pl',
     consent: 'Chcę dostać jeden e-mail od ToughLove, gdy aplikacja będzie dostępna. Mogę zrezygnować w\u00a0każdej chwili.',
-    privacy: 'Przechowujemy tylko twój e-mail i\u00a0datę zgody, do czasu wysłania e-maila o\u00a0premierze.',
+    privacy: 'Przechowujemy tylko twój e-mail, jego język i\u00a0datę zgody i\u00a0usuwamy je w\u00a0ciągu 30 dni od e-maila o\u00a0premierze.',
     privacyLink: 'Polityka prywatności',
     join: 'Zapisz mnie',
     joining: 'Zapisywanie…',

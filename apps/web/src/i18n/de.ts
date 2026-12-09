@@ -154,7 +154,7 @@ export const de: Strings = {
     emailLabel: 'E-Mail',
     emailPlaceholder: 'du@beispiel.de',
     consent: 'Ich möchte eine E-Mail von ToughLove erhalten, wenn die App startet. Ich kann mich jederzeit abmelden.',
-    privacy: 'Wir speichern nur deine E-Mail und wann du zugestimmt hast, bis die Start-E-Mail verschickt ist.',
+    privacy: 'Wir speichern nur deine E-Mail, ihre Sprache und wann du zugestimmt hast, und löschen sie spätestens 30 Tage nach der Start-E-Mail.',
     privacyLink: 'Datenschutzerklärung',
     join: 'Eintragen',
     joining: 'Wird eingetragen…',

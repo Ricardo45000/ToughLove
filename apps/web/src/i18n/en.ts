@@ -178,7 +178,7 @@ export const en = {
     emailLabel: 'Email',
     emailPlaceholder: 'you@example.com',
     consent: 'I’d like one email from ToughLove when the app opens. I can unsubscribe any time.',
-    privacy: 'We keep only your email and when you agreed, until the launch email is sent.',
+    privacy: 'We keep only your email, its language and when you agreed, and delete them within 30 days of the launch email.',
     privacyLink: 'Privacy policy',
     join: 'Join the list',
     joining: 'Joining…',

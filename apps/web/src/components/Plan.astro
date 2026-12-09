@@ -20,6 +20,18 @@ const p = s.plan;
 const allApps = config.apps.map((a) => ({ name: a.displayName, on: trackedApps.includes(a.displayName) }));
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
+// Only the publishable (anon) key may ever reach the page. Stop the build if a
+// secret or service_role key was pasted into the variable by mistake.
+const jwtRole = (() => {
+  try {
+    return JSON.parse(atob(supabaseKey.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))).role as string;
+  } catch {
+    return null;
+  }
+})();
+if (supabaseKey.startsWith('sb_secret_') || jwtRole === 'service_role') {
+  throw new Error('PUBLIC_SUPABASE_ANON_KEY holds a secret key. Use the publishable key.');
+}
 const canJoin = Boolean(supabaseUrl && supabaseKey);
 const data = JSON.stringify({
   lang,
