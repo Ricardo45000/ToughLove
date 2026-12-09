@@ -122,6 +122,49 @@ export const es: Strings = {
     unlockedTitle: 'Desbloqueada por hoy',
     unlockedBody: 'Desbloqueo usado. El siguiente estará disponible el mes que viene.',
   },
+  plan: {
+    eyebrow: 'Antes del lanzamiento',
+    title: 'Prueba tu plan ya',
+    lede: 'Tres preguntas rápidas, un minuto más o menos. Tus respuestas se quedan en este navegador.',
+    opens: (date: string) => `Disponible el ${date}`,
+    opensIn: 'Disponible {when}',
+    platforms: 'iPhone y Android',
+    hourUnit: 'h',
+    step: 'Paso {n} de 4',
+    q1: '¿Qué apps te quitan tiempo?',
+    q1Hint: 'Elige las que quieras.',
+    q2: '¿Cuánto tiempo al día, en total?',
+    q2Hint: 'Basta con una estimación. Tiempo de uso (iPhone) o Bienestar digital (Android) te lo muestra.',
+    q2Aria: 'Minutos al día',
+    q3: '¿Para qué quieres ese tiempo?',
+    q3Hint: 'Hasta tres. La pantalla de bloqueo te lo recordará.',
+    next: 'Siguiente',
+    back: 'Atrás',
+    seePlan: 'Ver mi plan',
+    again: 'Cambiar respuestas',
+    resultTitle: 'Tu plan',
+    backEachWeek: 'que recuperas cada semana',
+    forGoals: 'para {goals}',
+    limitOn: 'Límite de {limit} al día en {apps}',
+    limitLabel: 'Límite diario',
+    kept: 'Dentro de tu límite',
+    timeBack: 'Tiempo recuperado',
+    weekAria: 'Tu semana: unos {before} al día ahora, {limit} con ToughLove',
+    joinTitle: 'Recibe un solo correo en el lanzamiento',
+    emailLabel: 'Correo electrónico',
+    emailPlaceholder: 'tu@ejemplo.com',
+    consent: 'Quiero recibir un correo de ToughLove cuando la app esté disponible. Puedo darme de baja cuando quiera.',
+    privacy: 'Solo guardamos tu correo y cuándo diste tu consentimiento, hasta enviar el correo del lanzamiento.',
+    privacyLink: 'Política de privacidad',
+    join: 'Apuntarme',
+    joining: 'Apuntándote…',
+    badEmail: 'Ese correo no parece correcto.',
+    needConsent: 'Marca la casilla para que podamos escribirte una vez.',
+    failed: 'No se ha podido completar. Revisa tu conexión y vuelve a intentarlo.',
+    doneTitle: 'Ya estás en la lista',
+    doneBody: 'Te escribiremos una vez, cuando ToughLove esté disponible. Para salir de la lista, escríbenos.',
+    noScript: 'Esta parte necesita JavaScript. Para saber cuándo sale ToughLove, escríbenos:',
+  },
   screens: {
     fitProgress: 'Pregunta 3 de 6',
     fitStep: 'Test · 3 de 6',
@@ -231,6 +274,7 @@ export const es: Strings = {
 <tr><td>Compras (producto, fecha, referencia de la transacción en la tienda)</td><td>Para activar tu plan y el tiempo extra, y para la contabilidad</td><td>Contrato, obligación legal</td></tr>
 <tr><td>Eventos de estadísticas de uso (p.\u00a0ej. «límite puesto», «planes vistos», «bloqueo nocturno activado»), <strong>solo si activas «Compartir estadísticas anónimas»</strong></td><td>Para mejorar el inicio y los precios. Ligados a un ID de cuenta aleatorio, nunca a tu correo. Sin ubicación (GeoIP desactivado). Desactivado por defecto; puedes desactivarlo cuando quieras en Ajustes</td><td>Consentimiento</td></tr>
 <tr><td>Un correo de seguimiento, solo si lo pides</td><td>Ver «Contacto más adelante» abajo</td><td>Consentimiento</td></tr>
+<tr><td>Correo e idioma de la lista de espera (web), solo si te apuntas</td><td>Para enviar un solo correo cuando ToughLove esté disponible. Se guardan con la fecha de tu consentimiento y se borran en los 30 días siguientes a ese correo</td><td>Consentimiento</td></tr>
 </tbody>
 </table>
 </div>
@@ -260,7 +304,7 @@ export const es: Strings = {
 <h2>Edad</h2>
 <p>ToughLove es solo para personas de ${c.age}\u00a0años o más. Si tienes menos de ${c.age}, no creamos una cuenta.</p>
 <h2>Esta web</h2>
-<p>Esta web no usa cookies, no carga scripts ni fuentes de terceros y no tiene estadísticas. Recuerda el idioma que eliges en el almacenamiento local de tu navegador, que nunca sale de tu dispositivo.</p>`,
+<p>Esta web no usa cookies, no carga scripts ni fuentes de terceros y no tiene estadísticas. Recuerda el idioma que eliges en el almacenamiento local de tu navegador, que nunca sale de tu dispositivo. El plan de la página de inicio se calcula en tu navegador: tus respuestas nunca se envían. Si te apuntas a la lista de espera, solo se guardan tu correo, su idioma y la fecha de tu consentimiento (en Supabase, en la UE). Para salir de la lista, escribe a <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'No encontrada',

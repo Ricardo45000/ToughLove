@@ -144,6 +144,51 @@ export const en = {
     unlockedTitle: 'Unlocked for today',
     unlockedBody: 'Reset used. Your next one is available next month.',
   },
+  /** Pre-launch plan quiz and waitlist at the bottom of the home page. Strings with {placeholders} are filled in the browser. */
+  plan: {
+    eyebrow: 'Before it opens',
+    title: 'Try your plan now',
+    lede: 'Three quick questions, about a minute. Your answers stay in this browser.',
+    opens: (date: string) => `Opens ${date}`,
+    /** {when} is “in 12 days”, “tomorrow”, “today”, in the page’s language. */
+    opensIn: 'Opens {when}',
+    platforms: 'iPhone and Android',
+    hourUnit: 'h',
+    step: 'Step {n} of 4',
+    q1: 'Which apps take your time?',
+    q1Hint: 'Pick any.',
+    q2: 'About how long a day, all together?',
+    q2Hint: 'A guess is fine. Screen Time (iPhone) or Digital Wellbeing (Android) shows it.',
+    q2Aria: 'Minutes a day',
+    q3: 'What’s the time for?',
+    q3Hint: 'Pick up to three. The lock screen will remind you.',
+    next: 'Next',
+    back: 'Back',
+    seePlan: 'See my plan',
+    again: 'Change answers',
+    resultTitle: 'Your plan',
+    backEachWeek: 'back each week',
+    forGoals: 'for {goals}',
+    limitOn: 'Limit {limit} a day on {apps}',
+    limitLabel: 'Daily limit',
+    kept: 'Within your limit',
+    timeBack: 'Time back',
+    weekAria: 'Your week: about {before} a day now, {limit} with ToughLove',
+    joinTitle: 'Get one email when it opens',
+    emailLabel: 'Email',
+    emailPlaceholder: 'you@example.com',
+    consent: 'I’d like one email from ToughLove when the app opens. I can unsubscribe any time.',
+    privacy: 'We keep only your email and when you agreed, until the launch email is sent.',
+    privacyLink: 'Privacy policy',
+    join: 'Join the list',
+    joining: 'Joining…',
+    badEmail: 'That email doesn’t look right.',
+    needConsent: 'Tick the box so we can email you once.',
+    failed: 'That didn’t go through. Check your connection and try again.',
+    doneTitle: 'You’re on the list',
+    doneBody: 'We’ll write once, when ToughLove opens. To be taken off the list, write to us.',
+    noScript: 'This part needs JavaScript. To hear when ToughLove opens, write to us:',
+  },
   screens: {
     fitProgress: 'Question 3 of 6',
     fitStep: 'Fit check · 3 of 6',
@@ -253,6 +298,7 @@ export const en = {
 <tr><td>Purchases (product, date, store transaction reference)</td><td>To unlock your plan and extra time, and for accounting</td><td>Contract, legal obligation</td></tr>
 <tr><td>Product analytics events (e.g. “limit set”, “paywall viewed”, “bedtime lock turned on”), <strong>only if you turn on “Share anonymous usage”</strong></td><td>To improve onboarding and pricing. Tied to a random account ID, never your email. No location (GeoIP is disabled). Off by default; you can turn it off any time in Settings</td><td>Consent</td></tr>
 <tr><td>A check-back email, only if you ask for one</td><td>See “Contact about later check-ins” below</td><td>Consent</td></tr>
+<tr><td>Waitlist email and language (website), only if you join</td><td>To send one email when ToughLove opens. Stored with the time you agreed and deleted within 30 days of that email</td><td>Consent</td></tr>
 </tbody>
 </table>
 </div>
@@ -282,7 +328,7 @@ export const en = {
 <h2>Age</h2>
 <p>ToughLove is only for people aged ${c.age} and over. If you are under ${c.age}, we don’t create an account.</p>
 <h2>This website</h2>
-<p>This site sets no cookies, loads no third-party scripts or fonts, and runs no analytics. It remembers the language you pick in your browser’s local storage, which never leaves your device.</p>`,
+<p>This site sets no cookies, loads no third-party scripts or fonts, and runs no analytics. It remembers the language you pick in your browser’s local storage, which never leaves your device. The plan on the home page is worked out in your browser: your answers are never sent. If you join the waitlist, only your email, its language and the time you agreed are stored (with Supabase, in the EU). To be taken off the list, write to <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'Not found',

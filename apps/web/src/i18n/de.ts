@@ -122,6 +122,49 @@ export const de: Strings = {
     unlockedTitle: 'Für heute entsperrt',
     unlockedBody: 'Reset genutzt. Der nächste ist nächsten Monat verfügbar.',
   },
+  plan: {
+    eyebrow: 'Vor dem Start',
+    title: 'Probier deinen Plan schon jetzt',
+    lede: 'Drei kurze Fragen, etwa eine Minute. Deine Antworten bleiben in diesem Browser.',
+    opens: (date: string) => `Start am ${date}`,
+    opensIn: 'Start {when}',
+    platforms: 'iPhone und Android',
+    hourUnit: 'Std.',
+    step: 'Schritt {n} von 4',
+    q1: 'Welche Apps kosten dich Zeit?',
+    q1Hint: 'Wähle beliebig viele.',
+    q2: 'Wie lange am Tag, alles zusammen?',
+    q2Hint: 'Eine Schätzung reicht. Bildschirmzeit (iPhone) oder Digital Wellbeing (Android) zeigt es dir.',
+    q2Aria: 'Minuten pro Tag',
+    q3: 'Wofür ist die Zeit?',
+    q3Hint: 'Bis zu drei. Der Sperrbildschirm erinnert dich daran.',
+    next: 'Weiter',
+    back: 'Zurück',
+    seePlan: 'Meinen Plan zeigen',
+    again: 'Antworten ändern',
+    resultTitle: 'Dein Plan',
+    backEachWeek: 'pro Woche zurück',
+    forGoals: 'für {goals}',
+    limitOn: 'Limit {limit} am Tag für {apps}',
+    limitLabel: 'Tageslimit',
+    kept: 'Innerhalb deines Limits',
+    timeBack: 'Gewonnene Zeit',
+    weekAria: 'Deine Woche: heute etwa {before} am Tag, mit ToughLove {limit}',
+    joinTitle: 'Eine einzige E-Mail zum Start',
+    emailLabel: 'E-Mail',
+    emailPlaceholder: 'du@beispiel.de',
+    consent: 'Ich möchte eine E-Mail von ToughLove erhalten, wenn die App startet. Ich kann mich jederzeit abmelden.',
+    privacy: 'Wir speichern nur deine E-Mail und wann du zugestimmt hast, bis die Start-E-Mail verschickt ist.',
+    privacyLink: 'Datenschutzerklärung',
+    join: 'Eintragen',
+    joining: 'Wird eingetragen…',
+    badEmail: 'Diese E-Mail-Adresse sieht nicht richtig aus.',
+    needConsent: 'Setz das Häkchen, damit wir dir einmal schreiben dürfen.',
+    failed: 'Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal.',
+    doneTitle: 'Du stehst auf der Liste',
+    doneBody: 'Wir schreiben dir einmal, wenn ToughLove startet. Um von der Liste genommen zu werden, schreib uns.',
+    noScript: 'Dieser Teil braucht JavaScript. Wenn du zum Start benachrichtigt werden willst, schreib uns:',
+  },
   screens: {
     fitProgress: 'Frage 3 von 6',
     fitStep: 'Check · 3 von 6',
@@ -231,6 +274,7 @@ export const de: Strings = {
 <tr><td>Käufe (Produkt, Datum, Transaktionsreferenz des Stores)</td><td>Um deinen Plan und extra Zeit freizuschalten, und für die Buchhaltung</td><td>Vertrag, rechtliche Verpflichtung</td></tr>
 <tr><td>Nutzungsstatistik-Ereignisse (z.\u00a0B. „Limit gesetzt“, „Pläne angesehen“, „Schlafenszeit-Sperre eingeschaltet“), <strong>nur wenn du „Anonyme Nutzungsstatistik teilen“ einschaltest</strong></td><td>Um Einstieg und Preise zu verbessern. Verknüpft mit einer zufälligen Konto-ID, nie mit deiner E-Mail-Adresse. Kein Standort (GeoIP ist deaktiviert). Standardmäßig aus; du kannst es jederzeit in den Einstellungen ausschalten</td><td>Einwilligung</td></tr>
 <tr><td>Eine Nachfrage-E-Mail, nur wenn du darum bittest</td><td>Siehe „Spätere Kontaktaufnahme“ unten</td><td>Einwilligung</td></tr>
+<tr><td>E-Mail und Sprache für die Warteliste (Website), nur wenn du dich einträgst</td><td>Um eine einzige E-Mail zum Start von ToughLove zu senden. Gespeichert mit dem Zeitpunkt deiner Einwilligung und spätestens 30 Tage nach dieser E-Mail gelöscht</td><td>Einwilligung</td></tr>
 </tbody>
 </table>
 </div>
@@ -260,7 +304,7 @@ export const de: Strings = {
 <h2>Alter</h2>
 <p>ToughLove ist nur für Menschen ab ${c.age}\u00a0Jahren. Wenn du jünger als ${c.age} bist, legen wir kein Konto an.</p>
 <h2>Diese Website</h2>
-<p>Diese Website setzt keine Cookies, lädt keine Skripte oder Schriften von Dritten und nutzt keine Statistik. Die gewählte Sprache merkt sie sich im lokalen Speicher deines Browsers; sie verlässt dein Gerät nie.</p>`,
+<p>Diese Website setzt keine Cookies, lädt keine Skripte oder Schriften von Dritten und nutzt keine Statistik. Die gewählte Sprache merkt sie sich im lokalen Speicher deines Browsers; sie verlässt dein Gerät nie. Der Plan auf der Startseite wird in deinem Browser berechnet: Deine Antworten werden nie gesendet. Wenn du dich auf die Warteliste setzt, speichern wir nur deine E-Mail, ihre Sprache und den Zeitpunkt deiner Einwilligung (bei Supabase, in der EU). Um von der Liste genommen zu werden, schreib an <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'Nicht gefunden',

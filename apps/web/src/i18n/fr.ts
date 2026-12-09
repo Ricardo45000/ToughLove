@@ -122,6 +122,49 @@ export const fr: Strings = {
     unlockedTitle: 'Débloqué pour aujourd’hui',
     unlockedBody: 'Déblocage utilisé. Le prochain sera disponible le mois prochain.',
   },
+  plan: {
+    eyebrow: 'Avant l’ouverture',
+    title: 'Essayez votre plan dès maintenant',
+    lede: 'Trois questions rapides, une minute environ. Vos réponses restent dans ce navigateur.',
+    opens: (date: string) => `Ouverture le ${date}`,
+    opensIn: 'Ouverture {when}',
+    platforms: 'iPhone et Android',
+    hourUnit: 'h',
+    step: 'Étape {n} sur 4',
+    q1: 'Quelles apps vous prennent du temps\u202f?',
+    q1Hint: 'Choisissez-en autant que vous voulez.',
+    q2: 'Combien de temps par jour, au total\u00a0?',
+    q2Hint: 'Une estimation suffit. Temps d’écran (iPhone) ou Bien-être numérique (Android) l’indique.',
+    q2Aria: 'Minutes par jour',
+    q3: 'À quoi servira ce temps\u202f?',
+    q3Hint: 'Jusqu’à trois. L’écran de verrouillage vous le rappellera.',
+    next: 'Suivant',
+    back: 'Retour',
+    seePlan: 'Voir mon plan',
+    again: 'Modifier mes réponses',
+    resultTitle: 'Votre plan',
+    backEachWeek: 'regagnées chaque semaine',
+    forGoals: 'pour {goals}',
+    limitOn: 'Limite de {limit} par jour sur {apps}',
+    limitLabel: 'Limite quotidienne',
+    kept: 'Dans votre limite',
+    timeBack: 'Temps regagné',
+    weekAria: 'Votre semaine\u00a0: environ {before} par jour aujourd’hui, {limit} avec ToughLove',
+    joinTitle: 'Recevez un seul e-mail à l’ouverture',
+    emailLabel: 'E-mail',
+    emailPlaceholder: 'vous@exemple.fr',
+    consent: 'J’accepte de recevoir un e-mail de ToughLove à l’ouverture de l’app. Je peux me désinscrire à tout moment.',
+    privacy: 'Nous gardons seulement votre e-mail et la date de votre accord, jusqu’à l’envoi de l’e-mail de lancement.',
+    privacyLink: 'Politique de confidentialité',
+    join: 'M’inscrire',
+    joining: 'Inscription…',
+    badEmail: 'Cette adresse e-mail ne semble pas correcte.',
+    needConsent: 'Cochez la case pour que nous puissions vous écrire une fois.',
+    failed: 'L’inscription n’a pas abouti. Vérifiez votre connexion et réessayez.',
+    doneTitle: 'Vous êtes inscrit',
+    doneBody: 'Nous vous écrirons une fois, à l’ouverture de ToughLove. Pour être retiré de la liste, écrivez-nous.',
+    noScript: 'Cette partie nécessite JavaScript. Pour être prévenu de l’ouverture, écrivez-nous\u00a0:',
+  },
   screens: {
     fitProgress: 'Question 3 sur 6',
     fitStep: 'Test d’adéquation · 3 sur 6',
@@ -231,6 +274,7 @@ export const fr: Strings = {
 <tr><td>Achats (produit, date, référence de transaction du store)</td><td>Pour débloquer votre formule et le temps en plus, et pour la comptabilité</td><td>Contrat, obligation légale</td></tr>
 <tr><td>Événements de statistiques produit (ex. «\u00a0limite fixée\u00a0», «\u00a0écran des formules vu\u00a0», «\u00a0verrou du coucher activé\u00a0»), <strong>uniquement si vous activez «\u00a0Partager des statistiques anonymes\u00a0»</strong></td><td>Pour améliorer la prise en main et les tarifs. Liés à un identifiant de compte aléatoire, jamais à votre e-mail. Aucune position (GeoIP désactivé). Désactivé par défaut\u00a0; vous pouvez l’arrêter à tout moment dans Réglages</td><td>Consentement</td></tr>
 <tr><td>Un e-mail de suivi, seulement si vous le demandez</td><td>Voir «\u00a0Prise de contact plus tard\u00a0» ci-dessous</td><td>Consentement</td></tr>
+<tr><td>E-mail et langue pour la liste d’attente (site web), seulement si vous vous inscrivez</td><td>Pour envoyer un seul e-mail à l’ouverture de ToughLove. Conservés avec la date de votre accord et supprimés dans les 30 jours suivant cet e-mail</td><td>Consentement</td></tr>
 </tbody>
 </table>
 </div>
@@ -260,7 +304,7 @@ export const fr: Strings = {
 <h2>Âge</h2>
 <p>ToughLove est réservé aux personnes de ${c.age}\u00a0ans et plus. Si vous avez moins de ${c.age}\u00a0ans, nous ne créons pas de compte.</p>
 <h2>Ce site</h2>
-<p>Ce site ne dépose aucun cookie, ne charge aucun script ni police de tiers et n’utilise aucune statistique. Il retient la langue choisie dans le stockage local de votre navigateur, qui ne quitte jamais votre appareil.</p>`,
+<p>Ce site ne dépose aucun cookie, ne charge aucun script ni police de tiers et n’utilise aucune statistique. Il retient la langue choisie dans le stockage local de votre navigateur, qui ne quitte jamais votre appareil. Le plan de la page d’accueil est calculé dans votre navigateur\u00a0: vos réponses ne sont jamais envoyées. Si vous rejoignez la liste d’attente, seuls votre e-mail, sa langue et la date de votre accord sont enregistrés (chez Supabase, dans l’UE). Pour être retiré de la liste, écrivez à <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'Page introuvable',

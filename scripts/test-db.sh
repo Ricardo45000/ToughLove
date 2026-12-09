@@ -12,5 +12,5 @@ TARGET="${DATABASE_URL%/*}/$DB"
 psql "$TARGET" -q -v ON_ERROR_STOP=1 -f supabase/tests/00_auth_stub.sql
 for f in supabase/migrations/*.sql; do psql "$TARGET" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$TARGET" -q -v ON_ERROR_STOP=1 -f supabase/seed.sql
-psql "$TARGET" -q -v ON_ERROR_STOP=1 -f supabase/tests/10_rls.sql
+for f in supabase/tests/[1-9]*.sql; do psql "$TARGET" -q -v ON_ERROR_STOP=1 -f "$f"; done
 echo "Database tests passed."

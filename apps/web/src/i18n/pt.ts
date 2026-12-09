@@ -126,6 +126,49 @@ export const pt: Strings = {
     unlockedTitle: 'Desbloqueada por hoje',
     unlockedBody: 'Desbloqueio usado. O próximo fica disponível no mês que vem.',
   },
+  plan: {
+    eyebrow: 'Antes do lançamento',
+    title: 'Experimente já o seu plano',
+    lede: 'Três perguntas rápidas, cerca de um minuto. As suas respostas ficam neste navegador.',
+    opens: (date: string) => `Disponível a ${date}`,
+    opensIn: 'Disponível {when}',
+    platforms: 'iPhone e Android',
+    hourUnit: 'h',
+    step: 'Passo {n} de 4',
+    q1: 'Que apps lhe roubam tempo?',
+    q1Hint: 'Escolha as que quiser.',
+    q2: 'Quanto tempo por dia, no total?',
+    q2Hint: 'Uma estimativa chega. O Tempo de ecrã (iPhone) ou o Bem-estar digital (Android) mostra-o.',
+    q2Aria: 'Minutos por dia',
+    q3: 'Para que é esse tempo?',
+    q3Hint: 'Até três. O ecrã de bloqueio vai lembrá-lo.',
+    next: 'Seguinte',
+    back: 'Voltar',
+    seePlan: 'Ver o meu plano',
+    again: 'Alterar respostas',
+    resultTitle: 'O seu plano',
+    backEachWeek: 'que recupera por semana',
+    forGoals: 'para {goals}',
+    limitOn: 'Limite de {limit} por dia em {apps}',
+    limitLabel: 'Limite diário',
+    kept: 'Dentro do seu limite',
+    timeBack: 'Tempo recuperado',
+    weekAria: 'A sua semana: cerca de {before} por dia agora, {limit} com o ToughLove',
+    joinTitle: 'Receba um só e-mail no lançamento',
+    emailLabel: 'E-mail',
+    emailPlaceholder: 'voce@exemplo.pt',
+    consent: 'Quero receber um e-mail do ToughLove quando a app estiver disponível. Posso cancelar a qualquer momento.',
+    privacy: 'Guardamos apenas o seu e-mail e quando deu o seu consentimento, até enviarmos o e-mail de lançamento.',
+    privacyLink: 'Política de privacidade',
+    join: 'Inscrever-me',
+    joining: 'A inscrever…',
+    badEmail: 'Esse e-mail não parece estar certo.',
+    needConsent: 'Marque a caixa para lhe podermos escrever uma vez.',
+    failed: 'Não foi possível concluir. Verifique a ligação e tente outra vez.',
+    doneTitle: 'Está na lista',
+    doneBody: 'Vamos escrever-lhe uma vez, quando o ToughLove estiver disponível. Para sair da lista, escreva-nos.',
+    noScript: 'Esta parte precisa de JavaScript. Para saber quando o ToughLove sai, escreva-nos:',
+  },
   screens: {
     fitProgress: 'Pergunta 3 de 6',
     fitStep: 'Teste · 3 de 6',
@@ -235,6 +278,7 @@ export const pt: Strings = {
 <tr><td>Compras (produto, data, referência da transação na loja)</td><td>Para ativar o seu plano e o tempo extra, e para a contabilidade</td><td>Contrato, obrigação legal</td></tr>
 <tr><td>Eventos de estatísticas de utilização (p.\u00a0ex. «limite definido», «planos vistos», «bloqueio noturno ligado»), <strong>só se ativar «Partilhar estatísticas anónimas»</strong></td><td>Para melhorar o início e os preços. Ligados a um ID de conta aleatório, nunca ao seu e-mail. Sem localização (GeoIP desativado). Desligado por predefinição; pode desligá-lo a qualquer momento nas Definições</td><td>Consentimento</td></tr>
 <tr><td>Um e-mail de acompanhamento, só se o pedir</td><td>Ver «Contacto mais tarde» abaixo</td><td>Consentimento</td></tr>
+<tr><td>E-mail e idioma da lista de espera (site), só se se inscrever</td><td>Para enviar um só e-mail quando o ToughLove estiver disponível. Guardados com a data do seu consentimento e apagados até 30 dias depois desse e-mail</td><td>Consentimento</td></tr>
 </tbody>
 </table>
 </div>
@@ -264,7 +308,7 @@ export const pt: Strings = {
 <h2>Idade</h2>
 <p>O ToughLove é só para pessoas com ${c.age}\u00a0anos ou mais. Se tem menos de ${c.age}, não criamos conta.</p>
 <h2>Este site</h2>
-<p>Este site não usa cookies, não carrega scripts nem tipos de letra de terceiros e não tem estatísticas. Lembra o idioma que escolhe no armazenamento local do seu navegador, que nunca sai do seu dispositivo.</p>`,
+<p>Este site não usa cookies, não carrega scripts nem tipos de letra de terceiros e não tem estatísticas. Lembra o idioma que escolhe no armazenamento local do seu navegador, que nunca sai do seu dispositivo. O plano da página inicial é calculado no seu navegador: as suas respostas nunca são enviadas. Se se inscrever na lista de espera, só guardamos o seu e-mail, o idioma e a data do seu consentimento (na Supabase, na UE). Para sair da lista, escreva para <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'Página não encontrada',

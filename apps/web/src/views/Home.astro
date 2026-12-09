@@ -8,6 +8,7 @@ import Shield from '../components/screens/Shield.astro';
 import FitCheck from '../components/screens/FitCheck.astro';
 import Goals from '../components/screens/Goals.astro';
 import Paywall from '../components/screens/Paywall.astro';
+import Plan from '../components/Plan.astro';
 import '../styles/screens.css';
 import type { Locale } from '../i18n';
 import { site } from '../lib/site';
@@ -19,7 +20,6 @@ const { lang } = Astro.props;
 const { s, ctx, plans, extraTime, freeAlternatives, path } = site(lang);
 const h = s.home;
 const resetText = s.resetPer(ctx);
-const notify = ctx.mailto(h.notifySubject);
 ---
 
 <Base lang={lang} path="/" title={s.meta.homeTitle} description={s.meta.homeDescription(ctx)}>
@@ -30,8 +30,8 @@ const notify = ctx.mailto(h.notifySubject);
         <h1 set:html={h.h1} />
         <p class="lede">{h.lede(ctx)}</p>
         <div class="hero__cta">
-          <a class="btn" href={notify}>
-            <Icon name="mail" /> {h.notify}
+          <a class="btn" href="#plan">
+            {h.notify} <Icon name="arrow" />
           </a>
           <a class="btn btn--quiet" href="#app">{h.seeApp} <Icon name="arrow" /></a>
         </div>
@@ -164,18 +164,7 @@ const notify = ctx.mailto(h.notifySubject);
     </div>
   </section>
 
-  <section class="section closing">
-    <div class="wrap stack center">
-      <h2>{h.closingTitle}</h2>
-      <p class="lede">{h.closingLede}</p>
-      <p class="muted">{h.writeUs(ctx)}</p>
-      <p>
-        <a class="btn" href={notify}>
-          <Icon name="mail" /> {h.notify}
-        </a>
-      </p>
-    </div>
-  </section>
+  <Plan lang={lang} />
 
   <dialog
     id="reset-dialog"
@@ -465,9 +454,6 @@ const notify = ctx.mailto(h.notifySubject);
     margin-top: var(--space-sm);
   }
 
-  .closing {
-    background: linear-gradient(180deg in oklch, var(--bg), var(--accent-soft));
-  }
   .center p:has(.btn) {
     margin-top: var(--space-sm);
   }

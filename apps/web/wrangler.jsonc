@@ -3,6 +3,9 @@
 // Build variable (Settings > Builds > Variables, read at build time):
 //   PUBLIC_ALLOW_EXPO_LINKS=true lets /auth/callback forward sign-in links to
 //   Expo Go (exp://). Testing only: delete it before launch.
+//   PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY (the publishable key, never
+//   the service_role key) turn on the waitlist form on the home page. Without
+//   them the form falls back to the contact email.
 // Only website/landing (and later main) contains apps/web: builds of other
 // branches fail with "root directory not found", which is harmless.
 {

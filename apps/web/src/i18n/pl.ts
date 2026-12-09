@@ -124,6 +124,49 @@ export const pl: Strings = {
     unlockedTitle: 'Odblokowane na dziś',
     unlockedBody: 'Reset wykorzystany. Następny będzie dostępny w\u00a0przyszłym miesiącu.',
   },
+  plan: {
+    eyebrow: 'Przed premierą',
+    title: 'Sprawdź swój plan już teraz',
+    lede: 'Trzy krótkie pytania, około minuty. Twoje odpowiedzi zostają w\u00a0tej przeglądarce.',
+    opens: (date: string) => `Premiera ${date}`,
+    opensIn: 'Premiera {when}',
+    platforms: 'iPhone i\u00a0Android',
+    hourUnit: 'godz.',
+    step: 'Krok {n} z\u00a04',
+    q1: 'Które aplikacje zabierają ci czas?',
+    q1Hint: 'Wybierz dowolne.',
+    q2: 'Ile czasu dziennie, łącznie?',
+    q2Hint: 'Wystarczy szacunek. Pokaże to Czas przed ekranem (iPhone) lub Cyfrowa równowaga (Android).',
+    q2Aria: 'Minuty dziennie',
+    q3: 'Na co chcesz ten czas?',
+    q3Hint: 'Maksymalnie trzy. Ekran blokady będzie ci o\u00a0tym przypominał.',
+    next: 'Dalej',
+    back: 'Wstecz',
+    seePlan: 'Pokaż mój plan',
+    again: 'Zmień odpowiedzi',
+    resultTitle: 'Twój plan',
+    backEachWeek: 'odzyskanych co tydzień',
+    forGoals: 'na: {goals}',
+    limitOn: 'Limit {limit} dziennie: {apps}',
+    limitLabel: 'Limit dzienny',
+    kept: 'W\u00a0ramach limitu',
+    timeBack: 'Odzyskany czas',
+    weekAria: 'Twój tydzień: teraz około {before} dziennie, z\u00a0ToughLove {limit}',
+    joinTitle: 'Jeden e-mail w\u00a0dniu premiery',
+    emailLabel: 'E-mail',
+    emailPlaceholder: 'ty@przyklad.pl',
+    consent: 'Chcę dostać jeden e-mail od ToughLove, gdy aplikacja będzie dostępna. Mogę zrezygnować w\u00a0każdej chwili.',
+    privacy: 'Przechowujemy tylko twój e-mail i\u00a0datę zgody, do czasu wysłania e-maila o\u00a0premierze.',
+    privacyLink: 'Polityka prywatności',
+    join: 'Zapisz mnie',
+    joining: 'Zapisywanie…',
+    badEmail: 'Ten adres e-mail wygląda na niepoprawny.',
+    needConsent: 'Zaznacz pole, żebyśmy mogli napisać do ciebie raz.',
+    failed: 'Nie udało się. Sprawdź połączenie i\u00a0spróbuj ponownie.',
+    doneTitle: 'Jesteś na liście',
+    doneBody: 'Napiszemy raz, gdy ToughLove będzie dostępny. Aby zniknąć z\u00a0listy, napisz do nas.',
+    noScript: 'Ta część wymaga JavaScriptu. Aby dowiedzieć się o\u00a0premierze, napisz do nas:',
+  },
   screens: {
     fitProgress: 'Pytanie 3 z\u00a06',
     fitStep: 'Test · 3 z\u00a06',
@@ -233,6 +276,7 @@ export const pl: Strings = {
 <tr><td>Zakupy (produkt, data, numer transakcji w\u00a0sklepie)</td><td>Do odblokowania planu i\u00a0dodatkowego czasu oraz do księgowości</td><td>Umowa, obowiązek prawny</td></tr>
 <tr><td>Zdarzenia statystyk użycia (np. „ustawiono limit”, „wyświetlono plany”, „włączono blokadę na noc”), <strong>tylko jeśli włączysz „Udostępniaj anonimowe statystyki”</strong></td><td>Do ulepszania pierwszych kroków i\u00a0cen. Powiązane z\u00a0losowym identyfikatorem konta, nigdy z\u00a0e-mailem. Bez lokalizacji (GeoIP wyłączone). Domyślnie wyłączone; możesz to wyłączyć w\u00a0każdej chwili w\u00a0Ustawieniach</td><td>Zgoda</td></tr>
 <tr><td>E-mail z\u00a0przypomnieniem, tylko jeśli o\u00a0niego poprosisz</td><td>Zob. „Kontakt w\u00a0późniejszym terminie” poniżej</td><td>Zgoda</td></tr>
+<tr><td>E-mail i\u00a0język z\u00a0listy oczekujących (strona), tylko jeśli się zapiszesz</td><td>Aby wysłać jeden e-mail, gdy ToughLove będzie dostępny. Przechowywane z\u00a0datą zgody i\u00a0usuwane w\u00a0ciągu 30 dni od tego e-maila</td><td>Zgoda</td></tr>
 </tbody>
 </table>
 </div>
@@ -262,7 +306,7 @@ export const pl: Strings = {
 <h2>Wiek</h2>
 <p>ToughLove jest tylko dla osób, które mają co najmniej ${c.age}\u00a0lat. Jeśli masz mniej niż ${c.age}\u00a0lat, nie zakładamy konta.</p>
 <h2>Ta strona</h2>
-<p>Ta strona nie używa plików cookie, nie ładuje skryptów ani czcionek z\u00a0zewnątrz i\u00a0nie zbiera statystyk. Zapamiętuje wybrany język w\u00a0pamięci lokalnej przeglądarki, która nigdy nie opuszcza twojego urządzenia.</p>`,
+<p>Ta strona nie używa plików cookie, nie ładuje skryptów ani czcionek z\u00a0zewnątrz i\u00a0nie zbiera statystyk. Zapamiętuje wybrany język w\u00a0pamięci lokalnej przeglądarki, która nigdy nie opuszcza twojego urządzenia. Plan na stronie głównej jest liczony w\u00a0twojej przeglądarce: twoje odpowiedzi nigdy nie są wysyłane. Jeśli zapiszesz się na listę oczekujących, zapisujemy tylko twój e-mail, jego język i\u00a0datę zgody (w\u00a0Supabase, w\u00a0UE). Aby zniknąć z\u00a0listy, napisz na <a href="${c.mailto()}">${c.email}</a>.</p>`,
   },
   notFound: {
     title: 'Nie znaleziono',

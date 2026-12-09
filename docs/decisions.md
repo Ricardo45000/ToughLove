@@ -118,3 +118,8 @@ or code.
 - **The iOS shield's "buy extra time" takes two taps:** shield button →
   notification → in-app purchase sheet. A ShieldAction extension can't open the
   app.
+
+## Pre-launch plan and waitlist on the website (9 Dec)
+- **Decision:** the bottom of the home page has a three-question plan (apps, minutes a day, goals) that shows the time won back each week, next to a waitlist form. The app keeps its own onboarding: permissions, app picking and the paywall must happen in the app.
+- **Launch line:** "Opens 15 February 2027". The day count ("Opens in 12 days") turns on only when both stores have that release date set (`apps/web/src/lib/launch.ts`, `storeDateSet`). Never a countdown to the second: it adds pressure, which the product is meant to remove, and breaks trust if review runs late.
+- **Privacy:** answers stay in the browser. The waitlist stores only the email, its language and the consent time, through `join_waitlist()` (table unreadable through the API). Deleted within 30 days of the launch email. Explicit consent box; double opt-in comes with the email service.
