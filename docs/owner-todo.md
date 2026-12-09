@@ -40,27 +40,25 @@ Every push to GitHub then publishes the app by itself
       (section 2), then a TestFlight build. Needed for the real lock (M2).
 
 ## 0b. Website waitlist (before sharing the site)
-- [ ] Supabase > SQL editor: run `supabase/migrations/20261209000000_waitlist.sql`
-      (on the `website/landing` branch). It adds the waitlist table and the
-      `join_waitlist` function.
-- [ ] Cloudflare > Workers > toughlove > Settings > Builds > Variables: add
-      `PUBLIC_SUPABASE_URL` = `https://mylngepwwhuxvhcoooau.supabase.co` and
-      `PUBLIC_SUPABASE_ANON_KEY` = the **publishable** key (Supabase > Project
-      Settings > API Keys). Never the secret / service_role key. Then rebuild.
-      Until both are set, the form shows the contact email instead.
-- [ ] Pick an email service for the launch email (Resend or Buttondown, both
-      free at this size) so sign-ups get a confirmation link and an
-      unsubscribe link. Until then, removals are by email request.
-- [ ] Once Apple and Google both have 15 February set as the release date
-      (App Store pre-order, Play pre-registration), ask Claude to switch the
-      site to the day count.
-- [ ] When sending the launch email, set `notified_at` on each row you email.
-      Rows are then deleted automatically 30 days later (daily job), as the
-      privacy policy promises. Send only to people who confirmed through the
-      email service's double opt-in.
-- [ ] Optional, if spam sign-ups appear: add Cloudflare Turnstile to the form
-      (free; needs a Turnstile site key from your Cloudflare account). The
-      database already caps sign-ups at 300 an hour.
+- [x] Supabase: first waitlist SQL applied (9 Dec).
+- [ ] Supabase > Edge Functions > Secrets: `RESEND_API_KEY` (your Resend key)
+      and `SITE_URL` (the website address). Never paste the key in chat.
+- [ ] Resend > Domains: verify a domain you own, then add the secret
+      `WAITLIST_FROM` = `ToughLove <hello@yourdomain>`. Until then Resend only
+      delivers to your own Resend account email (enough to test).
+- [ ] Resend > Settings: set a usage/spend alert.
+- [ ] Rollout, in this order (Claude can do 1 and 2 with your OK):
+      1. SQL `20261210000000_waitlist_confirm.sql`
+      2. deploy the `waitlist` edge function
+      3. Cloudflare variables `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`
+         set, rebuild the website, test a sign-up end to end
+      4. SQL `20261211000000_waitlist_drop_v1.sql`
+- [ ] Launch email (February): send only to confirmed rows, with one-click
+      unsubscribe (RFC 8058), and set `notified_at` on each row sent. Rows are
+      deleted 30 days later automatically.
+- [ ] When both stores have 15 February set as the release date, ask Claude to
+      switch the site to the day count.
+- [ ] Optional, if spam sign-ups appear: Cloudflare Turnstile on the form.
 
 ## 1. Company and legal (now)
 - [ ] Register the Irish LTD with the CRO (with your partner as director or
