@@ -54,8 +54,13 @@ Every push to GitHub then publishes the app by itself
 - [ ] Once Apple and Google both have 15 February set as the release date
       (App Store pre-order, Play pre-registration), ask Claude to switch the
       site to the day count.
-- [ ] After the launch email: delete the waitlist rows within 30 days (the
-      privacy policy promises this).
+- [ ] When sending the launch email, set `notified_at` on each row you email.
+      Rows are then deleted automatically 30 days later (daily job), as the
+      privacy policy promises. Send only to people who confirmed through the
+      email service's double opt-in.
+- [ ] Optional, if spam sign-ups appear: add Cloudflare Turnstile to the form
+      (free; needs a Turnstile site key from your Cloudflare account). The
+      database already caps sign-ups at 300 an hour.
 
 ## 1. Company and legal (now)
 - [ ] Register the Irish LTD with the CRO (with your partner as director or
