@@ -52,7 +52,7 @@ const home = localePath(lang, '/');
     <a class="skip" href="#main">{s.nav.skip}</a>
     <header class="top wrap">
       <a href={home} class="brand" aria-label={s.nav.home}>
-        <span class="brand__mark" aria-hidden="true"></span>ToughLove
+        <svg class="brand__mark" viewBox="190 215 620 620" aria-hidden="true"><path d="M741.5 504.4 A256 256 0 1 1 523.6 286.5" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round"/><circle cx="751" cy="277" r="54" fill="currentColor"/></svg>ToughLove
       </a>
       <div class="top__right">
         {
@@ -142,8 +142,8 @@ const home = localePath(lang, '/');
   .brand__mark {
     width: 26px;
     height: 26px;
-    border-radius: 8px;
-    background: linear-gradient(135deg in oklch, var(--accent), var(--warm));
+    color: var(--accent);
+    flex: none;
   }
   .top__right {
     display: flex;
