@@ -47,12 +47,17 @@ Every push to GitHub then publishes the app by itself
       added directly, no confirmation email (11 Dec).
 - [ ] Test a sign-up on the live site: it should say "You're on the list".
       Then tell Claude, who applies `20261212000000_waitlist_drop_v1.sql`.
-- [ ] Before February: buy a domain, verify it in Resend > Domains, then add
-      the secret `WAITLIST_FROM` = `ToughLove <hello@yourdomain>`. That turns on
-      the confirmation email for new sign-ups with no redeploy. Ask Claude to
-      email earlier sign-ups a confirmation link before the launch email.
+- [ ] Launch email without a domain (fine under ~300 sign-ups): make a
+      separate Gmail for ToughLove, export the `waitlist` table as CSV from
+      Supabase (Table editor), and send from that Gmail with every address in
+      **Bcc**, never To or Cc. Say in it why they're getting it and that a
+      reply with "remove" deletes them. Then ask Claude to mark the rows as
+      notified so they're deleted 30 days later.
+- [ ] Later, optional: buy a domain (Cloudflare Registrar), verify it in
+      Resend and add the secret `WAITLIST_FROM` to switch on confirmation
+      emails.
 - [ ] Resend > Settings: set a usage/spend alert.
-- [ ] Launch email (February): send only to confirmed rows (needs the domain), with one-click
+- [ ] Launch email via Resend, if a domain is set up by then: send only to confirmed rows, with one-click
       unsubscribe (RFC 8058), and set `notified_at` on each row sent. Rows are
       deleted 30 days later automatically.
 - [ ] When both stores have 15 February set as the release date, ask Claude to
