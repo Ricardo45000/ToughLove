@@ -83,12 +83,8 @@ Every push to GitHub then publishes the app by itself
 ## 2. Store accounts
 - [ ] **Apple Developer Program**, organisation account, $99/year, using the
       D-U-N-S number.
-- [x] **Google Play Console** account "Anesthr" created; Android device
-      verification done (11 Dec).
-- [ ] Play Console: clear any remaining item under "finish setting up your
-      developer account" (identity, contact details). Check whether the
-      account is **personal or organisation**: personal accounts need the
-      closed test below, organisation accounts don't.
+- [ ] **Google Play Console**, organisation account, $25 once. Complete
+      identity verification.
 - [ ] Both stores: the **EU Digital Services Act trader declaration** (you
       are a trader: company name, address, email, phone are shown publicly).
 - [ ] Apple: sign the Paid Apps agreement, add bank and tax details.
