@@ -39,6 +39,31 @@ Every push to GitHub then publishes the app by itself
 - [ ] **iPhone app** instead of Expo Go: needs the Apple Developer account
       (section 2), then a TestFlight build. Needed for the real lock (M2).
 
+## 0b. Website waitlist (before sharing the site)
+- [x] Supabase: first waitlist SQL applied (9 Dec).
+- [x] Supabase secrets `RESEND_API_KEY` and `SITE_URL` set; Cloudflare
+      variables set (Dec).
+- [x] Waitlist SQL and edge function live, in no-domain mode: sign-ups are
+      added directly, no confirmation email (11 Dec).
+- [ ] Test a sign-up on the live site: it should say "You're on the list".
+      Then tell Claude, who applies `20261212000000_waitlist_drop_v1.sql`.
+- [ ] Launch email without a domain (fine under ~300 sign-ups): make a
+      separate Gmail for ToughLove, export the `waitlist` table as CSV from
+      Supabase (Table editor), and send from that Gmail with every address in
+      **Bcc**, never To or Cc. Say in it why they're getting it and that a
+      reply with "remove" deletes them. Then ask Claude to mark the rows as
+      notified so they're deleted 30 days later.
+- [ ] Later, optional: buy a domain (Cloudflare Registrar), verify it in
+      Resend and add the secret `WAITLIST_FROM` to switch on confirmation
+      emails.
+- [ ] Resend > Settings: set a usage/spend alert.
+- [ ] Launch email via Resend, if a domain is set up by then: send only to confirmed rows, with one-click
+      unsubscribe (RFC 8058), and set `notified_at` on each row sent. Rows are
+      deleted 30 days later automatically.
+- [ ] When both stores have 15 February set as the release date, ask Claude to
+      switch the site to the day count.
+- [ ] Optional, if spam sign-ups appear: Cloudflare Turnstile on the form.
+
 ## 1. Company and legal (now)
 - [ ] Register the Irish LTD with the CRO (with your partner as director or
       shareholder). Note the legal name, the registered address and the
@@ -75,8 +100,13 @@ Every push to GitHub then publishes the app by itself
 ## 3. Supabase (before inviting real users)
 - [ ] Dashboard > Authentication > **Confirm email: on** (matches
       `supabase/config.toml`).
-- [ ] Authentication > URL configuration: **remove `exp://**`** before
-      release (keep only `toughlove://**` and the website callback).
+- [ ] Authentication > URL configuration: the app always sends the email
+      link through the website, so the only Redirect URL needed is the
+      website's `/auth/callback`. **Remove `exp://**`, the specific `exp://…`
+      entry and `toughlove://**`** (worth doing now: with `exp://**` allowed,
+      anyone can ask for a sign-in link that delivers a tester's session to
+      their own Expo Go project). Then sign in once in Expo Go to check it
+      still works.
 - [ ] Deploy the `delete-account` function and set its secrets (Dashboard >
       Edge Functions > Secrets, never in the repo): `APPLE_TEAM_ID`,
       `APPLE_KEY_ID`, `APPLE_CLIENT_ID`, `APPLE_PRIVATE_KEY`,
@@ -87,6 +117,19 @@ Every push to GitHub then publishes the app by itself
 - [ ] Create the **App Review account** (email + password) and add its email
       to `auth.reviewEmails` in remote config. Give the password to Apple
       and Google in the review notes only.
+- [ ] Apply the new database migration
+      `supabase/migrations/20261207000000_contact_consent.sql` (server-stamped
+      consent time, clamped check-in date) to the live project: `supabase db
+      push`, or tell me and I'll apply it through the Supabase connector.
+- [ ] Before anyone can tick "Check back with me": the **check-in email**
+      sender (e.g. a scheduled Supabase function or your email tool) only
+      writes to people with `contact_consent = true` whose `check_back_at` has
+      passed, sends **one** email, and includes an unsubscribe link that sets
+      `contact_consent` to false. I can build the function once SMTP is set
+      up; tell me.
+- [ ] Privacy policy on the website: mention the optional check-in email
+      (what, when, how to unsubscribe) and the onboarding answers. I can
+      draft the text; tell me.
 - [ ] Free tier pauses after ~7 idle days: upgrade to Pro ($25/month) before
       launch (decision #9).
 
@@ -111,7 +154,8 @@ Every push to GitHub then publishes the app by itself
       in (see the storyboard in the listing file).
 - [ ] App Store Connect and Play Console: age rating 18+, review notes,
       privacy label and Data safety form, Play declarations (see
-      "Submission checklist" at the end of `docs/store-listing.md`).
+      "Submission checklist" at the end of `docs/store-listing.md`; the review
+      notes text is there ready to paste, also into Play > App access).
 - [ ] Create the products in both stores with the same IDs as
       `src/config/defaults.ts` (3 months €29.97, 1 year €59.88, lifetime €99,
       extra time €0.99 / €1.99), then RevenueCat (M7).
@@ -123,6 +167,10 @@ Every push to GitHub then publishes the app by itself
       `es.ts`, `pt.ts`, `pl.ts` (only the text in quotes changes; keep `{words}`
       like `{time}` as they are; `docs/translation-guide.md` explains the
       deliberate choices). Want Brazilian Portuguese too? Tell me.
+- [ ] **Website translations review**, same reviewers: the site has a
+      language menu (top right). Copy is in `apps/web/src/i18n/*.ts`. The
+      privacy policy and terms are translated too (each says the English
+      version applies); have a lawyer glance at those before launch.
 
 ## 7. Decisions waiting for you (docs/decisions.md)
 - [ ] #2 price phrasing (€29.97 every 3 months shown as €9.99/month).

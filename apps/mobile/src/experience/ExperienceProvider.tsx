@@ -41,7 +41,18 @@ import { t } from '@/i18n';
  */
 export type ExperienceState = {
   version: 1;
-  onboarding: { status: 'not_started' | 'not_ready' | 'completed'; answers: Answers; score: number; checkBack: boolean };
+  onboarding: {
+    status: 'not_started' | 'not_ready' | 'completed';
+    answers: Answers;
+    score: number;
+    checkBack: boolean;
+    /** Tapped Done on "maybe not yet": the app shows the closing screen from then on. */
+    closed?: boolean;
+    /** The email-consent choice hasn't reached the server yet (retried on launch and foreground). */
+    consentPending?: boolean;
+    /** Bumped on every consent change, so a finished write only clears its own choice. */
+    consentSeq?: number;
+  };
   permissionGranted: boolean;
   goals: { categories: string[]; freeText: string; saved: boolean };
   limits: LimitSettings | null;
@@ -127,6 +138,7 @@ type Ctx = {
   answer: (answers: Answers) => void;
   finishQuestions: (answers: Answers, result: 'ready' | 'not_ready', score: number) => void;
   continueAnyway: () => void;
+  closeNotReady: () => void;
   setCheckBack: (consent: boolean) => void;
   grantPermission: () => Promise<boolean>;
   saveLimits: (settings: LimitSettings) => { appliesFrom: 'now' | 'tomorrow' };
@@ -248,6 +260,44 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
     setState((cur) => (cur ? fn(rollOver(cur)) : cur));
   }, [rollOver]);
 
+  // Email consent (given or withdrawn) is retried until the server has it.
+  // One write at a time, always the latest choice, so an older write can never
+  // land after a newer one; the flag clears only for the choice that landed.
+  const consentDays = config.onboarding.notReady.checkBackAfterDays;
+  const consentQueue = useRef<{ running: boolean; want: { consent: boolean; seq: number } | null }>({ running: false, want: null });
+  const pushConsent = useCallback(
+    (consent: boolean, seq: number) => {
+      if (!userId) return;
+      const q = consentQueue.current;
+      q.want = { consent, seq };
+      if (q.running) return;
+      q.running = true;
+      void (async () => {
+        let sent: { consent: boolean; seq: number } | null = null;
+        let ok = false;
+        while (q.want && q.want !== sent) {
+          sent = q.want;
+          ok = await syncCheckBack(userId, sent.consent, consentDays);
+          if (!ok) break;
+        }
+        q.running = false;
+        const done = ok ? sent : null;
+        if (done) update((s) => (s.onboarding.consentSeq === done.seq ? { ...s, onboarding: { ...s.onboarding, consentPending: false } } : s));
+      })();
+    },
+    [userId, consentDays, update],
+  );
+  const pendingConsent = state?.onboarding.consentPending ? state.onboarding.checkBack : null;
+  const consentSeq = state?.onboarding.consentSeq ?? 0;
+  useEffect(() => {
+    if (pendingConsent === null) return;
+    pushConsent(pendingConsent, consentSeq);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') pushConsent(pendingConsent, consentSeq);
+    });
+    return () => sub.remove();
+  }, [pendingConsent, consentSeq, pushConsent]);
+
   const value = useMemo<Ctx | null>(() => {
     if (!state) return null;
     const today = todayFor(state);
@@ -280,13 +330,22 @@ function ExperienceStore({ children, owner, userId }: { children: ReactNode; own
       },
 
       continueAnyway: () => {
-        update((s) => ({ ...s, onboarding: { ...s.onboarding, status: 'completed' } }));
+        update((s) => ({ ...s, onboarding: { ...s.onboarding, status: 'completed', closed: false } }));
         sync(syncOnboarding, {}, 'in_progress', variant);
       },
 
+      closeNotReady: () => {
+        update((s) => ({ ...s, onboarding: { ...s.onboarding, closed: true } }));
+        track('not_ready_done', { check_back: state.onboarding.checkBack });
+      },
+
       setCheckBack: (consent) => {
-        update((s) => ({ ...s, onboarding: { ...s.onboarding, checkBack: consent } }));
-        sync(syncCheckBack, consent, config.onboarding.notReady.checkBackAfterDays);
+        // Marked pending; the effect above sends it and retries until it lands.
+        update((s) => ({
+          ...s,
+          onboarding: { ...s.onboarding, checkBack: consent, consentPending: !!userId, consentSeq: (s.onboarding.consentSeq ?? 0) + 1 },
+        }));
+        track('not_ready_check_back', { on: consent });
       },
 
       grantPermission: async () => {

@@ -32,6 +32,11 @@ select pg_temp.expect_eq((select count(*) from public.profiles), 1, 'user sees o
 update public.profiles set age_verified = true;
 select pg_temp.expect_eq((select count(*) from public.profiles where age_verified_at is not null), 1, 'age verification is server-stamped');
 select pg_temp.expect_error($$update public.profiles set entitlement = 'active'$$, 'client cannot grant entitlement');
+update public.profiles set contact_consent = true, check_back_at = now() + interval '5 years';
+select pg_temp.expect_eq((select count(*) from public.profiles where contact_consent_at is not null and check_back_at < now() + interval '91 days'), 1, 'consent is server-stamped and the check-in date clamped');
+update public.profiles set contact_consent = false, check_back_at = now() + interval '3 days';
+select pg_temp.expect_eq((select count(*) from public.profiles where check_back_at is null and not contact_consent), 1, 'withdrawing consent clears the check-in date');
+select pg_temp.expect_error($$update public.profiles set contact_consent_at = now()$$, 'client cannot set the consent timestamp');
 select pg_temp.expect_error($$update public.profiles set plan = 'lifetime'$$, 'client cannot set plan');
 select pg_temp.expect_error($$update public.users set email = 'x@example.com'$$, 'client cannot change mirrored email');
 update public.users set onboarding_status = 'in_progress', country = 'DE';

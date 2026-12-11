@@ -34,9 +34,26 @@ export async function syncOnboarding(userId: string, answers: Answers, status: '
   await quiet(supabase.from('users').update({ onboarding_status: status }).eq('id', userId));
 }
 
-export async function syncCheckBack(userId: string, consent: boolean, afterDays: number) {
+/**
+ * Email consent must reach the server (GDPR: a withdrawal has to count), so
+ * unlike the rest this reports success and the caller retries until it does.
+ */
+export async function syncCheckBack(userId: string, consent: boolean, afterDays: number): Promise<boolean> {
   const at = consent ? new Date(Date.now() + afterDays * 86_400_000).toISOString() : null;
-  await quiet(supabase.from('profiles').update({ contact_consent: consent, check_back_at: at }).eq('user_id', userId));
+  try {
+    // RLS turns a write without (or with another) session into "0 rows, no
+    // error", so success means exactly our row changed.
+    const { data: auth } = await supabase.auth.getSession();
+    if (auth.session?.user.id !== userId) return false;
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ contact_consent: consent, check_back_at: at })
+      .eq('user_id', userId)
+      .select('user_id');
+    return !error && data?.length === 1;
+  } catch {
+    return false;
+  }
 }
 
 /** Goal categories only; the typed "other" goal stays on the phone. */

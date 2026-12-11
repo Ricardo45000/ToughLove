@@ -60,6 +60,21 @@ export async function completeEmailLink(code: string): Promise<AuthResult> {
   return { ok: true };
 }
 
+/**
+ * Completes sign-in from an implicit-flow email link (Expo Go only; the callback
+ * parser rejects tokens in store builds). setSession checks the tokens are real,
+ * not whose account they belong to, so never call it while signed in.
+ */
+export async function completeEmailLinkTokens(accessToken: string, refreshToken: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) {
+    track('sign_in_failed', { method: 'email', code: error.code ?? 'unknown' });
+    return fail(t('auth.linkFailed'));
+  }
+  track('sign_in_succeeded', { method: 'email' });
+  return { ok: true };
+}
+
 /** Step 2 of email sign-in, when the email shows a 6-digit code. */
 export async function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
   const token = code.replace(/\D/g, '');
@@ -165,8 +180,10 @@ export async function deleteAccount(): Promise<AuthResult> {
   const appleCode = await appleAuthorizationCode();
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', body: appleCode ? { appleAuthorizationCode: appleCode } : {} });
   if (error) return fail(t('auth.deleteFailed'));
-  if (userId) await remove(keys.experience(userId));
+  // Sign out first, so this account's store unmounts and can't write its data
+  // back after the removal.
   resetAnalytics();
   await supabase.auth.signOut({ scope: 'local' });
+  if (userId) await remove(keys.experience(userId));
   return { ok: true };
 }

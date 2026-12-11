@@ -192,14 +192,26 @@ From the store-compliance review (Dec 2026).
 - **App Review notes:** the password demo account; Family Controls is
   requested for the individual (not parental) case; the 18+ gate; extra time
   is a consumable in-app purchase with "Not now" as the primary button; where
-  Restore and the manage-subscription link are (Settings > Plan).
+  Restore and the manage-subscription link are (Settings > Plan). Add this
+  paragraph, and paste the same text into Play Console > App access:
+  > Sign in with the password account below. The first screens ask a few
+  > questions; if the result is "Maybe not yet", tap "Continue anyway" at the
+  > bottom of that screen (and on the "Thank you" screen) to reach the full
+  > setup. Sign out and Delete account are at the bottom of both screens.
+  > Subscribe with a sandbox account to reach Today and Settings, which hold
+  > Restore, Manage subscription and Delete account.
 - **Entitlement:** Family Controls approved for the app and all 3 extensions
   before the first TestFlight build.
 - **Apple privacy label:** Email (linked); Purchases; Other Usage Data (app
   minutes, linked, App Functionality only); Product Interaction (analytics,
-  opt-in, not used for tracking). Tracking: No.
-- **Play Data safety:** email; purchase history; app activity (and installed
-  apps if package names are sent); analytics optional. Encrypted in transit;
+  opt-in, not used for tracking); Other Data (onboarding answers as option
+  ids, linked, App Functionality). Email is used for App Functionality **and**
+  Developer's Advertising or Marketing (the opt-in check-in email). Tracking:
+  No.
+- **Play Data safety:** email (purposes: Account management **and**
+  Developer communications, for the opt-in check-in email); purchase history;
+  app activity (and installed apps if package names are sent; onboarding
+  answers under "Other actions"); analytics optional. Encrypted in transit;
   deletion on request; the account deletion web URL
   (`/support#delete` on the website).
 - **Play declarations:** Accessibility (`isAccessibilityTool=false`, video of

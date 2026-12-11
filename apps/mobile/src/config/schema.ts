@@ -153,7 +153,8 @@ export const OnboardingSchema = z.object({
   notReady: z.object({
     title: z.string(),
     body: z.string(),
-    freeAlternatives: z.array(z.object({ title: z.string(), body: z.string() })).max(3),
+    // `ios` / `android` replace `body` on that platform, so each store only sees its own OS named.
+    freeAlternatives: z.array(z.object({ title: z.string(), body: z.string(), ios: z.string().optional(), android: z.string().optional() })).max(3),
     checkBackLabel: z.string(),
     checkBackAfterDays: z.number().int().positive(),
   }),
@@ -200,7 +201,8 @@ export const AuthSchema = z.object({
    * (Auth > Users > Add user, auto-confirm) and give the password to the store
    * only. Not secret: the password is never in config.
    */
-  reviewEmails: z.array(z.string().email()),
+  // Lowercased: sign-in compares lowercased input.
+  reviewEmails: z.array(z.string().email().transform((s) => s.toLowerCase())),
 });
 
 export const AppConfigSchema = z.object({

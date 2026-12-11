@@ -82,6 +82,43 @@ or code.
   (docs/owner-todo.md). Store listings per language come later, with
   `marketing-strategist` and `store-compliance-auditor`.
 
+- **"Maybe not yet" is a closed loop** (decided Dec 2026, product review of
+  7 Dec). Done is the one suggested action; the check-in email stays an
+  unticked opt-in (GDPR: "unsubscribe anytime" alone isn't consent). Done
+  leads to a short closing screen that asks nothing more and is shown again
+  on reopen. "Continue anyway" stays on both screens as a small quiet link:
+  selective, never a dead end, and the way store reviewers get through (the
+  review account gets no special path: a reviewer-only bypass would look like
+  hiding something from App Review). Sign out and Delete account sit at the
+  bottom of both screens, since people who stop here never reach Settings
+  (Apple 5.1.1(v), Play). The closing screen offers "Don't email me" while the
+  check-in is on. Each platform only names its own built-in tool (Screen Time
+  on iOS, Digital Wellbeing on Android). The app doesn't quit
+  itself: iOS forbids it, so the loop ends on a finished screen on both
+  platforms. Tone stays calm ("Maybe not yet, and that's fine"); the edge
+  belongs in marketing, not on the rejection screen. Analytics (opt-in
+  only): `not_ready_done`, `not_ready_continued`, `not_ready_check_back`.
+- **Email links in Expo Go use the implicit flow** (Dec 2026). Store builds
+  keep PKCE. Supabase logs showed the link verified but no code exchange:
+  Expo Go opened it in a copy of the app without the saved PKCE key
+  ("code verifier missing"). In Expo Go only, the link now carries the session
+  in the #fragment (never sent to a server; the website page forwards it and
+  clears it from history), and the app checks it with `setSession`.
+- **Ideas from the 7 Dec review, not decided:** limits on how often an app
+  is opened (Android can count opens; iOS Screen Time only reports time, so
+  iOS would rely on the mindful pause); showing what extra time has cost
+  this month next to the user's goals (factual, never shaming); real
+  penalties or deposits ("money at stake") need a store-compliance check
+  first, since iOS charges must go through in-app purchase; a trusted person
+  holding the unlock feeds the accountability-partner design; the logo
+  reads wrong to at least one tester, so alternatives come before the store
+  icon is final.
+- **Logo (9 Dec):** "Way out", a ring with an opening and a dot that has
+  stepped out through it (`apps/mobile/assets/brand/mark.js`; render the
+  assets with `node render.cjs` in that folder). Chosen over a padlock because
+  ToughLove promotes freedom, not something being locked. Same mark on the
+  website (favicon and header).
+
 ## Open decisions (DECIDE)
 0. ~~**Bedtime lock.**~~ Decided (Dec 2026, owner: "apply everything"). See
    Decided below.
