@@ -134,7 +134,9 @@ Deno.serve(async (req) => {
   if (body.consent !== true) return reply({ error: 'consent_required' }, 400);
   if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return reply({ error: 'bad_email' }, 400);
 
-  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  // The client can set X-Forwarded-For; only the last entry (added by the
+  // platform's proxy) or cf-connecting-ip can be trusted for the rate limit.
+  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown';
   if (!CONFIRM_BY_EMAIL) {
     const { error } = await db.rpc('waitlist_add', { p_email: address, p_lang: lang, p_consent: true, p_ip_hash: await sha256(`waitlist-ip:${ip}`) });
     if (error) return reply({ error: error.code === '54000' ? 'busy' : 'failed' }, error.code === '54000' ? 429 : 500);

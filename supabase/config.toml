@@ -19,9 +19,11 @@ sql_paths = ["./seed.sql"]
 enabled = true
 # Email links land on the website's /auth/callback page, which forwards into the app.
 site_url = "https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback"
-# exp:// is for Expo Go testing only. Remove it in the dashboard (Auth → URL
-# Configuration) before release: a sign-in link must only open the real app.
-additional_redirect_urls = ["https://toughlove.ric4rdo-da-silva.workers.dev/**", "toughlove://**", "exp://**"]
+# Only the website's callback page: it decides where the link may go next.
+# No toughlove:// entry: another app could register that scheme and receive
+# tokens sent there directly. exp:// is for Expo Go testing only; remove it in
+# the dashboard (Auth → URL Configuration) before release.
+additional_redirect_urls = ["https://toughlove.ric4rdo-da-silva.workers.dev/auth/callback**", "exp://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
