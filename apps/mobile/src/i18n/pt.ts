@@ -127,6 +127,8 @@ const pt: Catalog = {
   "cards.tomorrow": "Amanhã",
   "cards.firstDay": "Contado a partir do seu primeiro dia completo.",
   "cards.share": "Partilhar este mês",
+  "cards.usual": "O habitual: {time}",
+  "cards.breakdownHint": "Mostra o tempo por app",
   "cards.sample": "Histórico de exemplo (simulador).",
   "sim.title": "Simulador",
   "sim.tomorrow": "Avançar para amanhã",

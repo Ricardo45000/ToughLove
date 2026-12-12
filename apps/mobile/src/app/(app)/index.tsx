@@ -1,25 +1,29 @@
 import { Link, router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useConfig } from '@/config/ConfigProvider';
 import type { AppId } from '@/config/schema';
 import { useExperience } from '@/experience/ExperienceProvider';
 import { appsLabel } from '@/experience/apps';
-import { daysBetween } from '@/experience/dates';
+import { daysBetween, startOfWeek } from '@/experience/dates';
 import { formatMinutes } from '@/experience/format';
 import { track } from '@/lib/analytics';
+import { keys, readJson, writeJson } from '@/lib/storage';
 import { RollingNumber } from '@/ui/RollingNumber';
 import { buildCards, lastDays, potentialWeeklyReclaim, type Card } from '@/experience/insights';
 import { WeekChart } from '@/experience/WeekChart';
 import { dailyAllowance, type Target } from '@/experience/limits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
+import { IconSwap } from '@/ui/IconSwap';
+import { MaskReveal } from '@/ui/MaskReveal';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { Screen } from '@/ui/Screen';
 import { Surface } from '@/ui/Surface';
 import { Text } from '@/ui/Text';
-import { hit, space, usePalette } from '@/ui/theme';
+import { hit, motion, space, type as typeScale, usePalette } from '@/ui/theme';
 import { t, tc } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
@@ -88,6 +92,8 @@ export default function Today() {
         cards={cards.filter((c) => c.id !== 'today')}
         sample={state.sampleData}
         apps={appIds.map(appName)}
+        appName={appName}
+        today={today}
       />
 
       {goalLabels.length || state.goals.freeText ? (
@@ -110,15 +116,23 @@ export default function Today() {
 }
 
 function LimitCard({ target, name }: { target: Target; name: string }) {
+  const p = usePalette();
   const { statusOf, state } = useExperience();
   const s = statusOf(target);
+  const lock = s.state === 'blocked' ? 'lock' : 'unlock';
   const extra = state.today.extra[target.key] ?? 0;
 
   return (
     <Surface>
-      <Text variant="small" muted>
-        {name}
-      </Text>
+      <View style={styles.cardHead}>
+        <Text variant="small" muted style={styles.flex}>
+          {name}
+        </Text>
+        {/* Locked ↔ open crossfades with a blur (tip 3); the title says it in words. */}
+        <IconSwap id={lock} size={20}>
+          <Icon name={lock} size={20} color={p.muted} text={typeScale.small} />
+        </IconSwap>
+      </View>
       {s.state === 'blocked' ? (
         <Text variant="title">{t('today.locked')}</Text>
       ) : s.state === 'unlocked' ? (
@@ -141,9 +155,26 @@ function LimitCard({ target, name }: { target: Target; name: string }) {
 /**
  * Time reclaimed this week and this month: the one thing the chart can't show
  * (the comparison with life before ToughLove). Side by side, not a carousel.
+ * Tapping a tile grows that same tile into the per-app breakdown (tip 2:
+ * expand the same element, no new screen). This week's figure is revealed
+ * through a mask once a week, the first time it's seen (tip 5).
  */
-function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; apps: string[] }) {
+function Reclaimed({
+  cards,
+  sample,
+  apps,
+  appName,
+  today,
+}: {
+  cards: Card[];
+  sample: boolean;
+  apps: string[];
+  appName: (id: AppId) => string;
+  today: string;
+}) {
   const p = usePalette();
+  const [open, setOpen] = useState<Card['id'] | null>(null);
+  const reveal = useWeeklyReveal(cards.find((c) => c.id === 'week'), today, sample);
   const month = cards.find((c) => c.id === 'month');
   const share = async () => {
     if (!month) return;
@@ -152,37 +183,74 @@ function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; ap
     const res = await Share.share({ message: t('today.shareText', { time: formatMinutes(month.reclaimed), apps: what }) }).catch(() => null);
     if (res?.action === Share.sharedAction) track('reclaimed_card_shared', { period: 'month' });
   };
+  const layout = LinearTransition.duration(motion.calm);
   return (
     <View style={styles.tilesWrap}>
       <View style={styles.tiles}>
-        {cards.map((c) => (
-          <Surface key={c.id} style={styles.tile}>
-            <Text variant="small" muted>
-              {t(c.id === 'week' ? 'cards.week' : c.id === 'month' ? 'cards.month' : 'today.title')}
-            </Text>
-            {c.days > 0 ? (
-              <>
-                {c.reclaimed > 0 ? (
-                  <RollingNumber variant="heading" style={{ color: p.calm }} value={c.reclaimed} format={formatMinutes} />
-                ) : (
-                  <Text variant="heading">{t('cards.notYet')}</Text>
-                )}
-                <Text variant="small" muted>
-                  {t('cards.reclaimedIn', { count: c.days })}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text variant="heading">{t('cards.tomorrow')}</Text>
-                <Text variant="small" muted>
-                  {t('cards.firstDay')}
-                </Text>
-              </>
-            )}
-          </Surface>
-        ))}
+        {cards.map((c) => {
+          const expanded = open === c.id;
+          const canOpen = c.days > 0 && c.perApp.length > 0;
+          const label = t(c.id === 'week' ? 'cards.week' : c.id === 'month' ? 'cards.month' : 'today.title');
+          return (
+            <Animated.View key={c.id} layout={layout} style={[styles.tile, expanded && styles.tileOpen]}>
+              <Pressable
+                disabled={!canOpen}
+                onPress={() => setOpen(expanded ? null : c.id)}
+                accessibilityRole={canOpen ? 'button' : undefined}
+                accessibilityState={canOpen ? { expanded } : undefined}
+                accessibilityHint={canOpen ? t('cards.breakdownHint') : undefined}
+              >
+                <Surface>
+                  <Text variant="small" muted>
+                    {label}
+                  </Text>
+                  {c.days > 0 ? (
+                    <>
+                      {c.reclaimed > 0 ? (
+                        <MaskReveal play={c.id === 'week' && reveal.play} onDone={reveal.done}>
+                          <RollingNumber variant="heading" style={{ color: p.calm }} value={c.reclaimed} format={formatMinutes} />
+                        </MaskReveal>
+                      ) : (
+                        <Text variant="heading">{t('cards.notYet')}</Text>
+                      )}
+                      <Text variant="small" muted>
+                        {t('cards.reclaimedIn', { count: c.days })}
+                      </Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text variant="heading">{t('cards.tomorrow')}</Text>
+                      <Text variant="small" muted>
+                        {t('cards.firstDay')}
+                      </Text>
+                    </>
+                  )}
+                  {expanded ? (
+                    <Animated.View entering={FadeIn.duration(motion.calm).delay(motion.quick)} exiting={FadeOut.duration(motion.quick)} style={styles.breakdown}>
+                      {[...c.perApp]
+                        .sort((a, b) => b.minutes - a.minutes)
+                        .map((a) => (
+                          <View key={a.appId} style={styles.breakdownRow}>
+                            <Text style={styles.flex}>{appName(a.appId)}</Text>
+                            <Text muted>{formatMinutes(a.minutes)}</Text>
+                          </View>
+                        ))}
+                      <Text variant="small" muted>
+                        {t('cards.usual', { time: formatMinutes(c.baseline) })}
+                      </Text>
+                    </Animated.View>
+                  ) : null}
+                </Surface>
+              </Pressable>
+            </Animated.View>
+          );
+        })}
       </View>
-      {month && month.reclaimed > 0 && !sample ? <Button variant="quiet" label={t('cards.share')} onPress={() => void share()} /> : null}
+      {month && month.reclaimed > 0 && !sample ? (
+        <Animated.View layout={layout}>
+          <Button variant="quiet" label={t('cards.share')} onPress={() => void share()} />
+        </Animated.View>
+      ) : null}
       {sample ? (
         <Text variant="small" muted>
           {t('cards.sample')}
@@ -190,6 +258,30 @@ function Reclaimed({ cards, sample, apps }: { cards: Card[]; sample: boolean; ap
       ) : null}
     </View>
   );
+}
+
+/**
+ * Plays the reveal the first time this week's reclaimed time is seen, once per
+ * week per device. Not for sample data, and not when nothing was reclaimed.
+ */
+function useWeeklyReveal(week: Card | undefined, today: string, sample: boolean) {
+  const monday = startOfWeek(today);
+  const [play, setPlay] = useState(false);
+  const eligible = !!week && week.reclaimed > 0 && !sample;
+  useEffect(() => {
+    if (!eligible) return;
+    let live = true;
+    void readJson<string>(keys.reclaimedReveal).then((last) => {
+      if (live && last !== monday) setPlay(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [eligible, monday]);
+  const done = () => {
+    void writeJson(keys.reclaimedReveal, monday);
+  };
+  return { play, done };
 }
 
 /**
@@ -274,6 +366,11 @@ const styles = StyleSheet.create({
   // Side by side; stacked when large text makes them too narrow.
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tile: { flexGrow: 1, flexBasis: 150 },
+  tileOpen: { flexBasis: '100%' },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  flex: { flex: 1 },
+  breakdown: { gap: space.xs, marginTop: space.xs },
+  breakdownRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   appName: { flex: 1 },
   sim: { marginTop: space.md },
   simRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

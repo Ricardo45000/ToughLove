@@ -127,6 +127,8 @@ const de: Catalog = {
   "cards.tomorrow": "Morgen",
   "cards.firstDay": "Gezählt ab deinem ersten vollen Tag.",
   "cards.share": "Diesen Monat teilen",
+  "cards.usual": "Üblich: {time}",
+  "cards.breakdownHint": "Zeigt die Zeit pro App",
   "cards.sample": "Beispielverlauf (Simulator).",
   "sim.title": "Simulator",
   "sim.tomorrow": "Zum nächsten Tag",

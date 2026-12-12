@@ -126,6 +126,8 @@ const ui = {
   "cards.tomorrow": "Tomorrow",
   "cards.firstDay": "Counted once your first full day is done.",
   "cards.share": "Share this month",
+  "cards.usual": "Usual: {time}",
+  "cards.breakdownHint": "Shows the time per app",
   "cards.sample": "Sample history (simulator).",
   "sim.title": "Simulator",
   "sim.tomorrow": "Jump to tomorrow",

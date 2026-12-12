@@ -131,6 +131,8 @@ const pl: Catalog = {
   "cards.tomorrow": "Jutro",
   "cards.firstDay": "Liczymy od pierwszego pełnego dnia.",
   "cards.share": "Udostępnij ten miesiąc",
+  "cards.usual": "Zwykle: {time}",
+  "cards.breakdownHint": "Pokazuje czas dla każdej aplikacji",
   "cards.sample": "Przykładowa historia (symulator).",
   "sim.title": "Symulator",
   "sim.tomorrow": "Przejdź do jutra",

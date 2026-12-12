@@ -9,6 +9,8 @@ export const keys = {
   analyticsConsent: 'tl.analyticsConsent.v1',
   /** Per device: the language chosen in Settings ('system' or a locale). */
   language: 'tl.language.v1',
+  /** Per device: the week (its Monday) whose time reclaimed was last revealed. */
+  reclaimedReveal: 'tl.reclaimedReveal.v1',
   /** Per account (or 'demo'): onboarding, limits, today's usage, simulated purchases. */
   experience: (owner: string) => `tl.experience.v1.${owner}`,
 } as const;
