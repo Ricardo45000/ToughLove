@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LOCALES, strings } from '../../i18n';
+const c = strings('en').callback;
+// Email links have no language in them, so the page follows the phone's.
+const all = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, strings(l).callback])));
+---
+
+<Base lang="en" path="/auth/callback" title={`${c.title} · ToughLove`} description={c.description} single noindex>
+  <section class="wrap cb" data-copy={all}>
+    <h1 data-title>{c.opening}</h1>
+    <p class="lede" data-msg>{c.hint}</p>
+    <p><a class="btn" href="toughlove://auth/callback" data-open>{c.open}</a></p>
+  </section>
+</Base>
+
+<script>
+  // Supabase sends sign-in links here (?to=<app deep link>&code=…). The code is
+  // useless without the PKCE verifier stored in the app on this phone, so this
+  // page only forwards it. Only the app's own scheme is allowed as a target:
+  // an exp:// target could hand the code to someone else's Expo Go project.
+  // Expo Go links are for testing only: build with PUBLIC_ALLOW_EXPO_LINKS=true.
+  const allowExpo = import.meta.env.PUBLIC_ALLOW_EXPO_LINKS === 'true';
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('to') ?? '';
+  // Expo Go targets: only our own EAS project (published test updates) or a
+  // dev server on the local network, never someone else's Expo project.
+  const OUR_EXPO = /^exps?:\/\/u\.expo\.dev\/bef1dcbb-3539-466f-bb31-557725db1ce6\/--\//;
+  const LAN_EXPO = /^exps?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?\/--\//;
+  const isOurExpo = (u: string) => OUR_EXPO.test(u) || LAN_EXPO.test(u);
+  const target = /^toughlove:\/\//.test(requested) || (allowExpo && isOurExpo(requested)) ? requested : 'toughlove://auth/callback';
+  params.delete('to');
+  // Supabase puts the result in the query (?code=…) or the #fragment
+  // (#access_token=… or #error=…). Some openers drop the fragment (Expo Go), so
+  // the page merges both and sends the result in both parts of the deep link;
+  // the app reads either. Session tokens (implicit flow, Expo Go test builds
+  // only) go only to an allowed exp:// target, never to toughlove://, which any
+  // Android app can register.
+  const tokenKeys = ['access_token', 'refresh_token', 'provider_token', 'provider_refresh_token'];
+  const tokensAllowed = allowExpo && isOurExpo(target);
+  const result = new URLSearchParams();
+  for (const part of [params, new URLSearchParams(location.hash.slice(1))])
+    part.forEach((v, k) => {
+      if (!result.has(k) && (tokensAllowed || !tokenKeys.includes(k))) result.set(k, v);
+    });
+  const query = result.toString();
+  const fragment = query;
+  const url = target + (query ? (target.includes('?') ? '&' : '?') + query : '') + (fragment ? '#' + fragment : '');
+
+  type Copy = { title: string; opening: string; hint: string; open: string; nothingTitle: string; nothingBody: string; testAppTitle: string; testAppBody: string };
+  const section = document.querySelector<HTMLElement>('[data-copy]');
+  const copies = JSON.parse(section?.dataset.copy ?? '{}') as Record<string, Copy>;
+  const lang = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in copies) ?? 'en';
+  const copy = copies[lang] ?? copies.en;
+  const title = document.querySelector('[data-title]');
+  const msg = document.querySelector('[data-msg]');
+  if (copy && lang !== 'en') {
+    document.documentElement.lang = lang;
+    document.title = `${copy.title} · ToughLove`;
+    if (title) title.textContent = copy.opening;
+    if (msg) msg.textContent = copy.hint;
+  }
+
+  const link = document.querySelector<HTMLAnchorElement>('[data-open]');
+  if (link && copy && lang !== 'en') link.textContent = copy.open;
+  if (link) link.href = url;
+  history.replaceState(null, '', location.pathname); // keep the code out of history
+
+  // An Expo Go link this build won't forward: say so, instead of sending the
+  // phone to toughlove:// (which only the installed app answers).
+  const blockedTestLink = /^exps?:\/\//.test(requested) && !allowExpo;
+  if (blockedTestLink) {
+    if (title && copy) title.textContent = copy.testAppTitle;
+    if (msg && copy) msg.textContent = copy.testAppBody;
+    link?.remove();
+  } else if (['code', 'access_token', 'error', 'error_code'].some((k) => result.has(k))) {
+    location.replace(url);
+  } else {
+    if (title && copy) title.textContent = copy.nothingTitle;
+    if (msg && copy) msg.textContent = copy.nothingBody;
+  }
+</script>
+
+<style>
+  .cb {
+    min-height: calc(100dvh - 200px);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-lg);
+  }
+</style>

@@ -8,6 +8,9 @@
     "lint": "npm --prefix apps/mobile run lint",
     "test": "npm --prefix apps/mobile test",
     "test:db": "scripts/test-db.sh",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "web": "npm --prefix apps/web run dev",
+    "web:build": "npm --prefix apps/web run build",
+    "web:check": "npm --prefix apps/web run check"
   }
 }

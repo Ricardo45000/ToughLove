@@ -1,0 +1,52 @@
+---
+/**
+ * Landing page for the links in the waitlist confirmation email:
+ *   /waitlist?token=…           confirm (needs a tap, so mail scanners can't confirm)
+ *   /waitlist?token=…&remove=1  remove the address
+ */
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n';
+import { site } from '../lib/site';
+import { LAUNCH } from '../lib/launch';
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { s, date, path } = site(lang);
+const w = s.waitlist;
+const day = date(`${LAUNCH.date}T00:00:00Z`);
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
+const data = JSON.stringify({ copy: { ...w, confirmBody: w.confirmBody.replace('{date}', day), confirmedBody: w.confirmedBody.replace('{date}', day) }, url: supabaseUrl, key: supabaseKey });
+---
+
+<Base lang={lang} path="/waitlist" title={`${w.title} · ${s.meta.suffix}`} description={w.description} noindex>
+  <section class="wrap wl" data-waitlist={data}>
+    <h1 data-title>{w.missingTitle}</h1>
+    <p class="lede" data-body>{w.missingBody}</p>
+    <p class="error" data-error role="alert" hidden></p>
+    <p><button class="btn" type="button" data-action hidden></button></p>
+    <p><a href={path('/')} data-home>{w.home}</a></p>
+  </section>
+</Base>
+
+<script src="../scripts/waitlist.ts"></script>
+
+<style>
+  .wl {
+    min-height: calc(100dvh - 200px);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-lg);
+    max-width: 640px;
+  }
+  .wl [hidden] {
+    display: none !important;
+  }
+  .error {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--r-control);
+    background: var(--accent-soft);
+  }
+</style>

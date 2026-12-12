@@ -1,0 +1,68 @@
+---
+import Base from './Base.astro';
+import type { Locale } from '../i18n';
+import { site } from '../lib/site';
+interface Props {
+  lang: Locale;
+  path: string;
+  title: string;
+  description: string;
+  /** ISO date, formatted per language. */
+  updated?: string;
+  /** Legal text: translations say the English version applies. */
+  legalText?: boolean;
+}
+const { lang, path, title, description, updated, legalText } = Astro.props;
+const { s, date } = site(lang);
+---
+
+<Base lang={lang} path={path} title={`${title} · ${s.meta.suffix}`} description={description}>
+  <article class="wrap prose">
+    <h1>{title}</h1>
+    {updated && <p class="muted">{s.legal.updated(date(updated))}</p>}
+    {legalText && s.legal.translationNote && <p class="muted note">{s.legal.translationNote}</p>}
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .prose {
+    max-width: 720px;
+    padding-block: var(--space-2xl);
+  }
+  .prose :global(h1) {
+    font-size: clamp(34px, 5vw, 48px);
+    margin-bottom: var(--space-sm);
+  }
+  .note {
+    font-size: 15px;
+  }
+  .prose :global(h2) {
+    font-size: 24px;
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(table) {
+    margin-block: var(--space-md);
+  }
+  .prose :global(li) {
+    margin-block: var(--space-sm);
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 12px 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose :global(.table-scroll) {
+    overflow-x: auto;
+  }
+</style>

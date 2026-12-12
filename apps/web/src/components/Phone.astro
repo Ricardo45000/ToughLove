@@ -1,0 +1,81 @@
+---
+/**
+ * Device frame for HTML-rendered app screens (crisp, themeable, no images).
+ * Concentric corners: screen radius = frame radius − bezel.
+ */
+interface Props {
+  caption?: string;
+  tilt?: boolean;
+}
+const { caption, tilt } = Astro.props;
+---
+
+<figure class:list={['phone', { 'phone--tilt': tilt }]}>
+  <div class="phone__frame">
+    <div class="phone__screen">
+      <div class="phone__status" aria-hidden="true"><span>9:41</span><span class="phone__island"></span><span>100%</span></div>
+      <slot />
+    </div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .phone {
+    --frame-r: 46px;
+    --bezel: 10px;
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-md);
+  }
+  .phone__frame {
+    width: 288px;
+    aspect-ratio: 9 / 19;
+    padding: var(--bezel);
+    border-radius: var(--frame-r);
+    background: var(--frame);
+    box-shadow: var(--shadow), 0 30px 60px -30px oklch(0 0 0 / 0.35);
+  }
+  .phone__screen {
+    height: 100%;
+    border-radius: calc(var(--frame-r) - var(--bezel));
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .phone__status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 22px 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .phone__island {
+    width: 74px;
+    height: 22px;
+    border-radius: 11px;
+    background: oklch(0.12 0 0);
+  }
+  figcaption {
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 260px;
+  }
+  .phone--tilt .phone__frame {
+    transform: rotate(-2deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone--tilt .phone__frame {
+      transition: transform 600ms var(--ease-out);
+    }
+    .phone--tilt:hover .phone__frame {
+      transform: rotate(0);
+    }
+  }
+</style>

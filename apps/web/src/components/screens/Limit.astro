@@ -1,0 +1,21 @@
+---
+import type { Locale } from '../../i18n';
+import { site } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s, ctx } = site(Astro.props.lang);
+const t = s.screens;
+---
+
+<div class="s">
+  <div class="s-title">{t.limitTitle}</div>
+  <p class="muted">{t.limitShared(ctx)}</p>
+  <div class="s-stepper" role="img" aria-label={t.limitStepper(ctx)}>
+    <span>−</span><span class="s-stepper__value">{ctx.limitMinutes}&nbsp;{s.units.min}</span><span>+</span>
+  </div>
+  <p class="s-small">{t.limitSteps(ctx)}</p>
+  <div class="s-option s-option--on">{t.limitBoth} <span>●</span></div>
+  <div class="s-option">{t.limitPerApp} <span class="muted">○</span></div>
+  <div class="s-foot"><div class="s-btn">{t.limitSave}</div></div>
+</div>

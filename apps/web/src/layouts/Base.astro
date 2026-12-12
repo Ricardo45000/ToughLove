@@ -1,0 +1,284 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { LANGUAGE_NAMES, LOCALES, DEFAULT_LOCALE, localePath, type Locale } from '../i18n';
+import { site } from '../lib/site';
+
+interface Props {
+  lang: Locale;
+  /** The page path without a language prefix, e.g. "/" or "/privacy". */
+  path: string;
+  title: string;
+  description: string;
+  /** Pages that only exist once (the sign-in callback) have no other languages. */
+  single?: boolean;
+  noindex?: boolean;
+}
+const { lang, path, title, description, single, noindex } = Astro.props;
+const { s, ctx } = site(lang);
+const url = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
+const home = localePath(lang, '/');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url(lang)} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !single && (
+        <>
+          {LOCALES.map((l) => (
+            <link rel="alternate" hreflang={l} href={url(l)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={url(DEFAULT_LOCALE)} />
+        </>
+      )
+    }
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="oklch(0.96 0.007 80)" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="oklch(0.17 0.004 70)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body data-lang={lang}>
+    <a class="skip" href="#main">{s.nav.skip}</a>
+    <header class="top wrap">
+      <a href={home} class="brand" aria-label={s.nav.home}>
+        <svg class="brand__mark" viewBox="190 215 620 620" aria-hidden="true"><path d="M741.5 504.4 A256 256 0 1 1 523.6 286.5" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round"/><circle cx="751" cy="277" r="54" fill="currentColor"/></svg>ToughLove
+      </a>
+      <div class="top__right">
+        {
+          !single && (
+            <nav aria-label={s.nav.main}>
+              <a href={`${home}#how`}>{s.nav.how}</a>
+              <a href={`${home}#pricing`}>{s.nav.pricing}</a>
+              <a href={`${home}#privacy`}>{s.nav.privacy}</a>
+            </nav>
+          )
+        }
+        {
+          !single && (
+            <details class="lang" data-lang-menu>
+              <summary aria-label={`${s.lang.label}: ${LANGUAGE_NAMES[lang]}`}>
+                <Icon name="globe" />
+                <span class="lang__code">{lang.toUpperCase()}</span>
+                <Icon name="chevron" class="lang__chev" />
+              </summary>
+              <ul class="lang__list" aria-label={s.lang.label}>
+                {LOCALES.map((l) => (
+                  <li>
+                    <a
+                      href={localePath(l, path)}
+                      hreflang={l}
+                      lang={l}
+                      data-lang-link={l}
+                      aria-current={l === lang ? 'true' : undefined}
+                    >
+                      {LANGUAGE_NAMES[l]}
+                      {l === lang && <Icon name="check" />}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap foot__inner">
+        <p class="muted">{s.footer.adults(ctx)}</p>
+        <nav aria-label={s.footer.legal}>
+          <a href={localePath(lang, '/privacy')}>{s.footer.privacy}</a>
+          <a href={localePath(lang, '/terms')}>{s.footer.terms}</a>
+          <a href={localePath(lang, '/support')}>{s.footer.support}</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="../scripts/lang.ts"></script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+  }
+  .skip:focus {
+    left: var(--space-md);
+    top: var(--space-md);
+    z-index: 10;
+    background: var(--raised);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--r-control);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 72px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 19px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .brand__mark {
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
+    flex: none;
+  }
+  .top__right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+  .top nav {
+    display: flex;
+    gap: var(--space-lg);
+    font-size: 15px;
+  }
+  .top nav a {
+    text-decoration: none;
+    color: var(--muted);
+    padding-block: 12px;
+  }
+  .top nav a:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .top nav a:not(:nth-child(2)) {
+      display: none;
+    }
+    .top__right {
+      gap: var(--space-sm);
+    }
+  }
+  /* Language menu: a native disclosure, so it works without JS. */
+  .lang {
+    position: relative;
+    font-size: 15px;
+  }
+  .lang summary {
+    --stroke: 1.6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border-radius: var(--r-control);
+    color: var(--muted);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .lang summary::-webkit-details-marker {
+    display: none;
+  }
+  .lang summary:hover,
+  .lang[open] summary {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .lang__code {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .lang :global(.lang__chev) {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s var(--ease-out);
+  }
+  .lang[open] :global(.lang__chev) {
+    transform: rotate(180deg);
+  }
+  .lang__list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-xs));
+    z-index: 20;
+    min-width: 180px;
+    margin: 0;
+    padding: var(--space-xs);
+    list-style: none;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    /* Concentric: item radius + list padding. */
+    border-radius: calc(10px + var(--space-xs));
+    box-shadow: var(--shadow);
+    transform-origin: top right;
+  }
+  .lang[open] .lang__list {
+    animation: lang-in 0.16s var(--ease-out);
+  }
+  @keyframes lang-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lang[open] .lang__list {
+      animation: none;
+    }
+    .lang :global(.lang__chev) {
+      transition: none;
+    }
+  }
+  .lang__list a {
+    --stroke: 1.6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .lang__list a:hover,
+  .lang__list a:focus-visible {
+    background: var(--surface);
+  }
+  .lang__list a[aria-current] {
+    font-weight: 600;
+  }
+  .lang__list :global(.icon) {
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+  }
+  .foot {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-xl);
+    font-size: 15px;
+  }
+  .foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  .foot nav {
+    display: flex;
+    gap: var(--space-lg);
+  }
+</style>

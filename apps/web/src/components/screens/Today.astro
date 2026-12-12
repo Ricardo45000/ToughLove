@@ -1,0 +1,33 @@
+---
+import type { Locale } from '../../i18n';
+import { site, trackedApps } from '../../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { s } = site(Astro.props.lang);
+const t = s.screens;
+const min = s.units.min;
+---
+
+<div class="s">
+  <div class="s-title">{t.today}</div>
+  <div class="s-card">
+    <div class="s-row"><strong>{t.dailyLimit}</strong><span class="s-small">{trackedApps.join(' + ')}</span></div>
+    <div class="s-row"><span class="s-big">22 <span class="s-small">{t.of30}</span></span></div>
+    <div class="s-bar" role="img" aria-label={t.usedAria}><span style="width: 73%"></span></div>
+  </div>
+  <div class="s-card">
+    <div class="s-row">
+      <span class="s-app"><span class="s-tile s-tile--a">I</span>{trackedApps[0]}</span><span class="muted">14&nbsp;{min}</span>
+    </div>
+    <div class="s-row">
+      <span class="s-app"><span class="s-tile s-tile--b">T</span>{trackedApps[1]}</span><span class="muted">8&nbsp;{min}</span>
+    </div>
+  </div>
+  <div class="s-card">
+    <div class="s-small">{t.reclaimed}</div>
+    <div class="s-big">{t.reclaimedValue}</div>
+    <div class="s-bar s-bar--reclaim" role="img" aria-label={t.reclaimedAria}><span style="width: 62%"></span></div>
+    <div class="s-small">{t.reclaimedNote}</div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n';
+import { site } from '../lib/site';
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const { s, path } = site(lang);
+---
+
+<Base lang={lang} path="/" title={`${s.notFound.title} · ${s.meta.suffix}`} description={s.notFound.description} noindex>
+  <section class="wrap nf">
+    <h1>{s.notFound.h1}</h1>
+    <p class="lede">{s.notFound.lede}</p>
+    <p><a class="btn" href={path('/')}>{s.notFound.back}</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: calc(100dvh - 200px);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-lg);
+  }
+</style>
